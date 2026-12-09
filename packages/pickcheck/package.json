@@ -34,5 +34,5 @@
   },
   "peerDependencies": { "@earendil-works/pi-coding-agent": ">=0.83.0" },
   "peerDependenciesMeta": { "@earendil-works/pi-coding-agent": { "optional": true } },
-  "devDependencies": { "@earendil-works/pi-coding-agent": "^0.84.2" }
+  "devDependencies": { "@earendil-works/pi-coding-agent": "^1.8.0" }
 }

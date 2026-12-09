@@ -54,6 +54,18 @@ gh release upload vX.Y.Z latest.json --clobber
 
 Report the draft URL and what you verified. After publish, reset `docs/releases/UNRELEASED.md`.
 
+## PickCheck
+
+PickCheck is a CLI, not a Tauri app. Its own `release.yml` builds the five archives with cargo-dist, signs `update.json` for `pickcheck update`, and creates the draft. Steps 1 to 5 apply, with `Cargo.toml` and the `pickcheck-core` pin in `crates/cli/Cargo.toml` as the manifests. The draft must hold the five archives, `sha256.sum`, `update.json`, and `update.json.minisig`.
+
+After the release is published, move the npm pin in this repo:
+
+```bash
+bun packages/pickcheck/tools/bump-pin.ts
+```
+
+It reads the latest published release, checks its files, and changes the default tag and the `@pickforge/pickcheck` version. Open the PR as `feat(pickcheck): download the vX.Y.Z binary by default`. After the merge, a person runs the `Publish Packages` workflow. Until then, `npm install --global @pickforge/pickcheck` still installs the older binary, and `pickcheck update` is the way to the new one.
+
 ## Gotchas
 
 - Bundle paths differ: pickforge and pickscribe are Cargo workspaces (`target/release/bundle`); pickgauge is not (`src-tauri/target/release/bundle`). `collect.artifactRoot` is authoritative.

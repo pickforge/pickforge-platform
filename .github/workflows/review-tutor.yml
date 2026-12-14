@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   binary:
+    env:
+      BUN_VERSION: "1.3.12"
     strategy:
       max-parallel: 2
       fail-fast: false
@@ -27,14 +29,18 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
+        id: bun
         with:
-          bun-version: 1.3.12
+          bun-version: ${{ env.BUN_VERSION }}
+          # Install the target runtime once. Bun's second extraction fails on Windows.
+          bun-download-url: ${{ runner.os == 'Windows' && format('https://github.com/oven-sh/bun/releases/download/bun-v{0}/bun-windows-x64-baseline.zip', env.BUN_VERSION) || '' }}
       - name: Match tag to package version
         if: github.event_name == 'push'
         shell: bash
         run: test "$GITHUB_REF_NAME" = "v-review-tutor-$(bun -p 'require("./package.json").version')"
       - run: bun run build:standalone
         env:
+          REVIEW_TUTOR_BUN_EXECUTABLE: ${{ runner.os == 'Windows' && steps.bun.outputs.bun-path || '' }}
           REVIEW_TUTOR_PUBLIC_KEY: ${{ vars.REVIEW_TUTOR_PUBLIC_KEY }}
       - run: bun scripts/smoke.ts
       - uses: actions/upload-artifact@v4

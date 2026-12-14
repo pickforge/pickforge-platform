@@ -13,9 +13,11 @@ const bunTarget = target.replace("win32", "windows").replace(/^(linux|windows)-x
 await mkdir(out, { recursive: true });
 const binary = join(out, asset);
 const publicKey = process.env.REVIEW_TUTOR_PUBLIC_KEY ?? "";
+const executable = process.env.REVIEW_TUTOR_BUN_EXECUTABLE;
 if (process.env.GITHUB_REF_TYPE === "tag" && !publicKey) throw new Error("Missing Review Tutor public key");
 const build = spawnSync(process.execPath, [
   "build", "--compile", `--target=bun-${bunTarget}`,
+  ...(executable ? [`--compile-executable-path=${executable}`] : []),
   "--no-compile-autoload-dotenv", "--no-compile-autoload-bunfig",
   "--define", `REVIEW_TUTOR_PUBLIC_KEY=${JSON.stringify(publicKey)}`,
   "scripts/standalone.ts", "--outfile", binary,

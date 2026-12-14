@@ -1,3 +1,4 @@
+import manifest from "../package.json" with { type: "json" };
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import type { Readable } from "node:stream";
@@ -17,6 +18,7 @@ export const USAGE = [
   "Usage: review-tutor [source] [--no-open] [--detach] [--home <dir>]",
   "",
   "  source     worktree (default), staged, <revision>, <from>...<to>, or a GitHub PR URL",
+  "  --version  print the installed version",
   "  --no-open  print the URL without opening a browser",
   "  --detach   leave the server running in the background and return immediately",
   "  --home     store Review Tutor state under this absolute directory",
@@ -46,6 +48,8 @@ export interface DetachedChild {
 }
 
 export interface CliDeps {
+  skillPath?: string;
+  checkUpdate?: () => Promise<string | undefined>;
   stdout(text: string): void;
   stderr(text: string): void;
   cwd(): string;
@@ -153,7 +157,8 @@ async function runServer(options: CliOptions, deps: CliDeps): Promise<number> {
     canonicalRepo,
     registry,
     execFile: deps.execFile,
-    skillPath: defaultSkillPath(),
+    skillPath: deps.skillPath ?? defaultSkillPath(),
+    checkUpdate: deps.checkUpdate,
     ...(options.source ? { initialSource: options.source } : {}),
     ...(options.home ? { home: options.home } : {}),
   });
@@ -224,6 +229,10 @@ async function runDetachedParent(
 }
 
 export async function runCli(argv: readonly string[], deps: CliDeps): Promise<number> {
+  if (argv.length === 1 && (argv[0] === "--version" || argv[0] === "-v")) {
+    deps.stdout(`${manifest.version}\n`);
+    return 0;
+  }
   let options: CliOptions;
   try {
     options = parseArguments(argv);
@@ -245,7 +254,7 @@ export async function runCli(argv: readonly string[], deps: CliDeps): Promise<nu
   }
 }
 
-export function nodeCliDeps(scriptPath: string): CliDeps {
+export function nodeCliDeps(scriptPath?: string): CliDeps {
   const execFile = createExecFileAdapter();
   return {
     stdout: (text) => { process.stdout.write(text); },
@@ -259,8 +268,9 @@ export function nodeCliDeps(scriptPath: string): CliDeps {
       process.once("SIGINT", handler);
       process.once("SIGTERM", handler);
     },
-    spawnDetached: (args) => spawn(process.execPath, [scriptPath, ...args], {
+    spawnDetached: (args) => spawn(process.execPath, scriptPath ? [scriptPath, ...args] : args, {
       detached: true,
+      windowsHide: true,
       stdio: ["ignore", "pipe", "ignore"],
     }),
   };

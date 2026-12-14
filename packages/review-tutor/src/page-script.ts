@@ -2136,6 +2136,12 @@ export const pageScript = String.raw`
       select.addEventListener("change", updateMatches);
     }
     state = await api("/api/state");
+    api("/api/version").then(({ available }) => {
+      if (!available) return;
+      element("update-label").textContent = "Update to " + available;
+      element("update").hidden = false;
+      announce("Review Tutor " + available + " is available.");
+    }).catch(() => {});
     updateHarnesses();
     currentSource = state.input;
     if (currentSource) acceptSource(currentSource);

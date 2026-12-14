@@ -4,51 +4,29 @@ Review Tutor is a local-first, browser-based companion for guided reviews of PRs
 
 ## Install
 
-Requirements: Node 22 or newer, Git, and whichever of `pi`, `claude`, or `codex` you want as tutor harnesses, each logged in.
+The standalone installer needs a published Review Tutor release and a matching installer on pickforge.dev. It stops if no release exists. It requires Git and a signed-in Pi, Claude Code or Codex for tutor answers. No global Node, Bun or npm installation is needed.
 
-### Pi
+Until the first standalone release, the existing Node 22+ launchers remain available. Use `npx -y @pickforge/review-tutor worktree` in a shell or `pi install npm:@pickforge/review-tutor` for Pi. For Claude Code, run `claude plugin marketplace add pickforge/pickforge-platform` followed by `claude plugin install review-tutor@pickforge`.
 
-Install from npm or a checkout:
+The standalone installers below require a published release. Linux and macOS need curl and either jq or Perl with JSON::PP.
 
-```bash
-pi install npm:@pickforge/review-tutor
-pi install /absolute/path/to/packages/review-tutor
+```sh
+installer=$(curl -fsSL https://pickforge.dev/review-tutor/install.sh) && sh -c "$installer"
 ```
 
-Then run:
+On Windows, use PowerShell.
 
-```text
-/review-tutor <source>
+```powershell
+irm https://pickforge.dev/review-tutor/install.ps1 | iex
 ```
 
-### Claude Code
+The installer verifies SHA-256 and the package version. It puts the executable in `~/.local/bin` on all platforms. Use the full path printed by the installer or add that folder to PATH. Agent commands use the full path. The installer leaves shell profiles and agent settings alone.
 
-```bash
-claude plugin marketplace add pickforge/pickforge-platform
-claude plugin install review-tutor@pickforge
-```
+Run `review-tutor --setup all` or replace `all` with `pi`, `claude` or `codex`. Restart the agent. Use `/review-tutor` in Pi or Claude Code, or ask Codex to open Review Tutor. The standalone commands use the same executable. The original Pi package still supports in-process model discovery. Use one integration per agent to avoid duplicate commands. The existing marketplace plugin and package skills keep their previous launcher.
 
-Then run:
+Run `review-tutor worktree` from any shell in a Git repository. Use `review-tutor --version` for the installed version or `review-tutor --check-update` to compare it with GitHub. Opening the standalone page checks public releases once per server without sending review content. A newer version appears in the header. A failed check does not block reviews.
 
-```text
-/review-tutor <source>
-```
-
-### Codex
-
-From a checkout, copy the skill into your Codex home:
-
-```bash
-cp -r packages/review-tutor/codex-skill/review-tutor ~/.codex/skills/review-tutor
-```
-
-Then ask Codex to "open the review tutor for …".
-
-### Any shell
-
-```bash
-npx -y @pickforge/review-tutor worktree
-```
+Run `review-tutor --update` to verify the Ed25519 signature, SHA-256 and version before replacement. Run `review-tutor --uninstall` to remove the executable and unchanged agent commands. Review files and edited commands stay on disk.
 
 ## Usage
 
@@ -68,11 +46,11 @@ You can provide an initial source:
 /review-tutor https://github.com/<owner>/<repo>/pull/<number>
 ```
 
-With no argument, choose a source in the browser. The browser supports worktree, staged, commit, range, GitHub PR URL, and pasted code sources. It opens automatically. If that fails, Pi shows a notification with the local URL to open.
+The standalone commands default to the worktree. The in-process Pi extension opens the source picker when called without an argument. The browser supports worktree, staged, commit, range, GitHub PR URL, and pasted code sources. It opens automatically. If that fails, Pi shows a notification with the local URL to open.
 
 ## Command line
 
-The same tutor runs without a Pi host. Build the CLI once, then run it from any shell inside a Git worktree:
+For development with Node 22 or newer, build the package CLI from the repository root.
 
 ```bash
 bun run --cwd packages/review-tutor build
@@ -126,4 +104,6 @@ For a GitHub PR, Review Tutor runs `gh pr view` to read the head SHA, then `gh p
 
 ## Supported platforms
 
-Linux is validated end to end. macOS code paths exist for `open` and process groups, but are not yet validated. Windows code paths exist for `cmd start` and non-detached kill, but are unproven.
+The standalone targets are Linux (glibc) and macOS on x64 and arm64, plus Windows x64. Run `bun run build:standalone` and `bun scripts/smoke.ts` in this package to test a local build.
+
+The standalone workflow uses tags named `v-review-tutor-X.Y.Z` matching this package's version. It creates a draft. CI needs the Ed25519 public PEM in the `REVIEW_TUTOR_PUBLIC_KEY` variable and the matching private PEM in the `REVIEW_TUTOR_SIGNING_KEY` secret. Only the signing step receives the private key. Builds without a public key cannot install updates.

@@ -35,6 +35,7 @@
   ],
   "scripts": {
     "build": "tsup src/bin.ts --format esm --clean --splitting false --out-dir dist",
+    "build:standalone": "bun scripts/build.ts",
     "test": "cd ../.. && vitest run packages/review-tutor/test",
     "typecheck": "tsc -p ../../tsconfig.json --noEmit"
   },

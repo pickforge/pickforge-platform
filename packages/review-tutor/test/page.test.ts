@@ -163,6 +163,7 @@ function blockStructureStorageReads(window: Window, options: { throwStructureMod
 }
 
 async function boot(options: {
+  available?: string;
   width?: number;
   askResponse?: Promise<Response> | Response;
   cancelResponse?: Promise<Response> | Response;
@@ -206,9 +207,10 @@ async function boot(options: {
   };
   const fetch = vi.fn(async (path: string, init?: RequestInit) => {
     requests.push({ path, init });
+    if (path === "/api/version") return json({ available: options.available });
     if (path === "/api/state") return stateResponse(stateResponses.shift() ?? bootState);
     if (path === "/api/log?limit=100") return logResponse(logResponses.shift(), options.entries ?? []);
-    if (path === "/api/structure" || path === "/api/structure?neighbours=1") return structureResponse(structureResponses.shift() ?? structure);
+    if (["/api/structure", "/api/structure?neighbours=1"].includes(path)) return structureResponse(structureResponses.shift() ?? structure);
     if (path === "/api/heartbeat" && options.failHeartbeat) return Promise.reject(new Error("heartbeat down"));
     if (path === "/api/ask") return options.askResponse ?? json({ id: "q-1", state: "queued", answer: "", createdAt: new Date().toISOString() });
     if (path.startsWith("/api/log/")) return json({});
@@ -325,6 +327,18 @@ function expectGraphPathsClearNodes(document: TestDocument) {
 }
 
 describe("Review Tutor composed page", () => {
+  it("only shows an update notice when a new standalone version is available", async () => {
+    const current = await boot();
+    expect(current.document.getElementById("update")!.hasAttribute("hidden")).toBe(true);
+    const next = await boot({ available: "1.10.0" });
+    const notice = next.document.getElementById("update")!;
+    expect(notice.hasAttribute("hidden")).toBe(false);
+    expect(notice.textContent).toContain("1.10.0");
+    expect(notice.querySelector("code")!.textContent).toBe(process.platform === "win32"
+      ? '& "$HOME/.local/bin/review-tutor.exe" --update'
+      : '"$HOME/.local/bin/review-tutor" --update');
+  });
+
   it("contains safe local assets and an executable raw inline script", () => {
     expect(() => new Function(pageHtml.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "")).not.toThrow();
     for (const forbidden of [".innerHTML", "document.write", "eval(", "<script src=", "<link rel=", "https://fonts"]) {

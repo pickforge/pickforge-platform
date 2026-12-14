@@ -30,6 +30,12 @@ height:var(--topbar-h);display:flex;align-items:center;gap:12px;padding:0 16px;b
 flex:none;display:block}
 .brand {
 font:600 11px var(--font-mono);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+#update {
+position:relative;color:var(--ember);font-size:12px}
+#update summary {
+cursor:pointer}
+#update div {
+position:absolute;right:0;top:100%;z-index:10;width:max-content;max-width:55vw;overflow-wrap:anywhere;padding:12px;background:var(--surface-2);border:1px solid var(--hairline-strong);border-radius:var(--radius-control);color:var(--text)}
 .brand .sep {
 color:var(--muted)}
 .eyebrow {
@@ -477,6 +483,10 @@ margin-left:4px;white-space:nowrap}
 .select-toggle,.source-change {
 display:block;width:auto!important;padding:0 8px!important}
 @media(max-width:520px) {
+.topbar:has(#update:not([hidden])) .brand {
+display:none}
+#update div {
+left:0;right:auto;max-width:75vw}
 :root {
 --filehead-top:calc(var(--topbar-h) + 153px)}
 .connection {

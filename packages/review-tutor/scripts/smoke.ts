@@ -39,6 +39,21 @@ async function checkServer() {
   }
 }
 
+async function removeTestHome() {
+  // The Windows uninstaller can hold bin as its working directory for 15 seconds.
+  const retries = process.platform === "win32" ? 100 : 15;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await rm(home, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code ?? "";
+      if (attempt >= retries || !["EBUSY", "EPERM", "ENOTEMPTY", "EMFILE", "ENFILE"].includes(code)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+  }
+}
+
 try {
   assert.equal((await readFile(binary + ".sha256", "utf8")).trim(), `${sha256(await readFile(binary))}  ${asset}`);
   assert.equal(run(binary, "--version"), version);
@@ -71,5 +86,5 @@ try {
   assert.equal(await readFile(pi, "utf8"), "personal");
   assert.equal(await readFile(join(data, "history"), "utf8"), "keep");
 } finally {
-  await rm(home, { recursive: true, force: true, maxRetries: 15, retryDelay: 200 });
+  await removeTestHome();
 }

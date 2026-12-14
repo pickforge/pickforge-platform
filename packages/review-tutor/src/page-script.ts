@@ -1618,7 +1618,9 @@ export const pageScript = String.raw`
         if (touch && !touchSelection) return;
         if (!touch && event.target.closest(".line-action")) return;
         if (!touch && !event.target.closest(".line-no,.marker")) return;
-        hideInlineComposer();
+        // Reflow before mouseup can move the clicked row out from under the pointer.
+        if (event.shiftKey || touchSelection) hideInlineComposer();
+        else if (element("tutor").classList.contains("open")) return;
         const fileIndex = Number(row.dataset.file), rowIndex = Number(row.dataset.row);
         if (touchSelection && selectionAnchor) chooseRow(fileIndex, rowIndex, true, true);
         else {
@@ -2021,7 +2023,7 @@ export const pageScript = String.raw`
   function setBackgroundIsolated(isolated, owner) {
     const nodes = owner === "config"
       ? [document.querySelector(".topbar"), element("diff-pane"), element("mobile-ask")]
-      : [document.querySelector(".topbar"), element("source-setup"), document.querySelector(".toolbar"), element("diff-scroll"), document.querySelector(".rail"), element("mobile-ask")];
+      : [document.querySelector(".topbar"), element("source-setup"), document.querySelector(".review-head"), document.querySelector(".toolbar"), element("diff-scroll"), document.querySelector(".rail"), element("mobile-ask")];
     for (const node of nodes) {
       if (!node) continue;
       if (isolated) node.setAttribute("inert", "");
@@ -2043,8 +2045,10 @@ export const pageScript = String.raw`
     rail.removeAttribute("aria-labelledby");
     setBackgroundIsolated(false, "config");
     updateModalLock();
-    if (restore && wasOpen) element("open-config").focus();
-    if (wasOpen) placeTutor();
+    if (restore && wasOpen) {
+      element("open-config").focus();
+      placeTutor();
+    }
   }
   function openConfig() {
     if (element("tutor").getAttribute("role") === "dialog") closeTutor(false);
@@ -2392,7 +2396,7 @@ export const pageScript = String.raw`
     placeTutor();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.target.closest?.(".rail,.tutor,select,textarea,input,#structure-section")) return;
+    if (event.key !== "Escape" || event.defaultPrevented || event.target.closest?.(".rail,.tutor,select:not(#kind),textarea,input,#structure-section")) return;
     if (document.body.classList.contains("modal-open")) return;
     if (!element("source-setup").hidden) {
       if (currentSource && !loading) element("resume").click();

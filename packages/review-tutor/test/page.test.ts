@@ -368,7 +368,7 @@ describe("Review Tutor composed page", () => {
   it("uses compact composer rhythm and a right-aligned selection action", () => {
     expect(pageHtml).toContain('class="selection-head"');
     expect(pageHtml).toMatch(/\.selection-head \{\n[^}]*display:flex[^}]*gap:10px/);
-    expect(pageHtml).toMatch(/\.selection-head \.selection-meta \{\n[^}]*min-width:0[^}]*text-overflow:ellipsis/);
+    expect(pageHtml).toMatch(/\.selection-head \.selection-meta \{\n[^}]*min-width:0[^}]*overflow-wrap:anywhere/);
     expect(pageHtml).toContain(".ask-helper:empty");
     expect(pageHtml).toContain("margin-top:12px;padding-top:10px");
     expect(pageHtml).toContain(".tutored-badge::before");
@@ -1846,7 +1846,7 @@ describe("Review Tutor composed page", () => {
     window.innerWidth = 390;
     window.dispatchEvent(new window.Event("resize"));
     expect(byId(document, "source-setup").hasAttribute("inert")).toBe(false);
-    byId(document, "resume").click();
+    byId(document, "kind").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(byId(document, "tutor").getAttribute("role")).toBe("dialog");
     expect(byId(document, "question").value).toBe("Keep this draft");
     byId(document, "close-tutor").click();
@@ -1996,16 +1996,17 @@ describe("Review Tutor composed page", () => {
     expect(disclosure.getAttribute("aria-label")).toBe("Expand src/a.ts");
   });
 
-  it("re-docks an open composer for gutter adjustment without clearing its draft", async () => {
-    const { window, document } = await boot();
+  it("keeps rows in place until a gutter click moves the inline tutor", async () => {
+    const { window, document } = await boot({ width: 390 });
     const rows = selectableRows(document);
     rows[1].querySelector(".line-action").click();
     input(document, "question", "Keep this draft");
     rows[2].querySelector(".line-no").dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
     const tutor = byId(document, "tutor");
-    expect(tutor.classList.contains("open")).toBe(false);
-    expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
+    expect(tutor.previousElementSibling).toBe(rows[1]);
     expect(byId(document, "question").value).toBe("Keep this draft");
+    lineControl(rows[2]).click();
+    expect(tutor.previousElementSibling).toBe(rows[2]);
     expect(lineControl(rows[2]).getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -2141,6 +2142,7 @@ describe("Review Tutor composed page", () => {
     expect(tutor.getAttribute("aria-modal")).toBe("true");
     expect(byId(document, "diff-scroll").hasAttribute("inert")).toBe(true);
     expect(document.querySelector(".toolbar")?.hasAttribute("inert")).toBe(true);
+    expect(document.querySelector(".review-head")?.hasAttribute("inert")).toBe(true);
     expect(document.querySelector(".rail")?.hasAttribute("inert")).toBe(true);
     expect(tutor.hasAttribute("inert")).toBe(false);
     input(document, "question", "Continue in background");

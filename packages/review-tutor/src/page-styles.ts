@@ -211,7 +211,7 @@ margin-bottom:14px}
 .selection-head {
 display:flex;align-items:center;gap:10px}
 .selection-head .selection-meta {
-flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+flex:1;min-width:0;overflow-wrap:anywhere}
 .selection-head #clear-selection {
 flex:none;min-height:28px;padding:0 10px;border-color:transparent;font-size:12px}
 .selection-meta {
@@ -454,6 +454,8 @@ padding:14px}
 font-size:23px}
 }
 @media(max-width:900px) {
+.line-action {
+display:none}
 .diff-row {
 grid-template-columns:38px 38px 15px minmax(0,1fr)}
 .line-no,button.line-select {
@@ -485,7 +487,7 @@ gap:18px}
 .intro h1 {
 font-size:32px}
 .review-head h1 {
-font-size:28px}
+font-size:28px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .review-head {
 padding:12px 4px}
 .two,.three {

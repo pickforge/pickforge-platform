@@ -5,8 +5,8 @@
 //
 // It changes the default tag in src/postinstall.ts and README.md, and the
 // package version in package.json and bun.lock. It changes nothing when the
-// pin is current. The package version gets a minor bump, because a new gate
-// version can fail code that passed before.
+// pin is current. Keep compatible fixes on the same package line. A new
+// gate series can reject code that passed before, so keep that opt-in.
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,8 +52,9 @@ export function applyPin(files: PinFiles, version: string): PinResult | undefine
   if (order === 0) return undefined;
   if (order < 0) throw new Error(`the pin is v${from}; refusing to move it back to v${version}`);
   const current = (JSON.parse(files.manifest) as { version: string }).version;
-  const [major, minor] = parts(current);
-  const packageVersion = `${major}.${minor! + 1}.0`;
+  const [major, minor, patch] = parts(current);
+  const sameSeries = from.slice(0, from.lastIndexOf(".")) === version.slice(0, version.lastIndexOf("."));
+  const packageVersion = sameSeries ? `${major}.${minor}.${patch! + 1}` : `${major}.${minor! + 1}.0`;
   const entry = new RegExp(`("name": "@pickforge/pickcheck",\\s+"version": )"${current.replaceAll(".", "\\.")}"`);
   return {
     from,

@@ -138,7 +138,6 @@ function seedStorage(window: Window, options: {
   storedStructureNeighbours?: string;
   storedHarness?: string;
   storedModelByHarness?: string;
-  railCollapsed?: boolean;
 }) {
   const seeds: Array<[string, string | undefined]> = [
     ["reviewTutorPageId", options.storedPageId],
@@ -147,7 +146,6 @@ function seedStorage(window: Window, options: {
     ["reviewTutorStructureNeighbours", options.storedStructureNeighbours],
     ["reviewTutorHarness", options.storedHarness],
     ["reviewTutorModelByHarness", options.storedModelByHarness],
-    ["reviewTutorRailCollapsed", options.railCollapsed ? "1" : undefined],
   ];
   for (const [key, value] of seeds) if (value !== undefined) window.sessionStorage.setItem(key, value);
 }
@@ -181,7 +179,6 @@ async function boot(options: {
   stateResponses?: unknown[];
   structureResponses?: Array<Promise<Response> | Response | unknown | Error>;
   failHeartbeat?: boolean;
-  railCollapsed?: boolean;
 } = {}) {
   FakeEventSource.instances = [];
   const window = new Window({ url: "http://127.0.0.1:43123/?session=secret-token" });
@@ -331,10 +328,10 @@ describe("Review Tutor composed page", () => {
       expect(pageHtml).not.toContain(forbidden);
     }
     expect(pageHtml).toContain("[hidden]");
-    expect(pageHtml).toContain("@media(max-width:860px)");
+    expect(pageHtml).toContain("@media(max-width:629px)");
     expect(pageHtml).toContain(".diff-pane {\nmin-width:0;min-height:0;");
     expect(pageHtml).toContain(".toolbar select {\nwidth:auto;flex:1 1 120px;min-width:120px;max-width:280px}");
-    expect(pageHtml).toContain(".rail {\nposition:relative;min-height:0;overflow:hidden auto;");
+    expect(pageHtml).toContain(".rail.config-open");
     expect(pageHtml).toContain('role="region" aria-labelledby="tutor-title"');
     expect(pageHtml).toContain(".diff-pane>.tutor.open");
     expect(pageHtml).toContain("max-height:100%;overflow:auto");
@@ -358,9 +355,9 @@ describe("Review Tutor composed page", () => {
     expect(pageHtml).not.toContain("minmax(500px,1fr)");
   });
 
-  it("keeps the CSS and JS stacked breakpoints in lockstep at 860", () => {
-    expect(pageHtml.match(/MOBILE_BREAKPOINT = (\d+)/)?.[1]).toBe("860");
-    expect(pageHtml.match(/@media\(max-width:(\d+)px\)/)?.[1]).toBe("860");
+  it("keeps the CSS and JS stacked breakpoints in lockstep at 629", () => {
+    expect(pageHtml.match(/MOBILE_BREAKPOINT = (\d+)/)?.[1]).toBe("629");
+    expect(pageHtml.match(/@media\(max-width:(\d+)px\) [^{]*\{[^@]*?\.diff-pane \{\s*display:block/)?.[1]).toBe("629");
   });
 
   it("keeps a fluid tutor rail on the desktop grid without clipping the log header", () => {
@@ -371,7 +368,7 @@ describe("Review Tutor composed page", () => {
   it("uses compact composer rhythm and a right-aligned selection action", () => {
     expect(pageHtml).toContain('class="selection-head"');
     expect(pageHtml).toMatch(/\.selection-head \{\n[^}]*display:flex[^}]*gap:10px/);
-    expect(pageHtml).toMatch(/\.selection-head \.selection-meta \{\n[^}]*min-width:0[^}]*text-overflow:ellipsis/);
+    expect(pageHtml).toMatch(/\.selection-head \.selection-meta \{\n[^}]*min-width:0[^}]*overflow-wrap:anywhere/);
     expect(pageHtml).toContain(".ask-helper:empty");
     expect(pageHtml).toContain("margin-top:12px;padding-top:10px");
     expect(pageHtml).toContain(".tutored-badge::before");
@@ -386,12 +383,10 @@ describe("Review Tutor composed page", () => {
     expect(media).toContain(".diff-scroll {\noverflow:visible}");
     expect(media).toContain(".file-head {\ntop:var(--filehead-top)");
     expect(pageHtml).toContain(".log-section {\ncontain:layout");
-    expect(pageHtml).toContain("--filehead-top:calc(var(--topbar-h) + 50px)");
-    expect(media).toContain("--filehead-top:calc(var(--topbar-h) + 105px)");
-    expect(media).toContain("--filehead-top:calc(var(--topbar-h) + 153px)");
+    expect(media).toContain("--filehead-top:var(--topbar-h)");
   });
 
-  it("keeps the stacked toolbar unclipped with a full-width Change source button", () => {
+  it("keeps the stacked toolbar unclipped", () => {
     const media = pageHtml.slice(pageHtml.indexOf("@media(max-width:"));
     const toolbar = media.match(/\.toolbar \{\n([^}]*)\}/)?.[1] ?? "";
     expect(toolbar).toContain("flex-wrap:wrap");
@@ -406,13 +401,13 @@ describe("Review Tutor composed page", () => {
     expect(pageHtml).toMatch(/\.marker \{\n[^}]*user-select:none/);
     expect(pageHtml).toMatch(/\.line-action \{\n[^}]*pointer-events:auto/);
     expect(pageHtml).not.toContain(".line-no:first-child:before");
-    expect(pageHtml).toContain("Shift-click line numbers to extend the selection. Select + to ask.");
+    expect(pageHtml).toContain('class="ghost select-toggle"');
   });
 
   it("composes the Pickforge mark and token system instead of fake window dots", () => {
     const mark = pageHtml.match(/<svg class="mark"[\s\S]*?<\/svg>/)?.[0];
     expect(mark).toBeDefined();
-    expect(mark).toContain('stroke="#F2F2F3"');
+    expect(mark).toContain('fill="#E9E6DF"');
     expect(mark).toContain('fill="#FF7A1A"');
     expect(pageHtml).not.toContain('class="dots"');
     expect(pageHtml).toContain('--control-h:36px');
@@ -586,7 +581,7 @@ describe("Review Tutor composed page", () => {
   });
 
   it("defaults the Structure switch to List and persists Graph per tab without refetching", async () => {
-    const loaded = await boot({ width: 860 });
+    const loaded = await boot({ width: 629 });
     byId(loaded.document, "view-structure").click();
     await flush();
 
@@ -1399,20 +1394,21 @@ describe("Review Tutor composed page", () => {
     expect(document.activeElement).toBe(byId(document, "question"));
   });
 
-  it("opens the evidence tutor dialog and focuses its textarea at the stacked breakpoint", async () => {
-    const { document } = await boot({ width: 860 });
+  it("opens the evidence tutor below the selected line at the stacked breakpoint", async () => {
+    const { document } = await boot({ width: 629 });
     byId(document, "view-structure").click();
     await flush();
     byId(document, "structure-mode-graph").click();
     const edge = Array.from(document.querySelectorAll(".structure-graph-edge") as any).find((item: any) => item.dataset.from === "src/b.ts" && item.dataset.to === "src/a.ts") as any;
     edge.dispatchEvent(new document.defaultView!.MouseEvent("click", { bubbles: true }));
     (byId(document, "structure-graph-evidence").querySelector(".ask-tutor-evidence") as any).click();
-    expect(byId(document, "tutor").getAttribute("role")).toBe("dialog");
+    expect(byId(document, "tutor").getAttribute("role")).toBe("region");
+    expect(byId(document, "tutor").previousElementSibling).toBe(document.querySelector(".diff-row.selected"));
     expect(byId(document, "tutor").classList.contains("open")).toBe(true);
     expect(document.activeElement).toBe(byId(document, "question"));
   });
 
-  it.each([1440, 860])("refuses evidence Ask without changing view or selection while this tab is running (%dpx)", async (width) => {
+  it.each([1440, 629])("refuses evidence Ask without changing view or selection while this tab is running (%dpx)", async (width) => {
     const { document, window, events } = await boot({ width });
     byId(document, "view-structure").click();
     await flush();
@@ -1636,14 +1632,14 @@ describe("Review Tutor composed page", () => {
   it("uses touch targets and compact chips without making structure heads sticky", async () => {
     expect(pageHtml).toContain("button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible");
     expect(pageHtml).toMatch(/\.status-chip,\.connection-kind,\.connection-type,\.connection-context \{\n[^}]*font:600 10px/);
-    expect(pageHtml).toMatch(/@media\(max-width:860px\)[\s\S]*\.structure-error-card button,\.structure-partial summary,\.open-in-diff,\.ask-tutor-evidence \{\nmin-height:var\(--control-h-touch\)/);
+    expect(pageHtml).toMatch(/@media\(max-width:629px\)[\s\S]*\.structure-error-card button,\.structure-partial summary,\.open-in-diff,\.ask-tutor-evidence \{\nmin-height:var\(--control-h-touch\)/);
     expect(pageHtml).toMatch(/@media\(max-width:520px\)[\s\S]*\.structure-file-path \{\n[^}]*white-space:normal[^}]*overflow-wrap:anywhere/);
     expect(pageHtml).toContain('grid-template-areas:"kind type status ." "target target target target"');
     expect(pageHtml).toContain(".structure-head:has(> :not([hidden]))");
     expect(pageHtml).not.toMatch(/\n\.ask-tutor-evidence \{/);
     expect(pageHtml).not.toContain('file.status === "context"');
 
-    const mobileStyles = pageHtml.slice(pageHtml.indexOf("@media(max-width:860px)"));
+    const mobileStyles = pageHtml.slice(pageHtml.indexOf("@media(max-width:629px)"));
     expect(mobileStyles).toMatch(/\.structure-partial summary \{\npadding:8px 4px\}/);
     expect(mobileStyles).not.toMatch(/\.structure-partial summary \{\n[^}]*display:flex/);
     expect(pageHtml).toMatch(/\.empty \{\ndisplay:block[^}]*\}/);
@@ -1709,7 +1705,7 @@ describe("Review Tutor composed page", () => {
     const row = selectableRows(document)[0];
     const tutor = byId(document, "tutor");
     row.querySelector(".line-no").dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-    window.innerWidth = 800;
+    window.innerWidth = 390;
     window.dispatchEvent(new window.Event("resize"));
     window.innerWidth = 1200;
     window.dispatchEvent(new window.Event("resize"));
@@ -1717,15 +1713,20 @@ describe("Review Tutor composed page", () => {
     expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
 
     byId(document, "open-composer").click();
-    input(document, "question", "Keep this general draft");
-    window.innerWidth = 800;
-    window.dispatchEvent(new window.Event("resize"));
-    expect(tutor.classList.contains("open")).toBe(false);
-    window.innerWidth = 1200;
-    window.dispatchEvent(new window.Event("resize"));
-    expect(tutor.classList.contains("open")).toBe(true);
-    expect(tutor.previousElementSibling).toBe(row);
-    expect(byId(document, "question").value).toBe("Keep this general draft");
+    const question = byId(document, "question");
+    input(document, "question", "Keep this draft");
+    question.setSelectionRange(2, 7);
+    for (const width of [629, 630, 390, 1200]) {
+      window.innerWidth = width;
+      window.dispatchEvent(new window.Event("resize"));
+      expect(tutor.classList.contains("open")).toBe(true);
+      if (width <= 629) expect(tutor.previousElementSibling).toBe(row);
+      else expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
+      expect(document.activeElement).toBe(question);
+      expect([question.selectionStart, question.selectionEnd]).toEqual([2, 7]);
+      expect(question.value).toBe("Keep this draft");
+      expect(document.querySelectorAll("[inert]")).toHaveLength(0);
+    }
   });
 
   it("keeps question focus and caret through a desktop-only resize", async () => {
@@ -1755,7 +1756,7 @@ describe("Review Tutor composed page", () => {
   });
 
   it("creates real line actions that preserve a selected range and open after its end", async () => {
-    const { window, document } = await boot();
+    const { window, document } = await boot({ width: 390 });
     const rows = selectableRows(document);
     lineControl(rows[1]).dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
     rows[2].querySelector(".marker").dispatchEvent(new window.MouseEvent("pointerdown", { bubbles: true, shiftKey: true }));
@@ -1818,41 +1819,54 @@ describe("Review Tutor composed page", () => {
     expect(byId(document, "history-pager").hidden).toBe(true);
   });
 
-  it("animates the rail width cheaply: off-screen rows skip layout and rail text never rewraps", async () => {
+  it("keeps configuration separate from the tutor and restores the draft on return", async () => {
     const { document } = await boot();
-    const css = document.querySelector("style")?.textContent ?? "";
-    expect(css).toContain("transition:grid-template-columns 200ms ease");
-    expect(css).toContain(".rows-chunk {\ncontent-visibility:auto;contain-intrinsic-block-size:auto 3000px}");
     expect(document.querySelectorAll(".rows-chunk .diff-row").length).toBe(document.querySelectorAll(".diff-row").length);
-    expect(css).toContain(".rail {\nposition:relative;min-height:0;overflow:hidden auto;");
-    expect(css).toContain(".config-section {\nwidth:clamp(320px,30vw,400px);");
-    expect(css).toContain(".rail-toggle {\nposition:absolute;top:14px;right:8px;");
-    byId(document, "toggle-rail").click();
-    expect(document.querySelector(".workbench")?.classList.contains("rail-collapsed")).toBe(true);
-    byId(document, "toggle-rail").click();
-    expect(document.querySelector(".workbench")?.classList.contains("rail-collapsed")).toBe(false);
-  });
-
-  it("opens mobile configuration as the sole dialog and restores the desktop collapse preference", async () => {
-    const { window, document } = await boot({ width: 390, railCollapsed: true });
+    const row = selectableRows(document)[1];
+    lineControl(row).click();
+    input(document, "question", "Why this line?");
     byId(document, "open-config").click();
-    const rail = document.querySelector(".rail") as any;
-    expect(rail.classList.contains("config-open")).toBe(true);
+    const rail = byId(document, "config-dialog");
     expect(rail.getAttribute("role")).toBe("dialog");
     expect(rail.getAttribute("aria-modal")).toBe("true");
-    expect(byId(document, "toggle-rail").hasAttribute("aria-expanded")).toBe(false);
-    expect(byId(document, "toggle-rail").hasAttribute("aria-controls")).toBe(false);
-    expect(byId(document, "config-section").hidden).toBe(false);
     expect(byId(document, "diff-pane").hasAttribute("inert")).toBe(true);
-    expect(rail.hasAttribute("inert")).toBe(false);
-    window.innerWidth = 1200;
-    window.dispatchEvent(new window.Event("resize"));
-    expect(rail.classList.contains("config-open")).toBe(false);
+    byId(document, "toggle-rail").click();
     expect(rail.hasAttribute("role")).toBe(false);
-    expect(document.querySelector(".workbench")?.classList.contains("rail-collapsed")).toBe(true);
-    expect(byId(document, "config-section").hidden).toBe(true);
-    expect(byId(document, "toggle-rail").getAttribute("aria-expanded")).toBe("false");
-    expect(byId(document, "toggle-rail").getAttribute("aria-controls")).toBe("config-section");
+    expect(document.querySelectorAll("[inert]")).toHaveLength(0);
+    expect(document.activeElement).toBe(byId(document, "open-config"));
+    expect(byId(document, "tutor").classList.contains("open")).toBe(true);
+    expect(byId(document, "question").value).toBe("Why this line?");
+  });
+
+  it("keeps the source picker usable when a general question becomes a mobile dialog", async () => {
+    const { window, document } = await boot();
+    byId(document, "open-composer").click();
+    input(document, "question", "Keep this draft");
+    byId(document, "change-source").click();
+    window.innerWidth = 390;
+    window.dispatchEvent(new window.Event("resize"));
+    expect(byId(document, "source-setup").hasAttribute("inert")).toBe(false);
+    byId(document, "kind").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(byId(document, "tutor").getAttribute("role")).toBe("dialog");
+    expect(byId(document, "question").value).toBe("Keep this draft");
+    byId(document, "close-tutor").click();
+    expect(document.querySelectorAll("[inert]")).toHaveLength(0);
+  });
+
+  it("retains source fields and the selected line when returning without reloading", async () => {
+    const { document, requests } = await boot({ width: 390 });
+    const row = selectableRows(document)[1];
+    lineControl(row).click();
+    byId(document, "change-source").click();
+    expect(byId(document, "source-setup").hidden).toBe(false);
+    input(document, "kind", "commit");
+    input(document, "revision", "HEAD~1");
+    byId(document, "resume").click();
+    expect(byId(document, "source-setup").hidden).toBe(true);
+    expect(byId(document, "tutor").previousElementSibling).toBe(row);
+    byId(document, "change-source").click();
+    expect(byId(document, "revision").value).toBe("HEAD~1");
+    expect(requests.some((request) => request.path === "/api/source")).toBe(false);
   });
 
   it("bootstraps the token, cleans the URL, connects, and renders an initial multi-file diff", async () => {
@@ -1968,7 +1982,7 @@ describe("Review Tutor composed page", () => {
     const rangeEnd = lineControl(rows.find((row) => lineControl(row).tabIndex === 0));
     rangeEnd.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     expect(tutor.classList.contains("open")).toBe(true);
-    expect(tutor.previousElementSibling).toBe(rangeEnd.closest(".diff-row"));
+    expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
     expect(document.activeElement).toBe(byId(document, "question"));
     const clear = byId(document, "clear-selection");
     clear.focus();
@@ -1982,21 +1996,22 @@ describe("Review Tutor composed page", () => {
     expect(disclosure.getAttribute("aria-label")).toBe("Expand src/a.ts");
   });
 
-  it("re-docks an open composer for gutter adjustment without clearing its draft", async () => {
-    const { window, document } = await boot();
+  it("keeps rows in place until a gutter click moves the inline tutor", async () => {
+    const { window, document } = await boot({ width: 390 });
     const rows = selectableRows(document);
     rows[1].querySelector(".line-action").click();
     input(document, "question", "Keep this draft");
     rows[2].querySelector(".line-no").dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
     const tutor = byId(document, "tutor");
-    expect(tutor.classList.contains("open")).toBe(false);
-    expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
+    expect(tutor.previousElementSibling).toBe(rows[1]);
     expect(byId(document, "question").value).toBe("Keep this draft");
+    lineControl(rows[2]).click();
+    expect(tutor.previousElementSibling).toBe(rows[2]);
     expect(lineControl(rows[2]).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("scrolls the stable composer nearest only when opening at a changed anchor", async () => {
-    const { document } = await boot();
+    const { document } = await boot({ width: 390 });
     const rows = selectableRows(document);
     const tutor = byId(document, "tutor");
     rows[1].querySelector(".line-action").click();
@@ -2127,6 +2142,7 @@ describe("Review Tutor composed page", () => {
     expect(tutor.getAttribute("aria-modal")).toBe("true");
     expect(byId(document, "diff-scroll").hasAttribute("inert")).toBe(true);
     expect(document.querySelector(".toolbar")?.hasAttribute("inert")).toBe(true);
+    expect(document.querySelector(".review-head")?.hasAttribute("inert")).toBe(true);
     expect(document.querySelector(".rail")?.hasAttribute("inert")).toBe(true);
     expect(tutor.hasAttribute("inert")).toBe(false);
     input(document, "question", "Continue in background");
@@ -2250,7 +2266,7 @@ describe("Review Tutor composed page", () => {
     expect(byId(document, "selection-preview").textContent).toBe("ok");
   });
 
-  it("tears down an open mobile dialog on resize and ignores same-source replay", async () => {
+  it("moves inline tutoring to the sidebar on resize and ignores same-source replay", async () => {
     const { window, document, events } = await boot({ width: 390 });
     const row = document.querySelector('.line-select[tabindex="0"]')?.closest(".diff-row") as any;
     lineControl(row).dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
@@ -2262,7 +2278,7 @@ describe("Review Tutor composed page", () => {
     expect(byId(document, "tutor").classList.contains("open")).toBe(true);
     expect(byId(document, "tutor").getAttribute("role")).toBe("region");
     expect(byId(document, "diff-scroll").hasAttribute("inert")).toBe(false);
-    expect(byId(document, "tutor").previousElementSibling).toBe(row);
+    expect(byId(document, "tutor").nextElementSibling).toBe(byId(document, "diff-scroll"));
     expect(document.activeElement).toBe(byId(document, "tutor"));
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/review-tutor",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "description": "Cross-harness code review with guided fix sessions.",
   "type": "module",
   "license": "MIT",
@@ -31,6 +31,7 @@
     "skills",
     "claude-plugin",
     "codex-skill",
+    "FONT-LICENSE.txt",
     "README.md"
   ],
   "scripts": {

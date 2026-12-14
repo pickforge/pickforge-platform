@@ -81,17 +81,13 @@ export const pageScript = String.raw`
   const learningBadgeGroups = new Map();
   const structureCache = new Map();
   const foreignActiveIds = new Set();
-  let railCollapsed = sessionStorage.getItem("reviewTutorRailCollapsed") === "1";
-  let restoreComposerOnDesktop = false;
   const QUIZ_IDS_KEY = "reviewTutorQuizEntryIds";
   const HARNESS_KEY = "reviewTutorHarness";
   const MODEL_BY_HARNESS_KEY = "reviewTutorModelByHarness";
   const MAX_QUIZ_IDS = 100;
   const MAX_SELECTED_BYTES = 16 * 1024;
   const MAX_CONTEXT_BYTES = 32 * 1024;
-  const MOBILE_BREAKPOINT = 860;
-  const RAIL_TRANSITION_MS = 200;
-  const COLLAPSED_RAIL_WIDTH = 44;
+  const MOBILE_BREAKPOINT = 629;
   const ROWS_PER_CHUNK = 120;
   const encoder = new TextEncoder();
   function readQuizEntryIds() {
@@ -1090,6 +1086,7 @@ export const pageScript = String.raw`
   function setView(view, focusPanel = false) {
     activeView = ["diff", "structure", "log"].includes(view) ? view : "diff";
     if (activeView !== "diff") hideInlineComposer();
+    if (!currentSource) element("source-setup").hidden = activeView !== "diff";
     element("diff").hidden = activeView !== "diff";
     element("structure-section").hidden = activeView !== "structure";
     element("log-section").hidden = activeView !== "log";
@@ -1300,13 +1297,12 @@ export const pageScript = String.raw`
       element("selection-preview").textContent = lines.slice(0, 6).join("\n") + (lines.length > 6 ? "\n…" + (lines.length - 6) + " more" : "");
       element("clear-selection").hidden = false;
     }
-    element("selection-helper").hidden = !selection;
     updateActions();
   }
   function anchorComposer(forceDock = false) {
     const tutor = element("tutor");
     const endRow = selection && rowNode({ fileIndex: selection.fileIndex, rowIndex: selection.end });
-    const inline = !forceDock && tutor.classList.contains("open") && endRow && innerWidth > MOBILE_BREAKPOINT && !endRow.closest(".rows")?.hidden;
+    const inline = !forceDock && tutor.classList.contains("open") && endRow && innerWidth <= MOBILE_BREAKPOINT && !endRow.closest(".rows")?.hidden;
     const active = tutor.contains(document.activeElement) ? document.activeElement : null;
     const caret = active?.tagName === "TEXTAREA" ? [active.selectionStart, active.selectionEnd] : null;
     let moved = false;
@@ -1324,14 +1320,13 @@ export const pageScript = String.raw`
   }
   function reanchorOpenComposer() {
     const tutor = element("tutor"), moved = anchorComposer();
-    if (moved && tutor.classList.contains("open") && innerWidth > MOBILE_BREAKPOINT)
+    if (moved && tutor.closest(".rows"))
       tutor.scrollIntoView({ block: "nearest" });
     return moved;
   }
   function hideInlineComposer() {
     const tutor = element("tutor");
     if (tutor.getAttribute("role") === "dialog" || !tutor.classList.contains("open")) return;
-    restoreComposerOnDesktop = false;
     tutor.classList.remove("open");
     if (activeHistoryBadge) activeHistoryBadge.setAttribute("aria-expanded", "false");
     anchorComposer();
@@ -1623,7 +1618,9 @@ export const pageScript = String.raw`
         if (touch && !touchSelection) return;
         if (!touch && event.target.closest(".line-action")) return;
         if (!touch && !event.target.closest(".line-no,.marker")) return;
-        if (!touch) hideInlineComposer();
+        // Reflow before mouseup can move the clicked row out from under the pointer.
+        if (event.shiftKey || touchSelection) hideInlineComposer();
+        else if (element("tutor").classList.contains("open")) return;
         const fileIndex = Number(row.dataset.file), rowIndex = Number(row.dataset.row);
         if (touchSelection && selectionAnchor) chooseRow(fileIndex, rowIndex, true, true);
         else {
@@ -1638,12 +1635,13 @@ export const pageScript = String.raw`
           openHistory(badge.dataset.historyKey, badge);
           return;
         }
-        const action = event.target.closest(".line-action");
-        if (!action || event.pointerType === "touch") return;
+        const action = event.target.closest(".line-no,.marker");
+        if (!action || touchSelection || event.shiftKey) return;
         const row = action.closest(".diff-row[data-row]");
         if (!row || !rows.contains(row)) return;
         const fileIndex = Number(row.dataset.file), rowIndex = Number(row.dataset.row);
         if (!selectionContains(fileIndex, rowIndex)) chooseRow(fileIndex, rowIndex, false, false);
+        if (!selectionContains(fileIndex, rowIndex)) return;
         openTutor(rowControl({ fileIndex, rowIndex }));
         element("question").focus();
       });
@@ -1662,7 +1660,7 @@ export const pageScript = String.raw`
         disclosure.setAttribute("aria-label", (expanded ? "Expand " : "Collapse ") + file.path);
         disclosure.textContent = expanded ? "▸" : "▾";
         rows.hidden = expanded;
-        if (rows.contains(element("tutor"))) reanchorOpenComposer();
+        if (rows.contains(element("tutor"))) closeTutor(false);
       });
       article.append(head, rows);
       container.append(article);
@@ -1703,20 +1701,15 @@ export const pageScript = String.raw`
   }
   function updateActions(questionState = currentQuestionState) {
     element("load").disabled = loading;
-    const hasQuestion = element("question").value.trim().length > 0;
+    element("resume").disabled = loading;
     const ownActive = ["queued", "running"].includes(questionState);
     const active = asking || ownActive || foreignActiveIds.size > 0;
     element("ask").disabled = !canAsk(questionState);
     element("ask").classList.toggle("busy-neutral", active);
     element("cancel").disabled =
       !currentQuestionId || (questionState !== "queued" && questionState !== "running");
-    element("ask-helper").textContent = !currentSource
-      ? "Load a source first."
-      : !hasQuestion
-        ? "Enter a question to ask the tutor."
-        : foreignActiveIds.size > 0 && !asking && !ownActive
-          ? "Another tab is asking. Wait for it to finish."
-          : "";
+    element("ask-helper").textContent = foreignActiveIds.size > 0 && !asking && !ownActive
+      ? "Another tab is asking. Wait for it to finish." : "";
     const selectionLabel = selection && selection.startLine != null
       ? selection.file + ":" + selection.startLine + "-" + selection.endLine
       : selection ? selection.count + " selected lines" : "";
@@ -2030,7 +2023,7 @@ export const pageScript = String.raw`
   function setBackgroundIsolated(isolated, owner) {
     const nodes = owner === "config"
       ? [document.querySelector(".topbar"), element("diff-pane"), element("mobile-ask")]
-      : [document.querySelector(".topbar"), element("source-setup"), document.querySelector(".toolbar"), element("diff-scroll"), document.querySelector(".rail"), element("mobile-ask")];
+      : [document.querySelector(".topbar"), element("source-setup"), document.querySelector(".review-head"), document.querySelector(".toolbar"), element("diff-scroll"), document.querySelector(".rail"), element("mobile-ask")];
     for (const node of nodes) {
       if (!node) continue;
       if (isolated) node.setAttribute("inert", "");
@@ -2052,7 +2045,10 @@ export const pageScript = String.raw`
     rail.removeAttribute("aria-labelledby");
     setBackgroundIsolated(false, "config");
     updateModalLock();
-    if (restore && wasOpen) element("open-config").focus();
+    if (restore && wasOpen) {
+      element("open-config").focus();
+      placeTutor();
+    }
   }
   function openConfig() {
     if (element("tutor").getAttribute("role") === "dialog") closeTutor(false);
@@ -2065,46 +2061,31 @@ export const pageScript = String.raw`
     updateModalLock();
     rail.focus({ preventScroll: true });
   }
-  function applyRail() {
-    const workbench = document.querySelector(".workbench"), rail = document.querySelector(".rail"), toggle = element("toggle-rail");
-    if (innerWidth > MOBILE_BREAKPOINT) {
-      closeConfig(false);
-      workbench.classList.toggle("rail-collapsed", railCollapsed);
-      element("config-section").hidden = railCollapsed;
-      toggle.setAttribute("aria-controls", "config-section");
-      toggle.setAttribute("aria-expanded", String(!railCollapsed));
-      toggle.setAttribute("aria-label", (railCollapsed ? "Expand" : "Collapse") + " configuration");
-      toggle.textContent = railCollapsed ? "‹" : "›";
-    } else {
-      workbench.classList.remove("rail-collapsed");
-      element("config-section").hidden = false;
-      toggle.removeAttribute("aria-controls");
-      toggle.removeAttribute("aria-expanded");
-      toggle.setAttribute("aria-label", "Close configuration");
-      toggle.textContent = "Close";
-    }
+  function placeTutor() {
+    const tutor = element("tutor");
+    if (!tutor.classList.contains("open") || !element("source-setup").hidden) return;
+    reanchorOpenComposer();
+    // A question about the whole file has no line to attach to.
+    const dialog = innerWidth <= MOBILE_BREAKPOINT && !tutor.closest(".rows");
+    if (dialog === (tutor.getAttribute("role") === "dialog")) return;
+    tutor.setAttribute("role", dialog ? "dialog" : "region");
+    if (dialog) tutor.setAttribute("aria-modal", "true");
+    else tutor.removeAttribute("aria-modal");
+    setBackgroundIsolated(dialog, "tutor");
+    updateModalLock();
+    if (dialog && !tutor.contains(document.activeElement)) tutor.focus();
   }
   function openTutor(opener, preserve = false) {
     if (!preserve) prepareFreshComposer();
     lastTutorOpener = opener;
-    restoreComposerOnDesktop = true;
-    const tutor = element("tutor");
-    if (innerWidth > MOBILE_BREAKPOINT) {
-      tutor.classList.add("open");
-      reanchorOpenComposer();
-      return;
-    }
     closeConfig(false);
+    const tutor = element("tutor");
     tutor.classList.add("open");
-    tutor.setAttribute("role", "dialog");
-    tutor.setAttribute("aria-modal", "true");
-    setBackgroundIsolated(true, "tutor");
-    updateModalLock();
-    tutor.focus();
+    placeTutor();
+    if (opener === element("mobile-ask")) tutor.focus({ preventScroll: true });
   }
   function closeTutor(restore = true) {
     const tutor = element("tutor"), dialog = tutor.getAttribute("role") === "dialog";
-    restoreComposerOnDesktop = false;
     tutor.classList.remove("open");
     if (activeHistoryBadge) activeHistoryBadge.setAttribute("aria-expanded", "false");
     tutor.setAttribute("role", "region");
@@ -2126,7 +2107,7 @@ export const pageScript = String.raw`
     else if (!event.shiftKey && active === last) { first.focus(); event.preventDefault(); }
   }
   function trapDialog(event) {
-    if (event.key === "Escape" && element("tutor").classList.contains("open")) { closeTutor(); return; }
+    if (event.key === "Escape" && element("tutor").classList.contains("open")) { event.stopPropagation(); closeTutor(); return; }
     trapFocus(event, element("tutor"));
   }
   async function initialize() {
@@ -2320,7 +2301,13 @@ export const pageScript = String.raw`
     fill(element("thinking"), levels);
     element("thinking").value = levels.includes(previous) ? previous : (levels[0] || "");
   }
+  function showReview() {
+    element("source-setup").hidden = true;
+    element("change-source").hidden = false;
+    clearError();
+  }
   function acceptSource(source) {
+    closeTutor(false);
     currentSource = source;
     resetStructure();
     const parsed = parseUnifiedDiff(source.content, source.label);
@@ -2332,8 +2319,7 @@ export const pageScript = String.raw`
     composerSelectionKey = null;
     if (!["queued", "running"].includes(currentQuestionState)) resetComposer();
     setView("diff");
-    element("source-setup").hidden = true;
-    element("change-source").hidden = false;
+    showReview();
     element("top-source").textContent = source.label;
     renderDiff();
     updateActions();
@@ -2393,17 +2379,35 @@ export const pageScript = String.raw`
           body: JSON.stringify(request),
         }),
       );
+      element("top-source").focus();
     } catch (error) {
       showError(error, "Source load", true);
     } finally {
       loading = false;
-      element("load").textContent = "Load source";
+      element("load").textContent = "Open code";
       updateActions();
     }
   });
-  element("change-source").addEventListener("click", () => {
+  function showPicker() {
+    clearError();
+    if (activeView !== "diff") setView("diff");
     element("source-setup").hidden = false;
-    element("source-setup").scrollIntoView();
+    element("resume").hidden = !currentSource;
+    element("kind").focus();
+  }
+  element("change-source").addEventListener("click", showPicker);
+  element("resume").addEventListener("click", () => {
+    showReview();
+    element("change-source").focus();
+    placeTutor();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.target.closest?.(".rail,.tutor,select:not(#kind),textarea,input,#structure-section")) return;
+    if (document.body.classList.contains("modal-open")) return;
+    if (!element("source-setup").hidden) {
+      if (currentSource && !loading) element("resume").click();
+    } else if (element("tutor").classList.contains("open")) closeTutor();
+    else if (currentSource) showPicker();
   });
   element("files").addEventListener("change", (event) =>
     scrollFile(Number(event.target.value)),
@@ -2423,32 +2427,16 @@ export const pageScript = String.raw`
     selection = null;
     selectionAnchor = null;
     updateSelection(previousSelection, activeRow);
-    reanchorOpenComposer();
+    if (innerWidth <= MOBILE_BREAKPOINT) closeTutor(false);
     rowControl(activeRow)?.focus();
   });
   element("mobile-ask").addEventListener("click", (event) => openTutor(event.currentTarget));
   element("open-composer").addEventListener("click", (event) => { openTutor(event.currentTarget); element("question").focus(); });
   element("open-config").addEventListener("click", openConfig);
-  element("toggle-rail").addEventListener("click", () => {
-    if (innerWidth <= MOBILE_BREAKPOINT) { closeConfig(); return; }
-    railCollapsed = !railCollapsed;
-    sessionStorage.setItem("reviewTutorRailCollapsed", railCollapsed ? "1" : "0");
-    holdDiffWidth();
-    applyRail();
-  });
-  // While the rail width transitions, the diff holds its final width so its rows lay out once, not every frame.
-  function holdDiffWidth() {
-    if (typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const scroll = element("diff-scroll");
-    scroll.style.width = "";
-    const width = scroll.getBoundingClientRect().width;
-    const railWidth = document.querySelector(".rail").getBoundingClientRect().width;
-    scroll.style.width = (railCollapsed ? width + railWidth - COLLAPSED_RAIL_WIDTH : width) + "px";
-    clearTimeout(holdDiffWidth.timer);
-    holdDiffWidth.timer = setTimeout(() => { scroll.style.width = ""; }, RAIL_TRANSITION_MS + 20);
-  }
+  element("toggle-rail").addEventListener("click", () => closeConfig());
   element("jump-log").addEventListener("click", () => {
-    if (innerWidth <= MOBILE_BREAKPOINT) closeConfig(false);
+    closeConfig(false);
+    showReview();
     setView("log", true);
   });
   element("close-tutor").addEventListener("click", closeTutor);
@@ -2458,33 +2446,7 @@ export const pageScript = String.raw`
     trapFocus(event, event.currentTarget);
   });
   addEventListener("resize", () => {
-    const tutor = element("tutor"), focusedInside = tutor.contains(document.activeElement);
-    if (innerWidth <= MOBILE_BREAKPOINT) {
-      if (tutor.classList.contains("open") && tutor.getAttribute("role") !== "dialog") {
-        restoreComposerOnDesktop = true;
-        tutor.classList.remove("open");
-        anchorComposer();
-        if (focusedInside) (rowControl(activeRow) || element("change-source")).focus();
-      }
-    } else {
-      if (tutor.getAttribute("role") === "dialog") {
-        restoreComposerOnDesktop = true;
-        tutor.setAttribute("role", "region");
-        tutor.removeAttribute("aria-modal");
-        setBackgroundIsolated(false, "tutor");
-        updateModalLock();
-      }
-      if (restoreComposerOnDesktop) {
-        tutor.classList.add("open");
-        reanchorOpenComposer();
-      } else {
-        tutor.classList.remove("open");
-        anchorComposer();
-      }
-      const fallback = rowControl(activeRow) || element("change-source");
-      if (focusedInside && !tutor.classList.contains("open") && fallback && !fallback.hidden) fallback.focus();
-    }
-    applyRail();
+    if (!document.querySelector(".rail").classList.contains("config-open")) placeTutor();
   });
   element("cancel").addEventListener("click", async () => {
     clearError();
@@ -2529,7 +2491,6 @@ export const pageScript = String.raw`
   });
   updateSourceFields();
   setView("diff");
-  applyRail();
   initialize().catch((error) => {
     element("connection").textContent = "failed";
     element("connection").dataset.state = "failed";

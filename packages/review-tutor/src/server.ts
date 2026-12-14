@@ -84,7 +84,7 @@ function html(response: ServerResponse, status: number, body: string, connect = 
   response.writeHead(status, {
     ...responseHeaders,
     "Content-Type": "text/html; charset=utf-8",
-    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';${connect ? " connect-src 'self';" : ""} base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';${connect ? " connect-src 'self'; font-src data:; img-src data:;" : ""} base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   });
   response.end(body);
 }

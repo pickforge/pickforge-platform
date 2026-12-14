@@ -1,34 +1,36 @@
 # Pickforge Platform
 
-Shared platform packages for Pickforge desktop apps.
+Shared platform packages and Supabase resources for Pickforge desktop apps and developer tools.
 
 ## Packages
 
-- `@pickforge/tauri-release`: signed Tauri release and updater-feed helpers.
-- `@pickforge/brand`: CSS tokens, fonts, reset, and framework-neutral primitives.
-- `@pickforge/auth`: UI-free Supabase Auth wrapper and entitlement reader.
-- `@pickforge/pickcheck`: cross-harness function complexity checks and stop gates.
+- [`@pickforge/auth`](packages/auth/README.md): UI-free Supabase Auth wrapper and entitlement reader.
+- [`@pickforge/billing`](packages/billing/README.md): UI-free Stripe billing and credit-ledger helpers.
+- [`@pickforge/brand`](packages/brand/README.md): Framework-neutral CSS tokens, fonts, reset, and primitives.
+- [`@pickforge/edge-shared`](packages/edge-shared/README.md): Deno-compatible helpers for Pickforge Supabase Edge Functions.
+- [`@pickforge/flags`](packages/flags/README.md): UI-free feature-flag registry for release gating.
+- [`@pickforge/pickcheck`](packages/pickcheck/README.md): Cross-harness function complexity checks and completion gates.
+- [`@pickforge/review-tutor`](packages/review-tutor/README.md): Local browser companion for guided code and PR reviews.
+- [`@pickforge/sync`](packages/sync/README.md): UI-free settings sync helpers with last-writer-wins conflict handling.
+- [`@pickforge/tauri-release`](packages/tauri-release/README.md): CLI and library helpers for signed Tauri releases and updater feeds.
+- [`@pickforge/tauri-updater`](packages/tauri-updater/README.md): Update controller and `<pickforge-update-dialog>` Web Component for Tauri apps.
 
-Desktop apps keep updating from signed Tauri artifacts and signed `latest.json`
-feeds. Stable releases stay tag-driven; nightly builds use a separate opt-in
-feed.
+Shared database migrations and platform Edge Functions live in [`supabase/`](supabase/README.md).
+
+Desktop apps update from signed Tauri artifacts and signed `latest.json` feeds. Stable releases are tag-driven; nightly builds publish to a separate opt-in feed.
 
 ## Releasing
 
-Release steps and gotchas for every Tauri app live in [`RELEASING.md`](RELEASING.md).
+Release steps and common pitfalls for every Tauri app and PickCheck live in [`RELEASING.md`](RELEASING.md).
 
 ## CI conventions
 
-Apply to every workspace repo; new repos adopt them on day one.
+These rules apply to every workspace repo, including new repos from day one:
 
-- `bun-version` is pinned in all workflows, never `latest`. Current pin: 1.3.12.
-  To bump: `grep -rn bun-version ~/Projects/Pickforge/*/.github/workflows/*.yml`,
-  update every hit in the same wave (one PR per repo), and update this line.
-- `Swatinem/rust-cache@v2` goes in every Rust workflow, **including release**
-  (uncached release builds ran 12–35 min; cached 5–8). Repos where the Cargo
-  manifest lives under `src-tauri/` (not a workspace) need
-  `with: workspaces: src-tauri`.
-- Tagged releases follow the shared `@pickforge/tauri-release` pipeline; the runbook is [`RELEASING.md`](RELEASING.md).
+- Pin `bun-version` in all workflows; never use `latest`. Current pin: `1.3.12`.
+  To bump the pin, run `grep -rn bun-version ~/Projects/Pickforge/*/.github/workflows/*.yml`, update every match in the same wave (one PR per repo), and update this line.
+- Include `Swatinem/rust-cache@v2` in every Rust workflow, **including release** (uncached release builds took 12-35 min; cached builds take 5-8 min). Repos whose Cargo manifest lives under `src-tauri/` instead of a root workspace need `with: workspaces: src-tauri`.
+- Run tagged releases through the shared `@pickforge/tauri-release` pipeline described in [`RELEASING.md`](RELEASING.md).
 
 ## Commands
 
@@ -39,4 +41,4 @@ bun run test
 bun run typecheck
 ```
 
-Each package is public under the `@pickforge` npm scope.
+All packages publish publicly under the `@pickforge` npm scope.

@@ -1,6 +1,8 @@
 # @pickforge/tauri-updater
 
-Framework-neutral update control and a branded `<pickforge-update-dialog>` Web Component for Tauri desktop apps.
+Framework-neutral update controller and branded `<pickforge-update-dialog>` Web Component for Tauri desktop apps.
+
+## Usage
 
 ```ts
 import { check } from "@tauri-apps/plugin-updater";
@@ -26,6 +28,13 @@ dialog.controller = controller;
 void controller.start();
 ```
 
-`start()` silently ignores unavailable feeds and no-update responses, checking once per process through the shared gate. `check({ manual: true })` is for a Settings-style "check for updates" action: it clears a `dismissed` state, always performs a fresh `adapter.check()` bypassing the process gate's cached result, and reports failures as a retryable `error` state instead of staying silent. A `dismissed` state from `dismiss()` only blocks the automatic `start()`/`check()` path; a late-resolving automatic check that finds an update after the user has since dismissed keeps the `dismissed` status (retaining the update for bookkeeping) rather than reopening the dialog. The default process gate shares the first check across controllers; inject `createProcessCheckGate()` to isolate deterministic tests.
+## Check and dismiss behavior
 
-Build the package and serve `fixture/` from the repository root to inspect the standalone states.
+- **`start()`:** Checks once per process through the shared gate and stays silent on unavailable feeds or when no update is available.
+- **`check({ manual: true })`:** Intended for a Settings "Check for updates" action. It clears a `dismissed` state, bypasses the process gate cache to run a fresh `adapter.check()`, and surfaces failures as a retryable `error` state instead of staying silent.
+- **`dismiss()`:** Blocks only automatic `start()` and `check()` prompts. If an in-flight automatic check finds an update after the user has dismissed the dialog, the controller stays in `dismissed` (keeping the update for bookkeeping) instead of reopening the dialog.
+- **Testing:** The default process gate shares the first check across controllers. Inject `createProcessCheckGate()` in tests for deterministic isolation.
+
+## Standalone fixture
+
+Build the package and serve `fixture/` from the repository root to inspect each dialog state in a browser.

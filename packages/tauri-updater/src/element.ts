@@ -8,7 +8,7 @@ export interface UpdateDialogMetadata {
 
 const DEFAULT_METADATA: UpdateDialogMetadata = {
   productName: "Pickforge",
-  currentVersion: "—",
+  currentVersion: "-",
   productMark: "PF",
 };
 
@@ -148,10 +148,10 @@ export class PickforgeUpdateDialogElement extends HTMLElementBase {
       : isRestarting
         ? "Update installed"
         : isDownloading || isInstalling
-          ? "Updating your app"
-          : "A new version is ready";
+          ? "Updating app"
+          : "Update ready";
     const description = isError
-      ? "The app remains available. Retry when you’re ready."
+      ? "You can keep using the app. Retry when ready."
       : isRestarting
         ? "Restarting to finish the update."
         : "A new version is ready to install.";

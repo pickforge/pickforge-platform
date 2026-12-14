@@ -1,12 +1,10 @@
 # @pickforge/review-tutor
 
-Review Tutor is a local-first, browser-based companion for guided reviews of PRs, diffs, and code. Questions run in an isolated tutor child, never in the main Pi conversation. GitHub remains the source of truth. Review Tutor never approves, comments on, or edits a PR. Answers, notes, and quiz results stay local. Harness connectors are tracked in [#63](https://github.com/pickforge/pickforge-platform/issues/63).
+Review Tutor is a local-first browser companion for guided reviews of PRs, diffs, and code snippets. Questions run in an isolated tutor child process rather than the main Pi conversation. GitHub stays the source of truth: Review Tutor never approves, comments on, or edits a PR. Answers, notes, and quiz results stay local. Harness connector work is tracked in [#63](https://github.com/pickforge/pickforge-platform/issues/63).
 
 ## Install
 
 The standalone installer needs a published Review Tutor release and a matching installer on pickforge.dev. It stops if no release exists. It requires Git and a signed-in Pi, Claude Code or Codex for tutor answers. No global Node, Bun or npm installation is needed.
-
-Until the first standalone release, the existing Node 22+ launchers remain available. Use `npx -y @pickforge/review-tutor worktree` in a shell or `pi install npm:@pickforge/review-tutor` for Pi. For Claude Code, run `claude plugin marketplace add pickforge/pickforge-platform` followed by `claude plugin install review-tutor@pickforge`.
 
 The standalone installers below require a published release. Linux and macOS need curl and either jq or Perl with JSON::PP.
 
@@ -30,13 +28,13 @@ Run `review-tutor --update` to verify the Ed25519 signature, SHA-256 and version
 
 ## Usage
 
-Start Pi in TUI mode inside a Git worktree, then run:
+Start Pi in TUI mode inside a Git worktree and run:
 
 ```text
 /review-tutor
 ```
 
-You can provide an initial source:
+You can also pass an initial source:
 
 ```text
 /review-tutor worktree
@@ -57,29 +55,30 @@ bun run --cwd packages/review-tutor build
 node packages/review-tutor/dist/bin.js [source] [--no-open] [--detach] [--home <dir>]
 ```
 
-An installed package exposes it as `review-tutor`. `source` accepts the same values as the Pi command and defaults to `worktree`. The URL is the only line on stdout; discovery results go to stderr. Unknown flags print usage on stderr and exit 2.
+An installed package exposes the same command as `review-tutor`. `source` accepts the same values as `/review-tutor` and defaults to `worktree`. The local URL is the only line printed to stdout; harness discovery logs go to stderr. Unknown flags print usage to stderr and exit with code `2`.
 
-Without a Pi host, the Pi harness discovers itself through `pi --version` and `pi --list-models`, so the model list is whatever that Pi install offers. Claude Code and Codex are discovered exactly as they are under Pi.
+Without a Pi host, the Pi harness discovers itself through `pi --version` and `pi --list-models`, offering whichever models that Pi install exposes. Claude Code and Codex are discovered the same way they are under Pi.
 
-The foreground run stays attached until Ctrl-C or `SIGTERM`. `--detach` starts the server in its own process, prints the URL, and returns; that detached server exits by itself after 30 minutes with no page connected, or on `SIGTERM`.
+A foreground run stays attached until Ctrl-C or `SIGTERM`. Pass `--detach` to start the server in its own process, print the URL, and return. A detached server exits automatically after 30 minutes with no connected page, or on `SIGTERM`.
 
 ## Model selection
 
-The model dialog lists the session's scoped models when `--models` or the settings scope configures them. Otherwise, it lists all available models. Thinking levels are offered only for reasoning models. Thinking levels are enforced by the server's model membership check. A scope entry with an explicit level, such as `gpt-5.6-sol:high`, pins the tutor to that level.
+The model dialog lists the session's scoped models when `--models` or a settings scope is configured, and all available models otherwise. Thinking levels appear only for reasoning models and are enforced by the server's model membership check. A scope entry with an explicit level, such as `gpt-5.6-sol:high`, pins the tutor to that level.
 
 ## Harness connectors
 
-A harness connector owns model discovery, isolated invocation, and stream parsing while the shared runner owns process lifetime, bounds, and cancellation. Pi, Claude Code, and Codex are registered; a connector appears in the Harness picker only when its executable is found and supported at startup, and the helper line explains any that are not. Child processes receive only the shared environment allowlist plus keys explicitly declared by their connector, and runner failures redact common API keys, bearer credentials, and tokens before leaving the process boundary.
+Each harness connector handles model discovery, isolated invocation, and stream parsing, while the shared runner handles process lifetime, limits, and cancellation.
 
-The Claude Code connector forwards `CLAUDE_CONFIG_DIR` when present, but never forwards `ANTHROPIC_API_KEY`; users who rely on that environment key must sign in through Claude Code instead.
-
-The Harness select in the configuration rail lists the harnesses discovery found, Pi first. The line under it reports the rest: how many are available, or why one is not. Discovery runs once at server start, so restart Pi to re-discover. Choosing a harness refills Model and Thinking with that harness's models and restores the model you last used there.
-
-The Codex connector discovers models through `codex app-server`, invokes reviews with `codex exec --json`, and relies on Codex's existing local authentication.
+- Pi, Claude Code, and Codex are registered. A connector appears in the Harness picker only if its executable is found and supported at startup; the helper line beneath the picker reports how many harnesses are available or why any are unavailable.
+- Discovery runs once when the server starts; restart Pi to re-discover harnesses.
+- Selecting a harness updates the Model and Thinking controls for that harness and restores the model you last used with it.
+- Child processes receive only the shared environment allowlist plus keys declared by their connector. Runner errors redact common API keys, bearer credentials, and tokens before crossing the process boundary.
+- The Claude Code connector forwards `CLAUDE_CONFIG_DIR` when set, and never forwards `ANTHROPIC_API_KEY`. Users relying on that key must sign in through Claude Code instead.
+- The Codex connector discovers models via `codex app-server`, runs reviews via `codex exec --json`, and uses Codex's existing local authentication.
 
 ## Local data
 
-By default, data is stored under:
+By default, Review Tutor stores project data under:
 
 ```text
 ~/.pickforge/review-tutor/
@@ -88,15 +87,18 @@ By default, data is stored under:
 ~/.pickforge/review-tutor/projects/<sha256-of-canonical-repo-path>/inputs/
 ```
 
-Set `REVIEW_TUTOR_HOME` to a non-empty absolute path to replace the root. HTML exports are self-contained and work offline.
+Set `REVIEW_TUTOR_HOME` to a non-empty absolute path to change the root directory. HTML exports are self-contained and work offline.
 
 ## Security boundary
 
-The HTTP server binds only to `127.0.0.1` and uses a per-session bearer token carried in the page URL. Tutor questions run in an isolated Pi child with no session, extensions, skills, prompt templates, or context files. The exact tool allowlist is `read`, `grep`, `find`, and `ls`. The child receives an allowlisted environment and runs read-only tools. Provider credentials are not sent to the browser. Review Tutor performs no PR writes.
+- The HTTP server binds only to `127.0.0.1` and requires a per-session bearer token passed in the page URL.
+- Tutor questions run in an isolated Pi child with no session, extensions, skills, prompt templates, or context files.
+- The child tool allowlist is strictly `read`, `grep`, `find`, and `ls` (read-only), with an allowlisted environment.
+- Provider credentials are never sent to the browser, and Review Tutor performs no PR writes.
 
 ## GitHub PR snapshots
 
-For a GitHub PR, Review Tutor runs `gh pr view` to read the head SHA, then `gh pr diff --patch`, then `gh pr view` again. It rejects the source if `headRefOid` changed between the two views and asks you to retry. An accepted snapshot is pinned to that one immutable head SHA. Its provenance link is:
+For a GitHub PR source, Review Tutor runs `gh pr view` to read the head SHA, fetches the patch with `gh pr diff --patch`, and runs `gh pr view` again. If `headRefOid` changes between the two checks, it rejects the source and asks you to retry. Accepted snapshots stay pinned to that single immutable head SHA with the provenance link:
 
 ```text
 <pr-url>/commits/<head-sha>

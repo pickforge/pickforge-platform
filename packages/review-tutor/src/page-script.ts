@@ -1715,9 +1715,9 @@ export const pageScript = String.raw`
       : selection ? selection.count + " selected lines" : "";
     element("mobile-ask").textContent =
       questionState === "queued"
-        ? "Tutor queued — reopen"
+        ? "Tutor queued. Reopen"
         : questionState === "running"
-          ? "Tutor is answering — reopen"
+          ? "Tutor is answering. Reopen"
         : selection
           ? "Ask about " + selectionLabel
           : "Ask the tutor";

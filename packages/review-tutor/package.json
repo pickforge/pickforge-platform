@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/review-tutor",
-  "version": "0.14.1",
+  "version": "0.14.3",
   "description": "Cross-harness code review with guided fix sessions.",
   "type": "module",
   "license": "MIT",
@@ -31,10 +31,12 @@
     "skills",
     "claude-plugin",
     "codex-skill",
+    "FONT-LICENSE.txt",
     "README.md"
   ],
   "scripts": {
     "build": "tsup src/bin.ts --format esm --clean --splitting false --out-dir dist",
+    "build:standalone": "bun scripts/build.ts",
     "test": "cd ../.. && vitest run packages/review-tutor/test",
     "typecheck": "tsc -p ../../tsconfig.json --noEmit"
   },

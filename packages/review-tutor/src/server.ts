@@ -19,6 +19,7 @@ export interface ServerOptions {
   registry: ConnectorRegistry;
   execFile: ExecFile;
   skillPath: string;
+  checkUpdate?: () => Promise<string | undefined>;
   runner?: RunnerLike;
   home?: string;
   initialSource?: unknown;
@@ -83,7 +84,7 @@ function html(response: ServerResponse, status: number, body: string, connect = 
   response.writeHead(status, {
     ...responseHeaders,
     "Content-Type": "text/html; charset=utf-8",
-    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';${connect ? " connect-src 'self';" : ""} base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';${connect ? " connect-src 'self'; font-src data:; img-src data:;" : ""} base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   });
   response.end(body);
 }
@@ -176,6 +177,7 @@ export async function startReviewTutorServer(options: ServerOptions): Promise<St
     { ...options, models, harnesses }, paths, await loadTutorRubric(options.skillPath),
     options.runner ?? new TutorRunner(), hub,
   );
+  let update: Promise<string | undefined> | undefined;
   let closing: Promise<void> | undefined;
   const server = createServer(async (request, response) => {
     try {
@@ -187,6 +189,10 @@ export async function startReviewTutorServer(options: ServerOptions): Promise<St
       if (!isAuthorized(request, url, token)) return json(response, 401, {
         error: "authorization failed: expected the current bearer token; reopen /review-tutor and retry",
       });
+      if (request.method === "GET" && url.pathname === "/api/version") {
+        update ??= options.checkUpdate?.().catch(() => undefined);
+        return json(response, 200, { available: await update });
+      }
       await route(request, response, url, session);
     } catch (error) { handleError(response, error); }
   });

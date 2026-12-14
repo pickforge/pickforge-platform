@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/review-tutor",
-  "version": "0.14.2",
+  "version": "0.14.3",
   "description": "Cross-harness code review with guided fix sessions.",
   "type": "module",
   "license": "MIT",

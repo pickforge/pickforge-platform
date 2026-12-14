@@ -34,6 +34,10 @@ describe("PickCheck pin", () => {
       expect(result.files[key].split("\n").filter((line, index) => line !== files[key].split("\n")[index])).toHaveLength(1);
     }
     expect(applyPin(result.files, "99.0.0")).toBeUndefined();
+    const fix = applyPin(result.files, "99.0.1")!;
+    expect(fix.packageVersion).toBe(`${major}.${minor! + 1}.1`);
+    expect(applyPin(fix.files, "99.0.2")!.packageVersion).toBe(`${major}.${minor! + 1}.2`);
+    expect(applyPin(fix.files, "99.1.0")!.packageVersion).toBe(`${major}.${minor! + 2}.0`);
     expect(() => applyPin(result.files, "98.9.9")).toThrow("refusing to move it back");
     expect(() => applyPin({ ...files, readme: "no pin here" }, "99.0.0")).toThrow("cannot find the pin in README.md");
   });

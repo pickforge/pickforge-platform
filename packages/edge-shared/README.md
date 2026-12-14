@@ -1,12 +1,26 @@
 # @pickforge/edge-shared
 
-Deno-compatible helpers for Pickforge Edge Functions. Clients are injected structurally, so app functions can use Supabase service clients without coupling this package to a specific SDK import.
+Deno-compatible helpers for Pickforge Supabase Edge Functions. Clients are injected structurally so app functions can pass Supabase service clients without coupling this package to a specific SDK import.
 
-`assertRouteRequest` accepts only the hosted-router wire shape: `commandText` plus optional `context.projectName`, `context.chatNames`, and `context.widgetLabels`. Command text is user-authored and passed through unchanged; attached context is guarded against paths, host identifiers, tailnet IPs, and long serial-like tokens with `boundary_violation`.
+## Hosted router helpers
 
-`createOperatorRouterHandler` composes bearer-token authentication, request boundary validation, a durable pre-provider claim, idempotent credit debiting, and an injected chat completion. Router work is durably claimed (`claimRouteAttempt`) BEFORE the provider is invoked, so at most one caller ever calls the provider and debits for a given idempotency key; `completeRouteAttempt`/`failRouteAttempt` record the outcome, and a stale (lease-expired) claim is recoverable by a later caller. A replayed, already-debited idempotency key returns its stored proposal (`findDebitedRouteResult`, honoring rows written before the durable claim table existed) without another model call.
+`assertRouteRequest` validates the hosted-router wire shape: `commandText` plus optional `context.projectName`, `context.chatNames`, and `context.widgetLabels`. User-authored `commandText` passes through unchanged. Attached context is checked against local paths, host identifiers, tailnet IPs, and long serial-like tokens, returning `boundary_violation` if any appear.
 
-Hosted routing is limited to 10 uncached attempts per user in each 10-second window. Its responses are `200` with a proposal, `402` for insufficient credits, `409` for `attempt_in_progress` (another live claim owns this key right now; retry), `429` for `rate_limited`, boundary/auth `4xx`, and `5xx` for server or provider failures.
+`createOperatorRouterHandler` combines bearer-token authentication, request boundary validation, a durable pre-provider claim, idempotent credit debiting, and an injected chat completion:
+
+- Work is claimed durably (`claimRouteAttempt`) before invoking the model provider, so at most one caller invokes the provider and debits credits for a given idempotency key.
+- `completeRouteAttempt` and `failRouteAttempt` record the outcome; an expired lease can be recovered by a later caller.
+- Replaying an already-debited idempotency key returns the stored proposal (`findDebitedRouteResult`, including rows created before the durable claim table existed) without calling the model again.
+- Hosted routing allows up to 10 uncached attempts per user per 10-second window.
+
+HTTP responses:
+
+- `200`: routing proposal.
+- `402`: insufficient credits.
+- `409`: `attempt_in_progress` (another active claim owns this key; retry later).
+- `429`: `rate_limited`.
+- `4xx`: authentication or request boundary errors.
+- `5xx`: server or provider failures.
 
 ## Usage
 
@@ -60,21 +74,19 @@ Deno.serve(async (req) => {
 ## Prerequisites
 
 - Apply the platform Supabase migrations, including `20260712193633_checkout_deletion_lifecycle.sql`.
-- Use `SUPABASE_SERVICE_ROLE_KEY` only in server-side Edge Functions.
-- Deploy app Edge Functions with access to `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- Use `SUPABASE_SERVICE_ROLE_KEY` only inside server-side Edge Functions.
+- Deploy app Edge Functions with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configured.
 
 ## Hosted function environment
 
-`operator-router` uses `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`. Optional settings are `OPENAI_ROUTER_MODEL` (default `gpt-5.4-mini`), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), and `ROUTER_CREDIT_COST_CENTS` (default `2`). It sets `verify_jwt = false` because `getUserFromRequest` verifies the caller bearer token in the handler; the service-role client is used only for the debit RPC.
+- **`operator-router`:** Requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`. Optional variables: `OPENAI_ROUTER_MODEL` (default `gpt-5.4-mini`), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), and `ROUTER_CREDIT_COST_CENTS` (default `2`). It sets `verify_jwt = false` because `getUserFromRequest` verifies the bearer token inside the handler; the service-role client is used only for the debit RPC.
+- **`create-credit-checkout`:** Requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PACK_10`, `STRIPE_PRICE_PACK_25`, `STRIPE_PRICE_PACK_50`, `CHECKOUT_SUCCESS_URL`, and `CHECKOUT_CANCEL_URL`. Accepts `{ "pack": "p10" | "p25" | "p50" }`.
+- **`delete-account`:** Also requires `STRIPE_SECRET_KEY`. It fences checkout first, expires all collected registered and customer-scoped open Sessions, and runs a bounded registry discovery fixpoint. Once discovery stabilizes, a database finalizer acquires the same per-user advisory lock used by registration and reconciliation, rejects any unsafe row, and prevents later registrations from creating pending work. Stripe customers are deleted only after locked finalization; if stabilization or finalization fails, both Stripe customers and auth records stay intact and the endpoint returns a retryable `deletion_incomplete` error.
+  - Requesting deletion is terminal: once fenced, checkout stays disabled and the endpoint is retry-only until all cleanup or refunds finish and auth deletion succeeds.
+  - Registry state `open` means "registered and not yet reconciled or durably marked expired"; it does not assert that Stripe still reports the Session as open.
 
-`create-credit-checkout` uses `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PACK_10`, `STRIPE_PRICE_PACK_25`, `STRIPE_PRICE_PACK_50`, `CHECKOUT_SUCCESS_URL`, and `CHECKOUT_CANCEL_URL`. Its accepted body is `{ "pack": "p10" | "p25" | "p50" }`.
-
-`delete-account` also uses `STRIPE_SECRET_KEY`. It fences checkout first, expires the fully collected registered and customer-scoped open Sessions, then runs a bounded registry discovery fixpoint. After discovery stabilizes, a database finalizer takes the same per-user advisory lock as registration and reconciliation, rejects any unsafe row, and prevents later registrations from creating pending work. Stripe customers are deleted only after that locked finalization; failure to stabilize or finalize preserves both customers and auth with retryable `deletion_incomplete`.
-Requesting deletion is terminal: once the fence exists, checkout stays disabled and the deletion endpoint is retry-only until every cleanup or refund finishes and auth deletion succeeds.
-Registry state `open` means “registered and not yet reconciled or durably marked expired”; it does not assert that Stripe still reports the Session as open.
-
-The lifecycle-aware helpers require a `0.9.0` package publish before deploying functions that import them. `isCheckoutDeletionFenced`, `registerCheckoutSession`, and `markCheckoutSessionExpired` wrap the `checkout_lifecycle_is_deletion_fenced`, `checkout_lifecycle_register_session`, and `checkout_lifecycle_mark_expired` RPCs used by `createRegisteredCheckoutSession`'s callbacks, so a Checkout Session creation adapter never re-implements that RPC contract.
+The lifecycle-aware helpers require publishing version `0.9.0` before deploying functions that import them. `isCheckoutDeletionFenced`, `registerCheckoutSession`, and `markCheckoutSessionExpired` wrap the `checkout_lifecycle_is_deletion_fenced`, `checkout_lifecycle_register_session`, and `checkout_lifecycle_mark_expired` RPCs used by `createRegisteredCheckoutSession`'s callbacks so Checkout Session adapters never re-implement that RPC contract.
 
 ## Cross-repo imports
 
-Supabase `_shared/` relative imports only work inside one functions tree. Pickforge app-specific Edge Functions live in other repos, so shared Edge utilities ship as `@pickforge/edge-shared` and are imported with `npm:` specifiers from each repo.
+Supabase `_shared/` relative imports work only within a single functions directory. Because app-specific Edge Functions live in separate repos, shared utilities ship as `@pickforge/edge-shared` and are imported with `npm:` specifiers.

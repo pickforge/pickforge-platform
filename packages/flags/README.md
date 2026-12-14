@@ -2,6 +2,8 @@
 
 UI-free feature-flag registry for release gating in Pickforge apps.
 
+## Usage
+
 ```ts
 import { createFlags } from "@pickforge/flags";
 
@@ -18,5 +20,8 @@ const flags = createFlags({
 flags.isEnabled("billing");
 ```
 
-Flags are default-off release gates flipped by shipping a new default.
-There is no remote config or percentage rollout support, and app UI for settings/debug surfaces stays in app repos.
+## Behavior
+
+- Flags are default-off release gates enabled by shipping an updated `default`.
+- Remote configuration and percentage rollouts are not supported.
+- Settings and debug UI for flags remain in each app repo.

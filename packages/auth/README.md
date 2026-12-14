@@ -1,6 +1,8 @@
 # @pickforge/auth
 
-UI-free Supabase Auth wrapper for Pickforge apps.
+UI-free Supabase Auth wrapper and entitlement reader for Pickforge apps.
+
+## Usage
 
 ```ts
 import { createPickforgeAuthClient } from "@pickforge/auth";
@@ -16,6 +18,8 @@ const auth = createPickforgeAuthClient({
 await auth.startOAuth("github");
 ```
 
-The package handles PKCE OAuth redirects and reads entitlements from Supabase.
-Billing server helpers live in `@pickforge/billing`.
-App UI, teams, and offline product behavior stay in app repos.
+## Scope
+
+- Handles PKCE OAuth redirects and reads user entitlements from Supabase.
+- Billing server helpers live in `@pickforge/billing`.
+- App UI, team features, and offline behavior remain in each app repo.

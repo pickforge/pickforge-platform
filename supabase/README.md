@@ -1,14 +1,18 @@
 # Supabase
 
-Canonical platform migrations live in `migrations/`.
+Canonical platform database migrations live in `migrations/`.
 
-`functions/` contains Edge Functions deployed to the shared platform Supabase project. App-specific Edge Functions live in app repos and import shared helpers with `npm:` specifiers.
+`functions/` holds Edge Functions deployed to the shared platform Supabase project. App-specific Edge Functions live in their own app repos and import shared helpers via `npm:` specifiers.
 
-Deploy shared functions to the shared platform project. `stripe-webhook` has `verify_jwt = false` in `config.toml` because Stripe does not send Supabase JWTs; the equivalent deploy override is `supabase functions deploy stripe-webhook --no-verify-jwt`.
+Apply migrations to the target Supabase project before integrating apps. Deploy shared functions to the shared platform project. Because Stripe does not send Supabase JWTs, `stripe-webhook` sets `verify_jwt = false` in `config.toml`; the equivalent CLI flag is:
 
-Run migrations with the target Supabase project before integrating apps.
+```sh
+supabase functions deploy stripe-webhook --no-verify-jwt
+```
 
-Run the local database suite with:
+## Local database tests
+
+Run the local database test suite and security advisors:
 
 ```sh
 supabase db start
@@ -18,9 +22,9 @@ supabase db advisors --local --type security --fail-on warn
 
 ## Launch welcome credit
 
-The first 50 non-anonymous accounts created after the welcome-credit migration receive $1 in credits. The lifetime counter does not decrease when an account is deleted.
+The first 50 non-anonymous accounts created after the welcome-credit migration receive $1 in credits. The lifetime counter does not decrease if an account is deleted.
 
-Disable the campaign before the limit with an operator SQL session:
+Disable the campaign early from an operator SQL session:
 
 ```sql
 update welcome_credits_private.campaigns
@@ -28,7 +32,7 @@ set enabled = false
 where campaign_key = 'launch_welcome_first_50';
 ```
 
-Check its status with:
+Check campaign status:
 
 ```sql
 select enabled, issued_count

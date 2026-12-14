@@ -43,11 +43,11 @@
       }
 
       const notes = {
-        available: "Click “Update & restart” to run the determinate download.",
-        indeterminate: "Click “Update & restart” to run a download with no content length.",
-        "check-error": "The startup check stays silent; a manual check surfaces the retryable error.",
-        "install-error": "Click “Update & restart”; the install fails after some progress.",
-        "no-update": "The startup check found nothing, so no dialog opens.",
+        available: 'Click "Update & restart" to test a download with known progress.',
+        indeterminate: 'Click "Update & restart" to test a download without a content length.',
+        "check-error": "Startup checks fail silently; a manual check shows the retryable error.",
+        "install-error": 'Click "Update & restart" to trigger an install failure mid-download.',
+        "no-update": "The startup check found no update, so the dialog stays closed.",
       };
       document.querySelector("#note").textContent = notes[scenario] ?? notes.available;
 

@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "version": "3.2.0",
+  "releaseDate": "2026-12-16",
+  "theme": {
+    "id": "pontilhado",
+    "mode": "dark",
+    "name": "Marble and Ember"
+  },
+  "reference": {
+    "site": "https://pickforge.dev/",
+    "recordedAt": "2026-12-16",
+    "frames": [
+      { "id": "home-desktop", "path": "reference/frames/home-desktop.png", "viewport": "1440x900", "surface": "Studio home" },
+      { "id": "home-phone", "path": "reference/frames/home-phone.png", "viewport": "390x844", "surface": "Studio home" },
+      { "id": "chapter-desktop", "path": "reference/frames/chapter-desktop.png", "viewport": "1440x900", "surface": "Product chapter (Brontes)" },
+      { "id": "chapter-phone", "path": "reference/frames/chapter-phone.png", "viewport": "390x844", "surface": "Product chapter (Brontes)" },
+      { "id": "brontes-desktop", "path": "reference/frames/brontes-desktop.png", "viewport": "1440x900", "surface": "Product page and install" },
+      { "id": "brontes-phone", "path": "reference/frames/brontes-phone.png", "viewport": "390x844", "surface": "Product page and install" },
+      { "id": "download-desktop", "path": "reference/frames/download-desktop.png", "viewport": "1440x900", "surface": "Downloads and install filter" },
+      { "id": "download-phone", "path": "reference/frames/download-phone.png", "viewport": "390x844", "surface": "Downloads and install filter" }
+    ]
+  },
+  "colors": {
+    "ground": { "value": "#0A0A0B", "cssVar": "--color-ground", "aliases": ["--color-surface"], "role": "Page and app background (brand black)" },
+    "surface1": { "value": "#0F0F11", "cssVar": "--color-surface-1", "role": "Selected pins, subtle cards, sheets" },
+    "surface2": { "value": "#17171A", "cssVar": "--color-surface-2", "role": "Bot bubbles, composers, secondary buttons, command pills, selector track" },
+    "ink": { "value": "#F2F2F3", "cssVar": "--color-ink", "aliases": ["--color-text"], "role": "Primary text (off-white, never #FFFFFF)" },
+    "body": { "value": "#CECED2", "cssValue": "color-mix(in srgb, var(--color-ink) 65%, var(--color-muted))", "cssVar": "--color-body", "role": "Reading paragraphs and secondary prose on dark ground" },
+    "muted": { "value": "#8B8B93", "cssVar": "--color-muted", "role": "Secondary text, mono labels, placeholders, timestamps" },
+    "hairline": { "value": "rgba(255, 255, 255, 0.10)", "cssVar": "--color-hairline", "role": "Structural line only (such as a foldable hinge)" },
+    "marble": { "value": "#E9E6DF", "cssVar": "--color-marble", "role": "Bust pixels, Lasca and icon marble, user bubbles, primary buttons" },
+    "onMarble": { "value": "#0A0A0B", "cssVar": "--color-on-marble", "role": "Text and icons on marble" },
+    "ember": { "value": "#FF7A1A", "cssVar": "--color-ember", "role": "Forge light, Lasca ember, active attention, caret, fuse line" },
+    "onEmber": { "value": "#0A0A0B", "cssVar": "--color-on-ember", "role": "Text and icons on ember seals" },
+    "scrim": { "value": "rgba(10, 10, 11, 0.64)", "cssValue": "color-mix(in srgb, var(--color-ground) 64%, transparent)", "cssVar": "--color-scrim", "role": "Modal and takeover overlay backdrop" },
+    "selection": { "value": "rgba(255, 122, 26, 0.30)", "cssVar": "--color-selection", "role": "Text selection highlight" }
+  },
+  "semanticPairs": [
+    { "id": "ink-on-ground", "fg": "ink", "bg": "ground", "minContrast": 15.0, "use": "Primary headings, labels and active nav" },
+    { "id": "body-on-ground", "fg": "body", "bg": "ground", "minContrast": 10.0, "use": "Paragraphs and reading copy" },
+    { "id": "muted-on-ground", "fg": "muted", "bg": "ground", "minContrast": 5.5, "use": "Meta labels, timestamps, disabled hints" },
+    { "id": "marble-on-ground", "fg": "marble", "bg": "ground", "minContrast": 14.0, "use": "Marble glyphs, primary buttons, bust pixels" },
+    { "id": "on-marble-on-marble", "fg": "onMarble", "bg": "marble", "minContrast": 14.0, "use": "Primary button labels, selected filter text, user bubbles" },
+    { "id": "ink-on-surface2", "fg": "ink", "bg": "surface2", "minContrast": 14.0, "use": "Secondary controls, fields, command pills, bot bubbles" },
+    { "id": "muted-on-surface2", "fg": "muted", "bg": "surface2", "minContrast": 4.8, "use": "Prompt prefixes, placeholders and helper mono text inside surface2" },
+    { "id": "ember-on-ground", "fg": "ember", "bg": "ground", "minContrast": 6.0, "use": "Single active attention cue, needs-you label, inline error cue" },
+    { "id": "ember-on-surface1", "fg": "ember", "bg": "surface1", "minContrast": 5.8, "use": "Active attention cue on elevated sheet or tile" },
+    { "id": "on-ember-on-ember", "fg": "onEmber", "bg": "ember", "minContrast": 6.0, "use": "Failure or blocked verdict seals" }
+  ],
+  "statusRoles": {
+    "idle": { "foreground": "muted", "ember": false, "labelRule": "Quiet mono label or no indicator; never lit" },
+    "working": { "foreground": "ink", "ember": false, "labelRule": "Progress bar in marble or animated thinking portrait with thin rim; single ember only when active focus" },
+    "success": { "foreground": "marble", "ember": false, "labelRule": "Plain status word plus marble seal or check glyph; no traffic-light green" },
+    "attention": { "foreground": "ember", "ember": true, "labelRule": "Single orange focus on screen plus explicit action label" },
+    "error": { "foreground": "ember", "ember": true, "labelRule": "In-place error text, icon or label, and direct Retry action; never rely on color alone" }
+  },
+  "botAccents": [
+    { "id": "brasa", "name": "Brasa", "hex": "#FF7A1A", "default": true },
+    { "id": "ambar", "name": "Âmbar", "hex": "#F2C230" },
+    { "id": "verdete", "name": "Verdete", "hex": "#5DB8A6" },
+    { "id": "ceu", "name": "Céu", "hex": "#6AA8FF" },
+    { "id": "lilas", "name": "Lilás", "hex": "#A78BFA" },
+    { "id": "rosa", "name": "Rosa", "hex": "#F472A0" },
+    { "id": "folha", "name": "Folha", "hex": "#7CCB6B" },
+    { "id": "marmore", "name": "Mármore", "hex": "#E9E6DF" }
+  ],
+  "typography": {
+    "families": {
+      "display": {
+        "cssVar": "--font-display",
+        "value": "\"GFS Didot\", \"Bodoni Moda\", Georgia, \"Times New Roman\", serif",
+        "primary": "GFS Didot",
+        "weights": [400],
+        "minSizeWebPx": 28,
+        "minSizeAppSp": 20,
+        "role": "Titles at >= 28px on web (>= 20sp in apps), product names, wordmark"
+      },
+      "sans": {
+        "cssVar": "--font-sans",
+        "value": "\"Geist Variable\", \"Geist\", \"Inter\", ui-sans-serif, system-ui, -apple-system, sans-serif",
+        "primary": "Geist",
+        "weights": [400, 500, 600],
+        "role": "Body copy, names, buttons, navigation, fields"
+      },
+      "mono": {
+        "cssVar": "--font-mono",
+        "value": "\"Geist Mono Variable\", \"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "primary": "Geist Mono",
+        "weights": [400, 500],
+        "role": "State labels, timestamps, section labels, install commands, metrics"
+      }
+    },
+    "tracking": {
+      "display": { "cssVar": "--tracking-display", "value": "-0.012em", "role": "Display headlines (GFS Didot)" },
+      "section": { "cssVar": "--tracking-section", "aliases": ["--tracking-widest"], "value": "0.12em", "role": "Mono uppercase section labels (10-11px)" }
+    },
+    "webScale": {
+      "heroDisplay": { "family": "display", "weight": 400, "size": "clamp(38px, 6.3vw, 84px)", "lineHeight": 1.03, "tracking": "-0.012em" },
+      "sectionTitle": { "family": "display", "weight": 400, "size": "clamp(28px, 5vw, 48px)", "lineHeight": 1.08, "tracking": "-0.01em" },
+      "productTitle": { "family": "display", "weight": 400, "size": "28px", "lineHeight": 1.1, "tracking": "-0.012em" },
+      "lead": { "family": "sans", "weight": 400, "size": "clamp(15px, 2.3vw, 19px)", "lineHeight": 1.55 },
+      "body": { "family": "sans", "weight": 400, "size": "15px", "lineHeight": 1.55 },
+      "control": { "family": "sans", "weight": 600, "size": "14.5px", "lineHeight": 1.0 },
+      "command": { "family": "mono", "weight": 400, "size": "13px", "lineHeight": 1.5 },
+      "eyebrow": { "family": "mono", "weight": 500, "size": "11px", "lineHeight": 1.4, "tracking": "0.12em", "transform": "uppercase" }
+    },
+    "appScale": {
+      "screenTitle": { "family": "display", "weight": 400, "sizeSp": 28, "lineHeight": 1.08 },
+      "approvalTitle": { "family": "display", "weight": 400, "sizeSp": 26, "lineHeight": 1.1 },
+      "headerTitle": { "family": "display", "weight": 400, "sizeSp": 21, "lineHeight": 1.12 },
+      "body": { "family": "sans", "weight": 400, "sizeSp": 15, "lineHeight": 1.45 },
+      "rowTitle": { "family": "sans", "weight": 500, "sizeSp": 15, "lineHeight": 1.3 },
+      "preview": { "family": "sans", "weight": 400, "sizeSp": 13, "lineHeight": 1.4 },
+      "command": { "family": "mono", "weight": 400, "sizeSp": 13, "lineHeight": 1.45 },
+      "stateLabel": { "family": "mono", "weight": 400, "sizeSp": 11, "lineHeight": 1.3 },
+      "sectionLabel": { "family": "mono", "weight": 500, "sizeSp": 10, "lineHeight": 1.3, "tracking": "0.12em", "transform": "uppercase" }
+    }
+  },
+  "radii": {
+    "pill": { "px": 999, "cssVar": "--radius-pill", "role": "Primary and secondary buttons, selector track, nav chips, toggles" },
+    "composer": { "px": 28, "cssVar": "--radius-composer", "role": "Floating pill composer" },
+    "tile": { "px": 24, "cssVar": "--radius-tile", "role": "Pinned bot tiles, active product rows" },
+    "card": { "px": 22, "cssVar": "--radius-card", "role": "Cards, sheets, dialogs, install command bars" },
+    "bubble": { "px": 20, "cssVar": "--radius-bubble", "role": "Message bubbles, active list rows (6px tail corner on sender side)" },
+    "bubbleTail": { "px": 6, "cssVar": "--radius-bubble-tail", "role": "Sender-side tail corner on message bubbles" },
+    "command": { "px": 14, "cssVar": "--radius-command", "role": "Chapter inline install command box and fields" },
+    "media": { "px": 14, "cssVar": "--radius-media", "role": "Image tiles inside bubbles" },
+    "appIcon": { "px": 12, "cssVar": "--radius-app-icon", "role": "App icon preview tile (44x44)" },
+    "focus": { "px": 6, "cssVar": "--radius-focus", "role": "Keyboard focus ring corner radius" }
+  },
+  "spacing": {
+    "scalePx": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "inset": 18,
+      "xl": 24,
+      "xxl": 32,
+      "xxxl": 48
+    },
+    "layout": {
+      "webMaxWidthPx": 1640,
+      "webReadingMaxWidthPx": 1100,
+      "webEdge": "clamp(22px, 5.4vw, 100px)",
+      "webMastHeight": "clamp(84px, 7.4vw, 114px)",
+      "webMastMobilePx": 64,
+      "appPageInsetPx": 18,
+      "appHeaderHeightPx": 58,
+      "bubbleGutterPx": 14,
+      "bubbleGapPx": 8,
+      "listRowMinHeightPx": 68,
+      "touchTargetMinPx": 48,
+      "iconButtonPx": 44,
+      "approvalCtaHeightPx": 64
+    }
+  },
+  "density": {
+    "comfortable": {
+      "rowMinHeightPx": 68,
+      "controlMinHeightPx": 48,
+      "sectionPaddingPx": 20,
+      "use": "Mobile apps, touch surfaces, primary dialogs, downloads"
+    },
+    "compact": {
+      "rowMinHeightPx": 44,
+      "controlMinHeightPx": 36,
+      "sectionPaddingPx": 14,
+      "use": "Dense desktop panels, Review Tutor diff rows, terminal TUI rows"
+    },
+    "overlay": {
+      "rowMinHeightPx": 40,
+      "controlMinHeightPx": 36,
+      "sectionPaddingPx": 12,
+      "use": "Brontes PiP thumbnail and Lalia single-line desktop dictation bar"
+    }
+  },
+  "focus": {
+    "outlineWidthPx": 2,
+    "outlineOffsetPx": 3,
+    "outlineRadiusPx": 6,
+    "color": "currentColor",
+    "onMarbleColor": "#E9E6DF",
+    "cssVarWidth": "--focus-width",
+    "cssVarOffset": "--focus-offset"
+  },
+  "iconSizes": {
+    "microPx": [16, 24],
+    "silhouettePx": [32, 48, 64, 128, 256, 512, 1024],
+    "engravingPx": [128, 256, 512],
+    "lascaSolidMaxPx": 63,
+    "lascaDitherMinPx": 64,
+    "navLascaPx": 46,
+    "footerLascaPx": 111,
+    "freeBustAvatarPx": 56,
+    "pinnedBustPx": [90, 108],
+    "portraitGeometry": {
+      "micro": { "grid": 16, "emberCenter": [12.5, 12.5], "emberRadius": 1.5, "clearRadius": 2.6 },
+      "silhouette": { "grid": 64, "emberCenter": [50, 51.5], "emberRadius": 4.75, "clearRadius": 7.5 },
+      "engraving": { "grid": 512, "emberCenter": [400, 412], "emberRadius": 38, "clearRadius": 60 }
+    }
+  },
+  "shadows": {
+    "float": { "cssVar": "--shadow-float", "value": "0 12px 32px rgba(0, 0, 0, 0.45)", "role": "Soft lift for floating composers, pills and sheets" },
+    "bustFloor": { "cssVar": "--shadow-bust-floor", "value": "radial-gradient(closest-side, rgba(0, 0, 0, 0.9), transparent)", "role": "Grounds large hero busts without adding chrome" }
+  },
+  "motion": {
+    "curve": {
+      "name": "ease-forge",
+      "cssVar": "--ease-forge",
+      "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "cubicBezier": [0.16, 1, 0.3, 1]
+    },
+    "durationsMs": {
+      "press": { "ms": 140, "cssVar": "--duration-press", "aliases": ["--dur-press"], "role": "Button and control press feedback" },
+      "state": { "ms": 220, "cssVar": "--duration-state", "aliases": ["--dur-state"], "role": "Color, pill selection and state transitions" },
+      "panel": { "ms": 340, "cssVar": "--duration-panel", "aliases": ["--dur-glide"], "role": "Message bubbles, panels, row focus, selector indicator" },
+      "media": { "ms": 460, "cssVar": "--duration-media", "role": "Image unfold inside bubbles and click pulse ripple" },
+      "reveal": { "ms": 720, "cssVar": "--duration-reveal", "aliases": ["--dur-reveal"], "role": "Site scroll reveal entrances only" },
+      "hero": { "ms": 820, "cssVar": "--duration-hero", "aliases": ["--dur-hero"], "role": "Site portrait entrance only" },
+      "stagger": { "ms": 90, "cssVar": "--stagger-step", "role": "Sibling entrance stagger on site" },
+      "copyFeedback": { "ms": 1400, "cssVar": "--duration-copy-feedback", "role": "Single-ember copy confirmation window" }
+    },
+    "marble": {
+      "fps": 8,
+      "stepMs": 125,
+      "bodyTauMs": 110,
+      "cssVarFps": "--bust-fps",
+      "cssVarBodyTau": "--bust-body-tau"
+    },
+    "reducedMotion": {
+      "interfaceTransitionMs": 0,
+      "bustStaticAzimuthDeg": 225,
+      "bustStaticGlow": 0.8,
+      "stopOffscreenLoops": true,
+      "preserveStateAndAction": true
+    }
+  },
+  "assets": {
+    "version": "3.2.0",
+    "provenance": "All assets are local to pickforge/branding-visual with no external runtime dependencies.",
+    "painter": "reference/marble-ember-painter.js",
+    "bustManifest": "assets/v3/busts/manifest.json",
+    "lasca": {
+      "markSvg": "assets/v3/lasca/lasca-mark.svg",
+      "faviconSvg": "assets/v3/lasca/lasca-favicon.svg",
+      "ditherPreviewPng": "assets/v3/lasca/lasca-dither-256.png"
+    },
+    "portraits": {
+      "brontes": "assets/v3/portraits/brontes/silhouette.svg",
+      "talanton": "assets/v3/portraits/talanton/silhouette.svg",
+      "lalia": "assets/v3/portraits/lalia/silhouette.svg",
+      "panteao": "assets/v3/portraits/panteao/silhouette.svg"
+    },
+    "colophon": {
+      "studio": "assets/v3/colophon/pickforge-studio-footer.svg",
+      "brontes": "assets/v3/colophon/brontes-studio-footer.svg",
+      "talanton": "assets/v3/colophon/talanton-studio-footer.svg",
+      "lalia": "assets/v3/colophon/lalia-studio-footer.svg",
+      "panteao": "assets/v3/colophon/panteao-studio-footer.svg"
+    }
+  },
+  "surfaceExceptions": [
+    {
+      "surface": "Marketing site (pickforge.dev)",
+      "difference": "Uses 1640px max container width, 720-820ms entrance reveals, and 3-portrait studio cover.",
+      "reason": "Editorial showcase cadence; operational apps keep entrance motion <= 340ms."
+    },
+    {
+      "surface": "Compact overlays (Brontes PiP, Lalia dictation capsule)",
+      "difference": "Uses overlay density (36-40px height) and smaller portrait crops without full-screen headers.",
+      "reason": "Preserves the user's active desktop workspace and click-through footprint."
+    },
+    {
+      "surface": "Terminal CLI and TUI (Talanton, Brontes, Lalia, Lanes)",
+      "difference": "Maps semantic roles to ANSI 256/truecolor with plain-text fallback; renders Lasca and ASCII only on interactive install or first interactive launch.",
+      "reason": "Scripts, JSON, SARIF, hooks, MCP, NO_COLOR and TERM=dumb must stay clean and parseable."
+    },
+    {
+      "surface": "Standalone offline reports (Testimony report.html, Review Tutor export)",
+      "difference": "Embeds font subsets and styles inline under strict offline CSP.",
+      "reason": "Reports must render identically without network access or sibling checkouts."
+    }
+  ]
+}

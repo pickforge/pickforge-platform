@@ -1,0 +1,306 @@
+/* Pickforge v3.2 web primitives. Framework-neutral classes that match
+ * pickforge.dev and branding-visual CATALOGUE.md. References only `--pf-*`
+ * custom properties; layer it after `tokens.css` (or `compat-unprefixed.css`).
+ * This file must NOT @import tokens itself. Markup, copy, persistence and
+ * network code stay in each app. */
+
+/* ---- Shared focus ring ---- */
+.pf-btn:focus-visible,
+.pf-selector-option:focus-visible,
+.pf-row:focus-visible,
+.pf-field-input:focus-visible {
+  outline: var(--pf-focus-width) solid currentColor;
+  outline-offset: var(--pf-focus-offset);
+}
+
+/* ---- Button: pill, Geist 600, one marble primary per section ---- */
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pf-space-sm);
+  min-height: var(--pf-control-min-h);
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-hi);
+  font: var(--pf-weight-semibold) 14.5px/1 var(--pf-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--pf-dur-press) var(--pf-ease-forge),
+    background-color var(--pf-dur-state) var(--pf-ease-forge),
+    color var(--pf-dur-state) var(--pf-ease-forge);
+}
+.pf-btn:hover:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(-1.5px);
+}
+.pf-btn:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.94);
+}
+.pf-btn:disabled,
+.pf-btn[aria-disabled="true"] {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.pf-btn--primary {
+  background: var(--pf-marble);
+  color: var(--pf-on-marble);
+}
+/* currentColor on marble is dark, so the ring takes the marble itself. */
+.pf-btn--primary:focus-visible {
+  outline-color: var(--pf-marble);
+}
+.pf-btn--secondary {
+  background: var(--pf-surface-2);
+  color: var(--pf-text-hi);
+}
+/* Ember is reserved for one failure, blocked or copy-confirmed control. */
+.pf-btn--ember {
+  background: var(--pf-ember);
+  color: var(--pf-on-ember);
+}
+.pf-btn--ember:focus-visible {
+  outline-color: var(--pf-ember);
+}
+
+/* ---- Selector: surface2 track with a sliding marble indicator ----
+ * Set --pf-selector-count (options) and --pf-selector-index (selected) on the
+ * track. Options are buttons with aria-pressed, or role="radio" with
+ * aria-checked, so the selection never depends on color alone. */
+.pf-selector {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: var(--pf-space-xs);
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-surface-2);
+  isolation: isolate;
+}
+.pf-selector-indicator {
+  position: absolute;
+  inset: var(--pf-space-xs) auto var(--pf-space-xs) var(--pf-space-xs);
+  width: calc((100% - 2 * var(--pf-space-xs)) / var(--pf-selector-count, 2));
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-marble);
+  transform: translateX(calc(var(--pf-selector-index, 0) * 100%));
+  transition: transform var(--pf-dur-panel) var(--pf-ease-forge);
+  pointer-events: none;
+  z-index: -1;
+}
+.pf-selector-option {
+  min-height: 36px;
+  padding: 0 var(--pf-space-lg);
+  border: 0;
+  border-radius: var(--pf-radius-pill);
+  background: transparent;
+  color: var(--pf-text-low);
+  font: var(--pf-weight-medium) 13px/1 var(--pf-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--pf-dur-state) var(--pf-ease-forge);
+}
+.pf-selector-option:hover:not(:disabled) {
+  color: var(--pf-text-hi);
+}
+.pf-selector-option[aria-pressed="true"],
+.pf-selector-option[aria-checked="true"],
+.pf-selector-option[aria-selected="true"] {
+  color: var(--pf-on-marble);
+}
+.pf-selector-option[aria-pressed="true"]:focus-visible,
+.pf-selector-option[aria-checked="true"]:focus-visible,
+.pf-selector-option[aria-selected="true"]:focus-visible {
+  outline-color: var(--pf-marble);
+}
+.pf-selector-option:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ---- List row: borderless, 68px, active lifts to surface2 ---- */
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-md);
+  min-height: var(--pf-row-min-h);
+  padding: 10px var(--pf-space-lg);
+  border-radius: var(--pf-radius-bubble);
+  color: var(--pf-text-hi);
+  transition: background-color var(--pf-dur-panel) var(--pf-ease-forge);
+}
+.pf-row[aria-current],
+.pf-row[aria-selected="true"],
+.pf-row.is-active {
+  background: var(--pf-surface-2);
+}
+.pf-row-main {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.pf-row-title {
+  font: var(--pf-weight-medium) 15px/1.3 var(--pf-font-sans);
+}
+.pf-row-meta {
+  color: var(--pf-text-low);
+  font: 11px/1.3 var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Field: label above a surface2 control, plain error below ---- */
+.pf-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pf-field-label {
+  color: var(--pf-text-low);
+  font: var(--pf-weight-medium) 10px/1.3 var(--pf-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.pf-field-input {
+  width: 100%;
+  min-height: var(--pf-control-min-h);
+  padding: 0 var(--pf-space-lg);
+  border: var(--pf-hairline-width) solid transparent;
+  border-radius: var(--pf-radius-command);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-hi);
+  font: 15px/1.4 var(--pf-font-sans);
+  transition: border-color var(--pf-dur-state) var(--pf-ease-forge);
+}
+textarea.pf-field-input {
+  padding-block: var(--pf-space-md);
+}
+.pf-field-input::placeholder {
+  color: var(--pf-text-low);
+}
+.pf-field-input[aria-invalid="true"] {
+  border-color: var(--pf-ember);
+}
+.pf-field-input:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.pf-field-error {
+  margin: 0;
+  color: var(--pf-ember);
+  font: 12px/1.4 var(--pf-font-mono);
+}
+.pf-field-error:empty {
+  display: none;
+}
+
+/* ---- Copyable command: `$ ` prompt, mono text, marble Copy pill ----
+ * Put data-state="copied" on .pf-command-copy for --pf-dur-copy-feedback and
+ * announce the copy in a live region. */
+.pf-command {
+  display: flex;
+  align-items: center;
+  gap: var(--pf-space-md);
+  min-width: 0;
+  padding: var(--pf-space-sm) var(--pf-space-sm) var(--pf-space-sm) 20px;
+  border-radius: var(--pf-radius-card);
+  background: var(--pf-surface-2);
+  color: var(--pf-text-hi);
+  font: 13px/1.5 var(--pf-font-mono);
+}
+.pf-command-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-command-text::before {
+  content: "$ ";
+  color: var(--pf-text-low);
+}
+.pf-command-copy {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--pf-space-lg);
+}
+.pf-command-copy[data-state="copied"] {
+  background: var(--pf-ember);
+  color: var(--pf-on-ember);
+}
+
+/* ---- Progress: 3px marble bar; set --pf-progress from 0 to 1 ---- */
+.pf-progress {
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--pf-radius-pill);
+  background: var(--pf-surface-2);
+}
+.pf-progress-bar {
+  display: block;
+  height: 100%;
+  background: var(--pf-marble);
+  transform: scaleX(var(--pf-progress, 0));
+  transform-origin: left center;
+  transition: transform var(--pf-dur-state) var(--pf-ease-forge);
+}
+.pf-progress-status {
+  color: var(--pf-text-low);
+  font: 11px/1.3 var(--pf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Recoverable failure: plain cause and Retry in the same place ---- */
+.pf-error-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pf-space-sm) var(--pf-space-md);
+  color: var(--pf-ember);
+  font: 12px/1.4 var(--pf-font-mono);
+}
+.pf-error-inline-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Panel: rises 16px over --pf-dur-panel and reverses from where it is ----
+ * Toggle data-open (or [open] on <dialog>). Transitions, not keyframes, so a
+ * close that interrupts an opening panel reverses from the visible state. */
+.pf-panel {
+  border-radius: var(--pf-radius-card);
+  background: var(--pf-surface-1);
+  color: var(--pf-text-hi);
+  opacity: 0;
+  transform: translateY(16px);
+  visibility: hidden;
+  transition:
+    opacity var(--pf-dur-panel) var(--pf-ease-forge),
+    transform var(--pf-dur-panel) var(--pf-ease-forge),
+    visibility 0s linear var(--pf-dur-panel);
+}
+.pf-panel[data-open],
+.pf-panel[open] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-btn,
+  .pf-selector-indicator,
+  .pf-selector-option,
+  .pf-row,
+  .pf-field-input,
+  .pf-progress-bar,
+  .pf-panel {
+    transition: none;
+  }
+  .pf-btn:hover:not(:disabled, [aria-disabled="true"]),
+  .pf-btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: none;
+  }
+}

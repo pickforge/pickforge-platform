@@ -63,6 +63,7 @@ export const pageScript = String.raw`
     logEntries = [],
     pendingQuiz = null,
     answerMarkdown = "",
+    answerMode = null,
     activeView = "diff",
     composerSelectionKey = null,
     historyEntries = [],
@@ -88,6 +89,8 @@ export const pageScript = String.raw`
   const MAX_SELECTED_BYTES = 16 * 1024;
   const MAX_CONTEXT_BYTES = 32 * 1024;
   const MOBILE_BREAKPOINT = 629;
+  // At or above this width the explanation sits beside the code; below it, under the selected line.
+  const SIDE_BY_SIDE_MIN = 960;
   const ROWS_PER_CHUNK = 120;
   const encoder = new TextEncoder();
   function readQuizEntryIds() {
@@ -346,8 +349,25 @@ export const pageScript = String.raw`
       container.append(paragraph);
     }
   }
+  function answerConcealed() {
+    return element("mode").value === "quiz" && answerMode === "explain";
+  }
   function updateAnswerVisibility() {
-    element("answer").hidden = !answerMarkdown.trim() && !element("answer-tail").textContent.trim();
+    element("answer").hidden = answerConcealed() ||
+      (!answerMarkdown.trim() && !element("answer-tail").textContent.trim());
+  }
+  function applyMode(announceChange = true) {
+    const tutor = element("tutor"), quiz = element("mode").value === "quiz";
+    const card = element("selection-card"), field = element("question-field");
+    const active = document.activeElement;
+    tutor.dataset.mode = quiz ? "quiz" : "explain";
+    // Quiz me leads with the question and keeps the code below it; review leads with the code.
+    if (quiz && field.nextElementSibling !== card) card.before(field);
+    else if (!quiz && card.nextElementSibling !== field) card.after(field);
+    if (active && tutor.contains(active) && document.activeElement !== active) active.focus({ preventScroll: true });
+    element("question").placeholder = quiz ? "What should I check myself on?" : "What does this change do?";
+    updateAnswerVisibility();
+    if (announceChange) announce(quiz ? "Quiz me. The answer stays hidden until you ask." : "Explain.");
   }
   const useFrames = typeof requestAnimationFrame === "function" && typeof cancelAnimationFrame === "function";
   const scheduleAnswerFrame = useFrames
@@ -497,6 +517,7 @@ export const pageScript = String.raw`
     if (askTutor) {
       chooseRow(fileIndex, target.rowIndex, false, false);
       element("mode").value = "explain";
+      applyMode(false);
       composerSelectionKey = null;
       openTutor(control);
       element("question").value = "";
@@ -1302,7 +1323,7 @@ export const pageScript = String.raw`
   function anchorComposer(forceDock = false) {
     const tutor = element("tutor");
     const endRow = selection && rowNode({ fileIndex: selection.fileIndex, rowIndex: selection.end });
-    const inline = !forceDock && tutor.classList.contains("open") && endRow && innerWidth <= MOBILE_BREAKPOINT && !endRow.closest(".rows")?.hidden;
+    const inline = !forceDock && tutor.classList.contains("open") && endRow && innerWidth < SIDE_BY_SIDE_MIN && !endRow.closest(".rows")?.hidden;
     const active = tutor.contains(document.activeElement) ? document.activeElement : null;
     const caret = active?.tagName === "TEXTAREA" ? [active.selectionStart, active.selectionEnd] : null;
     let moved = false;
@@ -1349,6 +1370,7 @@ export const pageScript = String.raw`
     if (["queued", "running"].includes(currentQuestionState)) return;
     currentQuestionId = undefined;
     currentQuestionState = undefined;
+    answerMode = null;
     element("question").value = "";
     element("question-state").textContent = "";
     element("answer").classList.remove("streaming");
@@ -1408,6 +1430,8 @@ export const pageScript = String.raw`
     historyIndex = index;
     currentQuestionId = undefined;
     currentQuestionState = "answered";
+    // Opening a saved answer is an explicit request to read it in the current mode.
+    answerMode = element("mode").value;
     composerSelectionKey = selectionIdentity();
     element("question").value = item.entry.question;
     element("question-state").textContent = "answered";
@@ -1724,6 +1748,7 @@ export const pageScript = String.raw`
   }
   function updateQuestion(question) {
     currentQuestionState = question.state;
+    answerMode ??= question.mode === "quiz" ? "quiz" : "explain";
     if (typeof question.answer === "string") setAnswer(question.answer);
     element("question-state").textContent = question.state;
     if (question.state === "running") {
@@ -1796,6 +1821,7 @@ export const pageScript = String.raw`
     clearError();
     clearHistoryState();
     composerSelectionKey = selectionIdentity();
+    answerMode = element("mode").value;
     setAnswerTail("");
     setAnswer("");
     setAnswerAttribution(element("model").value);
@@ -2075,17 +2101,28 @@ export const pageScript = String.raw`
     updateModalLock();
     if (dialog && !tutor.contains(document.activeElement)) tutor.focus();
   }
+  let savedReadingScroll = null;
   function openTutor(opener, preserve = false) {
     if (!preserve) prepareFreshComposer();
     lastTutorOpener = opener;
     closeConfig(false);
     const tutor = element("tutor");
+    if (!tutor.classList.contains("open")) {
+      savedReadingScroll = {
+        scrollerTop: element("diff-scroll").scrollTop,
+        windowX: window.scrollX || 0,
+        windowY: window.scrollY || 0,
+      };
+    }
     tutor.classList.add("open");
     placeTutor();
     if (opener === element("mobile-ask")) tutor.focus({ preventScroll: true });
   }
   function closeTutor(restore = true) {
     const tutor = element("tutor"), dialog = tutor.getAttribute("role") === "dialog";
+    const scroller = element("diff-scroll"), readingTop = scroller.scrollTop;
+    const saved = savedReadingScroll;
+    savedReadingScroll = null;
     tutor.classList.remove("open");
     if (activeHistoryBadge) activeHistoryBadge.setAttribute("aria-expanded", "false");
     tutor.setAttribute("role", "region");
@@ -2094,7 +2131,12 @@ export const pageScript = String.raw`
     anchorComposer();
     updateModalLock();
     const fallback = dialog ? lastTutorOpener : (selection ? rowControl(activeRow) : lastTutorOpener) || rowControl(activeRow) || element("open-composer");
-    if (restore && fallback) fallback.focus();
+    if (restore && fallback) fallback.focus({ preventScroll: true });
+    // Closing an explanation must not move the code the reader was looking at.
+    scroller.scrollTop = saved ? saved.scrollerTop : readingTop;
+    if (saved && typeof window.scrollTo === "function") {
+      window.scrollTo(saved.windowX, saved.windowY);
+    }
   }
   function trapFocus(event, container) {
     if (event.key !== "Tab" || container.getAttribute("role") !== "dialog") return;
@@ -2428,6 +2470,7 @@ export const pageScript = String.raw`
     selectionAnchor = null;
     updateSelection(previousSelection, activeRow);
     if (innerWidth <= MOBILE_BREAKPOINT) closeTutor(false);
+    else placeTutor();
     rowControl(activeRow)?.focus();
   });
   element("mobile-ask").addEventListener("click", (event) => openTutor(event.currentTarget));
@@ -2440,6 +2483,7 @@ export const pageScript = String.raw`
     setView("log", true);
   });
   element("close-tutor").addEventListener("click", closeTutor);
+  element("mode").addEventListener("change", () => applyMode());
   element("tutor").addEventListener("keydown", trapDialog);
   document.querySelector(".rail").addEventListener("keydown", (event) => {
     if (event.key === "Escape" && event.currentTarget.getAttribute("role") === "dialog") { closeConfig(); return; }

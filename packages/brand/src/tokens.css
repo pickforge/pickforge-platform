@@ -1,15 +1,19 @@
 :root {
   --pf-surface: #0a0a0b;
   --pf-surface-1: #0f0f11;
-  --pf-surface-2: #141417;
+  --pf-surface-2: #17171a;
   --pf-surface-3: #1b1b1f;
   --pf-text-hi: #f2f2f3;
+  --pf-text-body: color-mix(in srgb, var(--pf-text-hi) 65%, var(--pf-text-low));
   --pf-text-med: #a0a0a6;
-  --pf-text-low: #6e6e75;
+  --pf-text-low: #8b8b93;
+  --pf-marble: #e9e6df;
+  --pf-on-marble: #0a0a0b;
   --pf-ember: #ff7a1a;
   --pf-ember-soft: #ff9a4a;
   --pf-ember-deep: #cc5e0c;
-  --pf-hairline: rgba(255, 255, 255, 0.08);
+  --pf-on-ember: #0a0a0b;
+  --pf-hairline: rgba(255, 255, 255, 0.1);
   --pf-hairline-strong: rgba(255, 255, 255, 0.14);
   --pf-item-fill: rgba(255, 255, 255, 0.03);
   --pf-connected: #3dd68c;
@@ -23,6 +27,7 @@
   --pf-glow-ember-strong: 0 0 90px -10px rgba(255, 122, 26, 0.65);
   --pf-shadow-raised: 0 8px 24px -6px rgba(0, 0, 0, 0.4);
   --pf-shadow-overlay: 0 16px 48px -10px rgba(0, 0, 0, 0.6);
+  --pf-font-display: "GFS Didot", "Bodoni Moda", Georgia, "Times New Roman", serif;
   --pf-font-sans: "Geist Sans", "Geist", system-ui, -apple-system, sans-serif;
   --pf-font-mono: "Geist Mono", "GeistMono", ui-monospace, "SF Mono", Menlo, monospace;
   --pf-size-display-lg: 42px;
@@ -72,18 +77,76 @@
   --pf-radius-lg: 14px;
   --pf-radius-xl: 16px;
   --pf-radius-pill: 999px;
+  --pf-radius-composer: 28px;
+  --pf-radius-tile: 24px;
+  --pf-radius-card: 22px;
+  --pf-radius-bubble: 20px;
+  --pf-radius-bubble-tail: 6px;
+  --pf-radius-command: 14px;
+  --pf-radius-media: 14px;
+  --pf-radius-app-icon: 12px;
+  --pf-radius-focus: 6px;
+  --pf-focus-width: 2px;
+  --pf-focus-offset: 3px;
+  --pf-row-min-h: 68px;
+  --pf-control-min-h: 48px;
   --pf-hairline-width: 1px;
   --pf-bracket-width: 1.5px;
   --pf-dur-micro: 110ms;
   --pf-dur-fast: 180ms;
   --pf-dur-standard: 260ms;
   --pf-dur-slow: 420ms;
-  --pf-dur-reveal: 640ms;
+  --pf-dur-press: 140ms;
+  --pf-dur-state: 220ms;
+  --pf-dur-panel: 340ms;
+  --pf-dur-media: 460ms;
+  --pf-dur-reveal: 720ms;
+  --pf-dur-hero: 820ms;
+  --pf-dur-stagger: 90ms;
+  --pf-dur-copy-feedback: 1400ms;
   --pf-dur-pulse: 2400ms;
   --pf-dur-breath: 6000ms;
   --pf-ease-forge: cubic-bezier(0.16, 1, 0.3, 1);
   --pf-ease-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --pf-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
+  /* Canonical v3.2 names (branding-visual tokens/design-tokens.v3.json).
+   * They alias the --pf-* values so themes and reduced motion apply to both. */
+  --color-ground: var(--pf-surface);
+  --color-surface: var(--color-ground);
+  --color-surface-1: var(--pf-surface-1);
+  --color-surface-2: var(--pf-surface-2);
+  --color-ink: var(--pf-text-hi);
+  --color-text: var(--color-ink);
+  --color-body: var(--pf-text-body);
+  --color-muted: var(--pf-text-low);
+  --color-hairline: var(--pf-hairline);
+  --color-marble: var(--pf-marble);
+  --color-on-marble: var(--pf-on-marble);
+  --color-ember: var(--pf-ember);
+  --color-on-ember: var(--pf-on-ember);
+  --color-scrim: color-mix(in srgb, var(--color-ground) 64%, transparent);
+  --color-selection: rgba(255, 122, 26, 0.3);
+  --font-display: var(--pf-font-display);
+  --radius-pill: var(--pf-radius-pill);
+  --radius-composer: var(--pf-radius-composer);
+  --radius-tile: var(--pf-radius-tile);
+  --radius-card: var(--pf-radius-card);
+  --radius-bubble: var(--pf-radius-bubble);
+  --radius-bubble-tail: var(--pf-radius-bubble-tail);
+  --radius-command: var(--pf-radius-command);
+  --radius-media: var(--pf-radius-media);
+  --radius-app-icon: var(--pf-radius-app-icon);
+  --radius-focus: var(--pf-radius-focus);
+  --ease-forge: var(--pf-ease-forge);
+  --duration-press: var(--pf-dur-press);
+  --duration-state: var(--pf-dur-state);
+  --duration-panel: var(--pf-dur-panel);
+  --duration-media: var(--pf-dur-media);
+  --duration-reveal: var(--pf-dur-reveal);
+  --duration-hero: var(--pf-dur-hero);
+  --stagger-step: var(--pf-dur-stagger);
+  --duration-copy-feedback: var(--pf-dur-copy-feedback);
 }
 
 :root[data-theme="light"] {
@@ -111,7 +174,13 @@
     --pf-dur-fast: 0ms;
     --pf-dur-standard: 0ms;
     --pf-dur-slow: 0ms;
+    --pf-dur-press: 0ms;
+    --pf-dur-state: 0ms;
+    --pf-dur-panel: 0ms;
+    --pf-dur-media: 0ms;
     --pf-dur-reveal: 0ms;
+    --pf-dur-hero: 0ms;
+    --pf-dur-stagger: 0ms;
     --pf-dur-pulse: 0ms;
     --pf-dur-breath: 0ms;
   }

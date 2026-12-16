@@ -76,7 +76,8 @@ export function exportLearningHtml(entries: LearningEntry[], registry: Connector
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review Tutor export</title>
-<style>body{font:16px system-ui;max-width:900px;margin:auto;padding:2rem;line-height:1.5}article{border-top:1px solid #999;padding:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:1rem}.answer{white-space:pre-wrap}dt{font-weight:bold}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>:root{color-scheme:dark}body{font:16px/1.55 Geist,Inter,ui-sans-serif,system-ui,sans-serif;max-width:900px;margin:auto;padding:2rem;background:#0a0a0b;color:#f2f2f3}h1,h2{font-family:"GFS Didot","Bodoni Moda",Georgia,serif;font-weight:400;letter-spacing:-.012em;color:#e9e6df}article{margin:1.5rem 0;padding:1.25rem;border-radius:22px;background:#0f0f11}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#17171a;border-radius:14px;padding:1rem;font:13px/1.5 "Geist Mono",ui-monospace,monospace}.answer{white-space:pre-wrap}dt{color:#8b8b93;font:500 11px "Geist Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}dd{margin:0 0 .5rem}</style>
 </head>
 <body>
 <h1>Review Tutor learning log</h1>

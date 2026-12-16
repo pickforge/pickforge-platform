@@ -1,7 +1,7 @@
 import { didot, geist, geistMono } from "./page-assets.ts";
 
 export const pageStyles = `:root {
-color-scheme:dark;--surface:#0a0a0b;--surface-1:#0f0f11;--surface-2:#17171a;--marble:#e9e6df;--motion:340ms cubic-bezier(.16,1,.3,1);--text:#f2f2f3;--subtle:#a4a4ab;--muted:#8b8b93;--hairline:rgba(255,255,255,.08);--hairline-strong:rgba(255,255,255,.14);--ember:#ff7a1a;--ember-soft:#ff9a4a;--green:#a4d8bc;--rose:#dda49e;--amber:#d9a441;--font-sans:Geist,Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:Geist Mono,ui-monospace,SFMono-Regular,Menlo,monospace;--radius-card:22px;--radius-control:14px;--control-h:36px;--control-h-touch:44px;--topbar-h:60px;--toolbar-h:46px;--filehead-h:40px;--filehead-top:0px;--field-gap:14px;--rail-pad:20px;font:14px/1.5 var(--font-sans)}
+color-scheme:dark;--surface:#0a0a0b;--surface-1:#0f0f11;--surface-2:#17171a;--marble:#e9e6df;--ease-forge:cubic-bezier(.16,1,.3,1);--dur-press:140ms;--dur-state:220ms;--dur-panel:340ms;--motion:var(--dur-panel) var(--ease-forge);--text:#f2f2f3;--subtle:#a4a4ab;--muted:#8b8b93;--hairline:rgba(255,255,255,.1);--hairline-strong:rgba(255,255,255,.14);--ember:#ff7a1a;--ember-soft:#ff9a4a;--green:#a4d8bc;--rose:#dda49e;--amber:#d9a441;--font-sans:Geist,Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:Geist Mono,ui-monospace,SFMono-Regular,Menlo,monospace;--radius-card:22px;--radius-control:14px;--control-h:36px;--control-h-touch:44px;--topbar-h:60px;--toolbar-h:46px;--filehead-h:40px;--filehead-top:0px;--field-gap:14px;--rail-pad:20px;font:14px/1.5 var(--font-sans)}
 @font-face {font-family:Geist;src:url("${geist}") format("woff2");font-weight:100 900}
 @font-face {font-family:Geist Mono;src:url("${geistMono}") format("woff2");font-weight:100 900}
 @font-face {font-family:GFS Didot;src:url("${didot}") format("woff2")}
@@ -21,13 +21,17 @@ font:inherit;color:inherit}
 button,select,input,textarea {
 border:1px solid transparent;background:var(--surface-2);border-radius:var(--radius-control)}
 button {
-border-radius:999px;min-height:var(--control-h);padding:0 14px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+border-radius:999px;min-height:var(--control-h);padding:0 14px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:transform var(--dur-press) var(--ease-forge),background-color var(--dur-state) var(--ease-forge),color var(--dur-state) var(--ease-forge),border-color var(--dur-state) var(--ease-forge)}
+button:active:not(:disabled) {
+transform:scale(.94)}
 button:hover:not(:disabled) {
 border-color:rgba(255,255,255,.28)}
 button:disabled {
 cursor:not-allowed;opacity:.48}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible {
-outline:2px solid rgba(255,122,26,.6);outline-offset:2px}
+outline:2px solid currentColor;outline-offset:3px}
+.primary:focus-visible,.mobile-ask:focus-visible {
+outline-color:var(--marble)}
 input,select {
 border-radius:999px;width:100%;height:var(--control-h);padding:0 14px}
 textarea {
@@ -183,7 +187,7 @@ position:absolute;right:6px;top:3px;z-index:2;min-width:20px;min-height:20px;hei
 .tutored-badge::before {
 content:"";position:absolute;inset:-2px}
 .tutored-badge:hover,.tutored-badge:focus-visible,.tutored-badge[aria-expanded=true] {
-background:var(--ember);border-color:var(--ember);color:#0c0c0e}
+background:var(--ember);border-color:var(--ember);color:var(--surface)}
 .diff-row.has-tutored .code {
 padding-right:42px}
 .marker {
@@ -305,7 +309,7 @@ text-decoration-color:currentColor}
 .answer.streaming .answer-text:after {
 content:"";display:inline-block;width:7px;height:1em;background:var(--ember);vertical-align:-2px;margin-left:2px;animation:blink .8s steps(1) infinite}
 .error {
-position:fixed;top:calc(var(--topbar-h) + 10px);left:50%;translate:-50% 0;z-index:60;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border:1px solid rgba(231,123,134,.4);border-radius:var(--radius-control);background:var(--surface-2);color:#ff9ca5;white-space:pre-wrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+position:fixed;top:calc(var(--topbar-h) + 10px);left:50%;translate:-50% 0;z-index:60;max-width:min(560px,calc(100vw - 24px));padding:10px 14px;border:1px solid var(--ember);border-radius:var(--radius-control);background:var(--surface-2);color:var(--ember);white-space:pre-wrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .error:empty {
 display:none}
 .structure-section {
@@ -458,6 +462,10 @@ grid-template-columns:minmax(0,1fr) max(262px,34vw);column-gap:12px}
 padding:14px}
 .dialog-head h2 {
 font-size:23px}
+}
+@media(min-width:630px) and (max-width:959px) {
+.rows>.tutor.open {
+margin:10px 14px;scroll-margin-top:calc(var(--filehead-h) + 8px)}
 }
 @media(max-width:900px) {
 .line-action {

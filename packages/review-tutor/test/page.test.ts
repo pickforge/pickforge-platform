@@ -1730,11 +1730,11 @@ describe("Review Tutor composed page", () => {
     const question = byId(document, "question");
     input(document, "question", "Keep this draft");
     question.setSelectionRange(2, 7);
-    for (const width of [629, 630, 390, 1200]) {
+    for (const width of [629, 630, 959, 960, 390, 1200]) {
       window.innerWidth = width;
       window.dispatchEvent(new window.Event("resize"));
       expect(tutor.classList.contains("open")).toBe(true);
-      if (width <= 629) expect(tutor.previousElementSibling).toBe(row);
+      if (width < 960) expect(tutor.previousElementSibling).toBe(row);
       else expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
       expect(document.activeElement).toBe(question);
       expect([question.selectionStart, question.selectionEnd]).toEqual([2, 7]);
@@ -2625,5 +2625,165 @@ describe("Review Tutor composed page", () => {
     const patches = requests.filter((request) => request.path === "/api/log/entry-1").map((request) => JSON.parse(request.init?.body as string));
     expect(patches).toEqual(expect.arrayContaining([{ note: "Remember this" }, { reviewLater: true }, { quizOutcome: "got_it" }]));
     expect(document.querySelector(".log-answer")?.tagName).toBe("DIV");
+  });
+
+  describe("review and Quiz me interaction rules (#136)", () => {
+    function tutorOrder(document: TestDocument) {
+      return Array.from(byId(document, "tutor").children).map((node: any) => node.id || node.className);
+    }
+
+    async function askAndStream(window: InstanceType<typeof Window>, document: TestDocument, events: FakeEventSource | undefined, text: string) {
+      input(document, "question", "What changed?");
+      byId(document, "ask").click();
+      await flush();
+      events?.emit("question", { id: "q-1", state: "running", answer: "" });
+      events?.emit("answer_delta", { id: "q-1", text });
+    }
+
+    it("leads with the selected code in review and with the question only in Quiz me", async () => {
+      const { window, document } = await boot();
+      const rows = selectableRows(document);
+      rows[1].querySelector(".line-action").click();
+      const order = tutorOrder(document);
+      expect(order.indexOf("selection-card")).toBeLessThan(order.indexOf("question-field"));
+      expect(byId(document, "tutor").dataset.mode).toBe("explain");
+
+      byId(document, "mode").focus();
+      const mode = input(document, "mode", "quiz");
+      const quizOrder = tutorOrder(document);
+      expect(quizOrder.indexOf("question-field")).toBeLessThan(quizOrder.indexOf("selection-card"));
+      expect(byId(document, "tutor").dataset.mode).toBe("quiz");
+      expect(byId(document, "selection-card").hidden).toBe(false);
+      expect(byId(document, "selection-preview").textContent).toContain("const newValue = 2;");
+      expect(document.activeElement).toBe(mode);
+
+      input(document, "mode", "explain");
+      const restored = tutorOrder(document);
+      expect(restored.indexOf("selection-card")).toBeLessThan(restored.indexOf("question-field"));
+      expect(window.document.querySelectorAll("#question-field")).toHaveLength(1);
+    });
+
+    it("hides an earlier answer on entering Quiz me and never asks or records on a mode change", async () => {
+      const { window, document, events, requests, frames } = await boot({ width: 1200 });
+      const rows = selectableRows(document);
+      rows[1].querySelector(".line-action").click();
+      await askAndStream(window, document, events, "The value is renamed.");
+      events?.emit("question", { id: "q-1", state: "answered", answer: "The value is renamed." });
+      frames.flush();
+      await flush();
+      const summary = byId(document, "selection-summary").textContent;
+      const before = requests.length;
+      expect(byId(document, "answer").hidden).toBe(false);
+
+      for (const value of ["quiz", "explain", "quiz"]) input(document, "mode", value);
+      expect(byId(document, "answer").hidden).toBe(true);
+      expect(byId(document, "answer-text").textContent).toContain("The value is renamed.");
+      expect(requests.slice(before).map((request) => request.path)).toEqual([]);
+      expect(byId(document, "selection-summary").textContent).toBe(summary);
+      expect(lineControl(rows[1]).getAttribute("aria-pressed")).toBe("true");
+      expect(byId(document, "files").value).toBe("0");
+
+      input(document, "mode", "explain");
+      expect(byId(document, "answer").hidden).toBe(false);
+      expect(requests.slice(before)).toHaveLength(0);
+
+      input(document, "mode", "quiz");
+      input(document, "question", "Quiz me on the rename");
+      byId(document, "ask").click();
+      await flush();
+      const ask = requests.filter((request) => request.path === "/api/ask").at(-1);
+      expect(JSON.parse(ask?.init?.body as string).mode).toBe("quiz");
+      events?.emit("question", { id: "q-1", state: "running", answer: "" });
+      events?.emit("answer_delta", { id: "q-1", text: "Which name replaced oldValue?" });
+      frames.flush();
+      expect(byId(document, "answer").hidden).toBe(false);
+    });
+
+    it("shows the explanation beside the code at 960px and under the selected line below it", async () => {
+      const { window, document, events, requests, frames } = await boot({ width: 960 });
+      const rows = selectableRows(document);
+      rows[0].querySelector(".line-action").click();
+      const tutor = byId(document, "tutor");
+      expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
+
+      await askAndStream(window, document, events, "Arriving ");
+      frames.flush();
+      const answerText = byId(document, "answer-text");
+      const asks = () => requests.filter((request) => request.path === "/api/ask").length;
+      const logReads = () => requests.filter((request) => request.path === "/api/log?limit=100").length;
+      const logsBefore = logReads();
+
+      window.innerWidth = 959;
+      window.dispatchEvent(new window.Event("resize"));
+      expect(tutor.previousElementSibling).toBe(rows[0]);
+      expect(tutor.nextElementSibling).toBe(rows[1]);
+      expect(rows[0].classList.contains("selected")).toBe(true);
+      events?.emit("answer_delta", { id: "q-1", text: "while resizing." });
+      frames.flush();
+      expect(byId(document, "answer-text")).toBe(answerText);
+      expect(answerText.textContent).toContain("Arriving while resizing.");
+
+      window.innerWidth = 1280;
+      window.dispatchEvent(new window.Event("resize"));
+      expect(tutor.nextElementSibling).toBe(byId(document, "diff-scroll"));
+      events?.emit("question", { id: "q-1", state: "answered", answer: "Arriving while resizing." });
+      await flush();
+      const logsAfterAnswer = logReads();
+
+      for (const width of [700, 1280, 390, 1440]) {
+        window.innerWidth = width;
+        window.dispatchEvent(new window.Event("resize"));
+      }
+      expect(answerText.textContent).toBe("Arriving while resizing.");
+      expect(asks()).toBe(1);
+      expect(logsAfterAnswer - logsBefore).toBe(1);
+      expect(logReads()).toBe(logsAfterAnswer);
+    });
+
+    it("keeps focus and the reading position when an explanation opens and closes", async () => {
+      const { window, document } = await boot({ width: 800 });
+      const rows = selectableRows(document);
+      const scroller = byId(document, "diff-scroll");
+      scroller.scrollTop = 120;
+      lineControl(rows[1]).focus();
+      pressEnter(window, lineControl(rows[1]));
+      expect(byId(document, "tutor").previousElementSibling).toBe(rows[1]);
+      expect(document.activeElement).toBe(byId(document, "question"));
+      byId(document, "close-tutor").click();
+      expect(byId(document, "tutor").classList.contains("open")).toBe(false);
+      expect(document.activeElement).toBe(lineControl(rows[1]));
+      expect(scroller.scrollTop).toBe(120);
+    });
+
+    it("settles interrupted open, close, and mode changes in the last requested state", async () => {
+      const { window, document, requests } = await boot({ width: 800 });
+      const rows = selectableRows(document);
+      const before = requests.length;
+      rows[1].querySelector(".line-action").click();
+      byId(document, "close-tutor").click();
+      input(document, "mode", "quiz");
+      rows[1].querySelector(".line-action").click();
+      input(document, "mode", "explain");
+      input(document, "mode", "quiz");
+      const tutor = byId(document, "tutor");
+      expect(document.querySelectorAll("#tutor")).toHaveLength(1);
+      expect(tutor.classList.contains("open")).toBe(true);
+      expect(tutor.previousElementSibling).toBe(rows[1]);
+      expect(tutor.dataset.mode).toBe("quiz");
+      expect(requests.slice(before)).toHaveLength(0);
+      expect(window.document.querySelectorAll(".diff-row.selected")).toHaveLength(1);
+    });
+
+    it("uses v3.2 motion tokens, an instant reduced-motion path, and a 960px side-by-side breakpoint", () => {
+      expect(pageHtml).toContain("--ease-forge:cubic-bezier(.16,1,.3,1)");
+      expect(pageHtml).toContain("--dur-press:140ms;--dur-state:220ms;--dur-panel:340ms");
+      expect(pageHtml).toContain("transform:scale(.94)");
+      expect(pageHtml).toContain("outline:2px solid currentColor");
+      expect(pageHtml).toMatch(/@media\(prefers-reduced-motion:reduce\) \{\n\*,\*:before,\*:after \{\nanimation:none!important;transition:none!important/);
+      expect(pageHtml.match(/SIDE_BY_SIDE_MIN = (\d+)/)?.[1]).toBe("960");
+      expect(pageHtml).toContain("@media(min-width:630px) and (max-width:959px)");
+      for (const color of ["#0a0a0b", "#0f0f11", "#17171a", "#8b8b93", "#e9e6df", "#ff7a1a"]) expect(pageHtml).toContain(color);
+      expect(pageHtml).not.toContain("#111113");
+    });
   });
 });

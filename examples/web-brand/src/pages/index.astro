@@ -1,0 +1,70 @@
+---
+import "@pickforge/brand/tokens.css";
+import "@pickforge/brand/components.css";
+import InstallBar from "../components/InstallBar.svelte";
+import ModelRow from "../components/ModelRow.svelte";
+import Lasca from "../components/Lasca.svelte";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pickforge web brand</title>
+  </head>
+  <body>
+    <main>
+      <section aria-labelledby="install-title">
+        <h1 id="install-title">Install Lalia</h1>
+        <InstallBar client:load />
+      </section>
+      <section aria-labelledby="models-title">
+        <h2 id="models-title">Models</h2>
+        <ModelRow client:load />
+      </section>
+      <footer>
+        <Lasca client:visible />
+        <span>Pickforge Studio</span>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--pf-font-sans);
+  }
+  main {
+    display: grid;
+    gap: var(--pf-space-xxl);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--pf-space-xxl) 16px;
+  }
+  section {
+    display: grid;
+    gap: var(--pf-space-lg);
+  }
+  h1,
+  h2 {
+    margin: 0;
+    color: var(--color-marble);
+    font: 400 clamp(28px, 5vw, 48px) / 1.08 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    gap: var(--pf-space-md);
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+</style>

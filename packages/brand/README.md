@@ -1,6 +1,6 @@
 # @pickforge/brand
 
-Framework-neutral Pickforge CSS tokens, fonts, reset, and primitives.
+Framework-neutral Pickforge CSS tokens, fonts, reset, components, and a portrait controller. It follows the studio design system v3.2.0 in [pickforge/branding-visual](https://github.com/pickforge/branding-visual/blob/main/CATALOGUE.md).
 
 ## Usage
 
@@ -10,10 +10,52 @@ Import the main stylesheet in your app entry point:
 @import "@pickforge/brand/global.css";
 ```
 
+Sites and apps that only need the variables can import `tokens.css` alone. Add the shared web primitives after it:
+
+```css
+@import "@pickforge/brand/tokens.css";
+@import "@pickforge/brand/components.css";
+```
+
 PickGauge and PickScribe can start with the unprefixed compatibility sheet:
 
 ```css
 @import "@pickforge/brand/compat-unprefixed.css";
 ```
 
-Canonical custom properties use the `--pf-*` prefix.
+Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines the v3.2 names from `design-tokens.v3.json`: `--color-*`, `--radius-*`, `--duration-*`, `--stagger-step`, `--ease-forge` and `--font-display`. They alias the `--pf-*` values, so the light theme and reduced motion apply to both.
+
+`components.css` holds `.pf-btn` (`--primary`, `--secondary`, `--ember`), `.pf-selector`, `.pf-row`, `.pf-field` with `.pf-field-error`, `.pf-command`, `.pf-progress`, `.pf-error-inline` and `.pf-panel`. It uses only tokens. Markup, copy and app logic stay in each app. See `examples/web-brand` in this repository for an Astro and Svelte page that uses them.
+
+`@pickforge/brand/portrait` exports `createPortraitController`. It draws a painter's luminance field as a Bayer 4x4 dither at 8 fps. It keeps a pre-dithered still until the first frame, stops offscreen, and draws one static frame under reduced motion, again on each scroll-in. `createLascaPainter` draws the Lasca mark. Bust painters come from each app.
+
+```ts
+import { createLascaPainter, createPortraitController } from "@pickforge/brand/portrait";
+
+const lasca = createPortraitController({ canvas, still, painter: createLascaPainter() });
+lasca.start();
+lasca.setState("needs-you");
+```
+
+## Design tokens
+
+`tokens/design-tokens.v3.json` is a pinned copy of the branding-visual source, version 3.2.0. The package build and test run `scripts/check-tokens.mjs`, which fails when `tokens.css` drifts from the snapshot. They need no network and no sibling checkout. To adopt a new token release, export the file from its tagged branding-visual commit, then run `bun run sync:tokens <path>` and fix any reported drift.
+
+## Migrating to 0.15
+
+These `--pf-*` values changed to match v3.2 and pickforge.dev.
+
+| Token | 0.14 | 0.15 |
+| --- | --- | --- |
+| `--pf-surface-2` | `#141417` | `#17171a` |
+| `--pf-text-low` | `#6e6e75` | `#8b8b93` |
+| `--pf-hairline` | `rgba(255, 255, 255, 0.08)` | `rgba(255, 255, 255, 0.1)` |
+| `--pf-dur-reveal` | `640ms` | `720ms` |
+
+New tokens are `--pf-text-body`, `--pf-marble`, `--pf-on-marble`, `--pf-on-ember`, `--pf-font-display`, the `--pf-radius-*` roles from `card` to `focus`, `--pf-focus-width`, `--pf-focus-offset`, `--pf-row-min-h`, `--pf-control-min-h`, and `--pf-dur-press`, `-state`, `-panel`, `-media`, `-hero`, `-stagger` and `-copy-feedback`. Prefer them for new work.
+
+Every older token stays. `--pf-dur-micro`, `-fast`, `-standard` and `-slow`, `--pf-text-med`, `--pf-surface-3`, `--pf-radius-sm` to `-xl`, the glow and shadow tokens, and the light theme keep their values. Replace them with the v3.2 roles as each screen migrates.
+
+`compat-unprefixed.css` keeps its aliases unchanged. It loads after `tokens.css`, so its `--radius-card` (14px), `--radius-pill`, `--ease-forge`, `--font-sans` and `--font-mono` win over the canonical names. Apps on the compatibility sheet keep their current card radius until they move to `tokens.css`.
+
+`--pf-font-display` names GFS Didot with Bodoni Moda and Georgia fallbacks. `fonts.css` does not bundle it. Load GFS Didot in the app, or embed it in offline pages as Review Tutor does.

@@ -1,0 +1,89 @@
+// Generated from design-tokens.v3.json v3.2.0 by tool/sync_tokens.dart.
+import 'package:flutter/widgets.dart';
+
+abstract final class ForgeColors {
+  static const ground = Color(0xFF0A0A0B);
+  static const surface1 = Color(0xFF0F0F11);
+  static const surface2 = Color(0xFF17171A);
+  static const ink = Color(0xFFF2F2F3);
+  static const body = Color(0xFFCECED2);
+  static const muted = Color(0xFF8B8B93);
+  static const hairline = Color(0x1AFFFFFF);
+  static const marble = Color(0xFFE9E6DF);
+  static const onMarble = Color(0xFF0A0A0B);
+  static const ember = Color(0xFFFF7A1A);
+  static const onEmber = Color(0xFF0A0A0B);
+  static const scrim = Color(0xA30A0A0B);
+  static const selection = Color(0x4DFF7A1A);
+}
+
+abstract final class ForgeAccents {
+  static const brasa = Color(0xFFFF7A1A);
+  static const ambar = Color(0xFFF2C230);
+  static const verdete = Color(0xFF5DB8A6);
+  static const ceu = Color(0xFF6AA8FF);
+  static const lilas = Color(0xFFA78BFA);
+  static const rosa = Color(0xFFF472A0);
+  static const folha = Color(0xFF7CCB6B);
+  static const marmore = Color(0xFFE9E6DF);
+}
+
+abstract final class ForgeRadii {
+  static const double pill = 999;
+  static const double composer = 28;
+  static const double tile = 24;
+  static const double card = 22;
+  static const double bubble = 20;
+  static const double bubbleTail = 6;
+  static const double command = 14;
+  static const double media = 14;
+  static const double appIcon = 12;
+  static const double focus = 6;
+}
+
+abstract final class ForgeSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double inset = 18;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double xxxl = 48;
+  static const double listRowMinHeight = 68;
+  static const double touchTargetMin = 48;
+  static const double approvalCtaHeight = 64;
+  static const double appHeaderHeight = 58;
+  static const double bubbleGutter = 14;
+  static const double bubbleGap = 8;
+  static const double iconButton = 44;
+}
+
+abstract final class ForgeFocus {
+  static const double width = 2;
+  static const double offset = 3;
+}
+
+enum ForgeDensity {
+  comfortable(68, 48, 20),
+  compact(44, 36, 14),
+  overlay(40, 36, 12);
+
+  const ForgeDensity(this.rowHeight, this.controlHeight, this.sectionPadding);
+  final double rowHeight;
+  final double controlHeight;
+  final double sectionPadding;
+}
+
+abstract final class ForgeMotion {
+  static const easeForge = Cubic(0.16, 1, 0.3, 1);
+  static const press = Duration(milliseconds: 140);
+  static const state = Duration(milliseconds: 220);
+  static const panel = Duration(milliseconds: 340);
+  static const media = Duration(milliseconds: 460);
+  static const bustFps = 8;
+  static const bustStep = Duration(milliseconds: 125);
+  static const bustBodyTau = Duration(milliseconds: 110);
+  static const double staticAzimuth = 225;
+  static const double staticGlow = 0.8;
+}

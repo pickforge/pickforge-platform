@@ -1,0 +1,291 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pickforge_brand/pickforge_brand.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+
+import '../tool/sync_tokens.dart' as sync;
+import '../example/lib/main.dart' show Gallery;
+
+Widget host(Widget child, {bool reduced = false, double scale = 1}) =>
+    MaterialApp(
+      theme: const ForgeTheme().data,
+      builder: (context, page) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: reduced,
+          textScaler: TextScaler.linear(scale),
+        ),
+        child: page!,
+      ),
+      home: Scaffold(body: Center(child: child)),
+    );
+
+void main() {
+  setUpAll(() async {
+    for (final (family, file) in [
+      ('GFS Didot', 'GFSDidot'),
+      ('Geist', 'Geist'),
+      ('Geist Mono', 'GeistMono'),
+    ]) {
+      final loader = FontLoader('packages/pickforge_brand/$family')
+        ..addFont(rootBundle.load('assets/fonts/$file-Regular.ttf'));
+      await loader.load();
+    }
+  });
+  test(
+    'Generated tokens match the pinned snapshot and theme uses explicit colors',
+    () {
+      expect(File('lib/src/tokens.g.dart').readAsStringSync(), sync.snapshot());
+      expect(
+        File('lib/src/theme.dart').readAsStringSync(),
+        isNot(contains('fromSeed')),
+      );
+      expect(const ForgeTheme().data.colorScheme.primary, ForgeColors.marble);
+      expect(ForgeColors.scrim, const Color(0xA30A0A0B));
+    },
+  );
+  testWidgets('Press, keyboard activation, loading and disabled', (
+    tester,
+  ) async {
+    var taps = 0;
+    Widget button({bool loading = false, bool disabled = false}) => ForgeButton(
+      label: 'Save',
+      autofocus: true,
+      onPressed: disabled ? null : () => taps++,
+      loading: loading,
+    );
+    await tester.pumpWidget(host(button()));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Save')),
+    );
+    await tester.pump();
+    await tester.pump(ForgeMotion.press);
+    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, .94);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    for (final b in [button(loading: true), button(disabled: true)]) {
+      await tester.pumpWidget(host(b, reduced: true));
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      expect(taps, 2);
+    }
+  });
+  testWidgets('Stable row, progress semantics and direct retry', (
+    tester,
+  ) async {
+    var retries = 0;
+    Widget row(ForgeModelState state) => host(
+      ForgeModelRow(
+        title: 'Small',
+        state: state,
+        onAction: () => retries++,
+        progress: .4,
+      ),
+    );
+    await tester.pumpWidget(row(ForgeModelState.available));
+    final bounds = tester.getRect(find.byType(ForgeModelRow));
+    expect(bounds.height, greaterThanOrEqualTo(68));
+    await tester.pumpWidget(row(ForgeModelState.loading));
+    expect(tester.getRect(find.byType(ForgeModelRow)), bounds);
+    expect(
+      tester.getSemantics(find.byType(LinearProgressIndicator)).value,
+      '40%',
+    );
+    await tester.pumpWidget(row(ForgeModelState.failed));
+    expect(find.text('Download failed'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    expect(retries, 1);
+  });
+  for (final reduced in [false, true]) {
+    testWidgets('Panel restores focus after Escape, reduced=$reduced', (
+      tester,
+    ) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await tester.pumpWidget(
+        host(
+          Builder(
+            builder: (context) => ForgeButton(
+              label: 'Open',
+              focusNode: node,
+              autofocus: true,
+              onPressed: () => ForgePanel.show(
+                context,
+                builder: (context) => ForgeButton(
+                  label: 'Back',
+                  autofocus: true,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+            ),
+          ),
+          reduced: reduced,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(node.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final y = tester.getCenter(find.text('Back')).dy;
+      expect(node.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 30));
+      if (reduced) {
+        expect(find.text('Back'), findsNothing);
+      } else {
+        expect(tester.getCenter(find.text('Back')).dy, greaterThan(y));
+      }
+      await tester.pumpAndSettle();
+      expect(node.hasFocus, isTrue);
+    });
+  }
+
+  setUpVisibility();
+  testWidgets('Validation and recovery are readable and actionable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: [
+            const ForgeField(label: 'Name', error: 'Name is required'),
+            ForgeRetry(message: 'Offline', onRetry: () {}),
+          ],
+        ),
+        scale: 1.5,
+      ),
+    );
+    expect(find.bySemanticsLabel('Name is required'), findsOneWidget);
+    expect(find.bySemanticsLabel('Offline'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
+
+  testWidgets(
+    'Portrait steps at 8 fps and stops offscreen and under reduced motion',
+    (tester) async {
+      Widget portrait({
+        bool active = true,
+        bool reduced = false,
+        bool hidden = false,
+      }) => host(
+        Offstage(
+          offstage: hidden,
+          child: ForgePortrait(state: ForgeBustState.thinking, active: active),
+        ),
+        reduced: reduced,
+      );
+      await tester.pumpWidget(portrait());
+      await tester.pump();
+      int ticks = 0;
+      final paint = find.descendant(
+        of: find.byType(ForgePortrait),
+        matching: find.byType(CustomPaint),
+      );
+      tester.widget<CustomPaint>(paint).painter!.addListener(() => ticks++);
+      await tester.pump(const Duration(milliseconds: 124));
+      expect(ticks, 0);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(ticks, 1);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(ticks, 3);
+      await tester.pumpWidget(portrait(hidden: true));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(ticks, 3);
+      await tester.pumpWidget(portrait(active: false));
+      await tester.pump(const Duration(seconds: 1));
+      expect(ticks, 3);
+      await tester.pumpWidget(portrait(reduced: true));
+      await tester.pump(const Duration(seconds: 1));
+      expect(ticks, 3);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'Fold and unfold preserve draft, focus and selection at large scale',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      tester.view.physicalSize = const Size(707, 780);
+      await tester.pumpWidget(
+        host(
+          ForgeTwoPane(
+            list: const Text('Selected'),
+            detail: ForgeField(label: 'Message', focusNode: focus),
+          ),
+          scale: 1.5,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'Draft');
+      for (final width in [360.0, 707.0]) {
+        tester.view.physicalSize = Size(width, 780);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Selected'),
+          width == 707 ? findsOneWidget : findsNothing,
+        );
+        expect(find.text('Draft'), findsOneWidget);
+        expect(focus.hasFocus, isTrue);
+      }
+      await tester.tap(find.text('Hide list'));
+      await tester.pumpAndSettle();
+      expect(find.text('Draft'), findsOneWidget);
+      expect(find.text('Selected'), findsNothing);
+    },
+  );
+  testWidgets(
+    'Gallery supports narrow and wide screens, large type and setup',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final width in [360.0, 707.0]) {
+        tester.view.physicalSize = Size(width, 900);
+        for (final scale in [1.0, 1.5, 2.0]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          await tester.pumpWidget(const Gallery());
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+        }
+      }
+      await tester.tap(find.text('Download'));
+      await tester.pump(ForgeMotion.panel);
+      await tester.pump(ForgeMotion.panel);
+      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Download').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2500));
+      await tester.pump(ForgeMotion.panel);
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pump();
+      expect(find.text('Connection lost'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Selected'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    },
+  );
+}
+
+void setUpVisibility() {
+  final controller = VisibilityDetectorController.instance;
+  final original = controller.updateInterval;
+  setUp(() => controller.updateInterval = Duration.zero);
+  tearDown(() => controller.updateInterval = original);
+}

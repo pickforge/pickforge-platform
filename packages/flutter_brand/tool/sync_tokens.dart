@@ -1,0 +1,110 @@
+import 'dart:convert';
+import 'dart:io';
+
+String color(String value) {
+  if (value.startsWith('#')) return 'Color(0xFF${value.substring(1)})';
+  final parts = value
+      .substring(5, value.length - 1)
+      .split(',')
+      .map(double.parse)
+      .toList();
+  final octets = [parts.last * 255, ...parts.take(3)];
+  final hex = octets
+      .map((n) => n.round().toRadixString(16).padLeft(2, '0'))
+      .join()
+      .toUpperCase();
+  return 'Color(0x$hex)';
+}
+
+String generate(Map<String, dynamic> data) {
+  if (data['version'] != '3.2.0')
+    throw FormatException('Expected Pontilhado 3.2.0');
+  final out = StringBuffer(
+    '''// Generated from design-tokens.v3.json v3.2.0 by tool/sync_tokens.dart.
+import 'package:flutter/widgets.dart';
+''',
+  );
+  void group(String name, Map values) {
+    out.writeln('\nabstract final class Forge$name {');
+    values.forEach((key, v) {
+      final type = v is num ? 'double ' : '';
+      out.writeln('  static const $type$key = $v;');
+    });
+    out.writeln('}');
+  }
+
+  group('Colors', {
+    for (final e in data['colors'].entries) e.key: color(e.value['value']),
+  });
+  group('Accents', {
+    for (final a in data['botAccents']) a['id']: color(a['hex']),
+  });
+  group('Radii', {for (final e in data['radii'].entries) e.key: e.value['px']});
+  final layout = data['spacing']['layout'];
+  group('Spacing', {
+    ...data['spacing']['scalePx'],
+    for (final k in [
+      'listRowMinHeight',
+      'touchTargetMin',
+      'approvalCtaHeight',
+      'appHeaderHeight',
+      'bubbleGutter',
+      'bubbleGap',
+      'iconButton',
+    ])
+      k: layout['${k}Px'],
+  });
+  group('Focus', {
+    'width': data['focus']['outlineWidthPx'],
+    'offset': data['focus']['outlineOffsetPx'],
+  });
+  out.writeln('\nenum ForgeDensity {');
+  for (final e in data['density'].entries) {
+    final d = e.value;
+    final end = e.key == data['density'].keys.last ? ';' : ',';
+    out.writeln(
+      "  ${e.key}(${d['rowMinHeightPx']}, ${d['controlMinHeightPx']}, ${d['sectionPaddingPx']})$end",
+    );
+  }
+  out.writeln('''
+
+  const ForgeDensity(this.rowHeight, this.controlHeight, this.sectionPadding);
+  final double rowHeight;
+  final double controlHeight;
+  final double sectionPadding;
+}''');
+  final m = data['motion'], b = m['marble'], r = m['reducedMotion'];
+  String duration(int ms) => 'Duration(milliseconds: $ms)';
+  group('Motion', {
+    'easeForge': "Cubic(${m['curve']['cubicBezier'].join(', ')})",
+    for (final k in ['press', 'state', 'panel', 'media'])
+      k: duration(m['durationsMs'][k]['ms']),
+    'bustFps': b['fps'].toString(),
+    'bustStep': duration(b['stepMs']),
+    'bustBodyTau': duration(b['bodyTauMs']),
+    'staticAzimuth': r['bustStaticAzimuthDeg'],
+    'staticGlow': r['bustStaticGlow'],
+  });
+  return out.toString();
+}
+
+String snapshot() => generate(
+  jsonDecode(File('tokens/design-tokens.v3.json').readAsStringSync()),
+);
+void main(List<String> args) {
+  final file = File('lib/src/tokens.g.dart');
+  switch (args) {
+    case ['--write']:
+      file.writeAsStringSync(snapshot());
+    case ['--check']:
+      if (!file.existsSync() || file.readAsStringSync() != snapshot()) {
+        stderr.writeln(
+          'Stale tokens. Run fvm dart run tool/sync_tokens.dart --write',
+        );
+        exitCode = 1;
+      }
+    default:
+      stderr.writeln('Use --write or --check');
+      exitCode = 64;
+  }
+}

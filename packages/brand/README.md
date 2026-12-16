@@ -1,6 +1,6 @@
 # @pickforge/brand
 
-Framework-neutral Pickforge CSS tokens, fonts, reset, components, and a portrait controller. It follows the studio design system v3.2.0 in [pickforge/branding-visual](https://github.com/pickforge/branding-visual/blob/main/CATALOGUE.md).
+Framework-neutral Pickforge CSS tokens, fonts, reset, components, and a portrait controller. It follows the studio design system v3.3.0 in [pickforge/branding-visual](https://github.com/pickforge/branding-visual/blob/main/CATALOGUE.md).
 
 ## Usage
 
@@ -23,7 +23,7 @@ PickGauge and PickScribe can start with the unprefixed compatibility sheet:
 @import "@pickforge/brand/compat-unprefixed.css";
 ```
 
-Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines the v3.2 names from `design-tokens.v3.json`: `--color-*`, `--radius-*`, `--duration-*`, `--stagger-step`, `--ease-forge` and `--font-display`. They alias the `--pf-*` values, so the light theme and reduced motion apply to both.
+Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines the v3.3 names from `design-tokens.v3.json`: `--color-*`, `--radius-*`, `--duration-*`, `--stagger-step`, `--ease-forge`, `--ease-editorial` and `--font-display`. They alias the `--pf-*` values, so the light theme and reduced motion apply to both.
 
 `components.css` holds `.pf-btn` (`--primary`, `--secondary`, `--ember`), `.pf-selector`, `.pf-row`, `.pf-field` with `.pf-field-error`, `.pf-command`, `.pf-progress`, `.pf-error-inline` and `.pf-panel`. It uses only tokens. Markup, copy and app logic stay in each app. See `examples/web-brand` in this repository for an Astro and Svelte page that uses them.
 
@@ -39,7 +39,27 @@ lasca.setState("needs-you");
 
 ## Design tokens
 
-`tokens/design-tokens.v3.json` is a pinned copy of the branding-visual source, version 3.2.0. The package build and test run `scripts/check-tokens.mjs`, which fails when `tokens.css` drifts from the snapshot. They need no network and no sibling checkout. To adopt a new token release, export the file from its tagged branding-visual commit, then run `bun run sync:tokens <path>` and fix any reported drift.
+`tokens/design-tokens.v3.json` is a pinned copy of the branding-visual source, version 3.3.0. The package build and test run `scripts/check-tokens.mjs`, which fails when `tokens.css` drifts from the snapshot. They need no network and no sibling checkout. To adopt a new token release, export the file from its tagged branding-visual commit, then run `bun run sync:tokens <path>` and fix any reported drift.
+
+## Migrating to 0.16
+
+The default `:root` now uses the v3.3 warm bronze app surfaces and calm app motion.
+
+| Token | 0.15 | 0.16 |
+| --- | --- | --- |
+| `--pf-surface` | `#0a0a0b` | `#222225` |
+| `--pf-surface-1` | `#0f0f11` | `#352c29` |
+| `--pf-surface-2` | `#17171a` | `#353538` |
+| `--pf-text-low` | `#8b8b93` | `#bdb6b1` |
+| `--pf-error` | `#ff6b5c` | `#f2777a` |
+| `--pf-dur-press` | `140ms` | `190ms` |
+| `--pf-dur-state` | `220ms` | `360ms` |
+| `--pf-dur-panel` | `340ms` | `560ms` |
+| `--pf-ease-forge` | `cubic-bezier(0.16, 1, 0.3, 1)` | `cubic-bezier(0.28, 0.76, 0.24, 1)` |
+
+New tokens are `--pf-brand-black`, `--pf-group`, `--pf-field`, `--pf-selection` and `--pf-ease-editorial`, with `--color-brand-black`, `--color-group`, `--color-field`, `--color-error` and `--ease-editorial`. `--color-selection` is now the selected-row fill `#51423b`. `--color-scrim` mixes brand black. `.pf-field-input` fills with `--pf-field` and the `.pf-progress` track uses `--pf-group`.
+
+Put `data-surface="editorial"` on `<html>` or a section for the pickforge.dev and brand plate preset. It restores the black canvas (`#0a0a0b`, `#0f0f11`, `#17171a`), muted `#8b8b93`, the ember selection tint, `--pf-ease-editorial` and 140/220/340ms. Reduced motion sets durations to 0ms in both presets.
 
 ## Migrating to 0.15
 

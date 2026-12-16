@@ -350,7 +350,7 @@ describe("Review Tutor composed page", () => {
     expect(pageHtml).toContain(".diff-pane>.tutor.open");
     expect(pageHtml).toContain("max-height:100%;overflow:auto");
     expect(pageHtml).toContain(".source-setup {\nmin-height:0;max-height:100%;overflow:auto");
-    expect(pageHtml).toContain("--muted:#8b8b93");
+    expect(pageHtml).toContain("--muted:#bdb6b1");
     expect(pageHtml).toContain(".line-no {\ndisplay:flex;align-items:flex-start;justify-content:flex-end");
     expect(pageHtml).toContain("button.line-select {\ndisplay:flex;align-items:flex-start;justify-content:flex-end");
     expect(pageHtml).toContain("border:0;border-right:1px solid var(--hairline)");
@@ -2774,15 +2774,15 @@ describe("Review Tutor composed page", () => {
       expect(window.document.querySelectorAll(".diff-row.selected")).toHaveLength(1);
     });
 
-    it("uses v3.2 motion tokens, an instant reduced-motion path, and a 960px side-by-side breakpoint", () => {
-      expect(pageHtml).toContain("--ease-forge:cubic-bezier(.16,1,.3,1)");
-      expect(pageHtml).toContain("--dur-press:140ms;--dur-state:220ms;--dur-panel:340ms");
+    it("uses v3.3 motion tokens, an instant reduced-motion path, and a 960px side-by-side breakpoint", () => {
+      expect(pageHtml).toContain("--ease-forge:cubic-bezier(.28,.76,.24,1)");
+      expect(pageHtml).toContain("--dur-press:190ms;--dur-state:360ms;--dur-panel:560ms");
       expect(pageHtml).toContain("transform:scale(.94)");
       expect(pageHtml).toContain("outline:2px solid currentColor");
       expect(pageHtml).toMatch(/@media\(prefers-reduced-motion:reduce\) \{\n\*,\*:before,\*:after \{\nanimation:none!important;transition:none!important/);
       expect(pageHtml.match(/SIDE_BY_SIDE_MIN = (\d+)/)?.[1]).toBe("960");
       expect(pageHtml).toContain("@media(min-width:630px) and (max-width:959px)");
-      for (const color of ["#0a0a0b", "#0f0f11", "#17171a", "#8b8b93", "#e9e6df", "#ff7a1a"]) expect(pageHtml).toContain(color);
+      for (const color of ["#222225", "#352c29", "#353538", "#47423f", "#0a0a0b", "#bdb6b1", "#e9e6df", "#ff7a1a"]) expect(pageHtml).toContain(color);
       expect(pageHtml).not.toContain("#111113");
     });
   });

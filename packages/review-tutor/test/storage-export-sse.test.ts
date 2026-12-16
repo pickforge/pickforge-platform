@@ -152,7 +152,7 @@ describe("standalone export", () => {
     expect(html).not.toMatch(/(?:src|href)=["']https?:\/\//);
     expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'");
     expect(html).not.toMatch(/url\(|@import/);
-    expect(html).toContain("background:#0a0a0b");
+    expect(html).toContain("background:#222225");
 
     const empty = exportLearningHtml([], exportRegistry);
     expect(empty).toContain("No learning entries yet");

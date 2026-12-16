@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "releaseDate": "2026-12-16",
   "theme": {
     "id": "pontilhado",
@@ -22,31 +22,66 @@
     ]
   },
   "colors": {
-    "ground": { "value": "#0A0A0B", "cssVar": "--color-ground", "aliases": ["--color-surface"], "role": "Page and app background (brand black)" },
-    "surface1": { "value": "#0F0F11", "cssVar": "--color-surface-1", "role": "Selected pins, subtle cards, sheets" },
-    "surface2": { "value": "#17171A", "cssVar": "--color-surface-2", "role": "Bot bubbles, composers, secondary buttons, command pills, selector track" },
+    "brandBlack": { "value": "#0A0A0B", "cssVar": "--color-brand-black", "role": "Brand black for seals, marks, and editorial site canvas" },
+    "ground": { "value": "#222225", "cssVar": "--color-ground", "aliases": ["--color-surface"], "role": "App background (warm charcoal)" },
+    "surface1": { "value": "#352C29", "cssVar": "--color-surface-1", "role": "Elevated rails, pinned tiles, subtle cards, sheets (warm bronze)" },
+    "surface2": { "value": "#353538", "cssVar": "--color-surface-2", "role": "Bot bubbles, secondary buttons, command pills, selector track (slate)" },
+    "group": { "value": "#47403E", "cssVar": "--color-group", "role": "Grouped rows, nested cards, progress tracks (warm stone)" },
+    "field": { "value": "#47423F", "cssVar": "--color-field", "role": "Composers, text inputs, search bars (warm taupe)" },
+    "selection": { "value": "#51423B", "cssVar": "--color-selection", "role": "Selected conversation, active row highlight (warm bronze selection)" },
     "ink": { "value": "#F2F2F3", "cssVar": "--color-ink", "aliases": ["--color-text"], "role": "Primary text (off-white, never #FFFFFF)" },
-    "body": { "value": "#CECED2", "cssValue": "color-mix(in srgb, var(--color-ink) 65%, var(--color-muted))", "cssVar": "--color-body", "role": "Reading paragraphs and secondary prose on dark ground" },
-    "muted": { "value": "#8B8B93", "cssVar": "--color-muted", "role": "Secondary text, mono labels, placeholders, timestamps" },
+    "body": { "value": "#DFDCDD", "cssValue": "color-mix(in srgb, var(--color-ink) 65%, var(--color-muted))", "cssVar": "--color-body", "role": "Reading paragraphs and secondary prose on dark ground" },
+    "muted": { "value": "#BDB6B1", "cssVar": "--color-muted", "role": "Secondary text, mono labels, placeholders, timestamps (warm sand)" },
     "hairline": { "value": "rgba(255, 255, 255, 0.10)", "cssVar": "--color-hairline", "role": "Structural line only (such as a foldable hinge)" },
     "marble": { "value": "#E9E6DF", "cssVar": "--color-marble", "role": "Bust pixels, Lasca and icon marble, user bubbles, primary buttons" },
     "onMarble": { "value": "#0A0A0B", "cssVar": "--color-on-marble", "role": "Text and icons on marble" },
     "ember": { "value": "#FF7A1A", "cssVar": "--color-ember", "role": "Forge light, Lasca ember, active attention, caret, fuse line" },
     "onEmber": { "value": "#0A0A0B", "cssVar": "--color-on-ember", "role": "Text and icons on ember seals" },
-    "scrim": { "value": "rgba(10, 10, 11, 0.64)", "cssValue": "color-mix(in srgb, var(--color-ground) 64%, transparent)", "cssVar": "--color-scrim", "role": "Modal and takeover overlay backdrop" },
-    "selection": { "value": "rgba(255, 122, 26, 0.30)", "cssVar": "--color-selection", "role": "Text selection highlight" }
+    "error": { "value": "#F2777A", "cssVar": "--color-error", "role": "Calm error red (~5.8:1 on ground) where an app separates semantic error text from ember focus" },
+    "scrim": { "value": "rgba(10, 10, 11, 0.64)", "cssValue": "color-mix(in srgb, var(--color-brand-black) 64%, transparent)", "cssVar": "--color-scrim", "role": "Modal and takeover overlay backdrop" }
+  },
+  "editorial": {
+    "colors": {
+      "ground": "#0A0A0B",
+      "surface1": "#0F0F11",
+      "surface2": "#17171A",
+      "group": "#17171A",
+      "field": "#17171A",
+      "selection": "rgba(255, 122, 26, 0.30)",
+      "muted": "#8B8B93"
+    },
+    "motion": {
+      "curve": {
+        "name": "ease-editorial",
+        "cssVar": "--ease-editorial",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "cubicBezier": [0.16, 1, 0.3, 1]
+      },
+      "durationsMs": {
+        "press": 140,
+        "state": 220,
+        "panel": 340
+      }
+    }
   },
   "semanticPairs": [
-    { "id": "ink-on-ground", "fg": "ink", "bg": "ground", "minContrast": 15.0, "use": "Primary headings, labels and active nav" },
-    { "id": "body-on-ground", "fg": "body", "bg": "ground", "minContrast": 10.0, "use": "Paragraphs and reading copy" },
-    { "id": "muted-on-ground", "fg": "muted", "bg": "ground", "minContrast": 5.5, "use": "Meta labels, timestamps, disabled hints" },
-    { "id": "marble-on-ground", "fg": "marble", "bg": "ground", "minContrast": 14.0, "use": "Marble glyphs, primary buttons, bust pixels" },
+    { "id": "ink-on-ground", "fg": "ink", "bg": "ground", "minContrast": 14.0, "use": "Primary headings, labels and active nav" },
+    { "id": "body-on-ground", "fg": "body", "bg": "ground", "minContrast": 11.0, "use": "Paragraphs and reading copy" },
+    { "id": "muted-on-ground", "fg": "muted", "bg": "ground", "minContrast": 7.5, "use": "Meta labels, timestamps, disabled hints" },
+    { "id": "marble-on-ground", "fg": "marble", "bg": "ground", "minContrast": 12.0, "use": "Marble glyphs, primary buttons, bust pixels" },
     { "id": "on-marble-on-marble", "fg": "onMarble", "bg": "marble", "minContrast": 14.0, "use": "Primary button labels, selected filter text, user bubbles" },
-    { "id": "ink-on-surface2", "fg": "ink", "bg": "surface2", "minContrast": 14.0, "use": "Secondary controls, fields, command pills, bot bubbles" },
-    { "id": "muted-on-surface2", "fg": "muted", "bg": "surface2", "minContrast": 4.8, "use": "Prompt prefixes, placeholders and helper mono text inside surface2" },
+    { "id": "ink-on-surface1", "fg": "ink", "bg": "surface1", "minContrast": 11.5, "use": "Elevated rails, pinned tiles and sheets" },
+    { "id": "ink-on-surface2", "fg": "ink", "bg": "surface2", "minContrast": 10.5, "use": "Secondary controls, command pills, bot bubbles" },
+    { "id": "muted-on-surface2", "fg": "muted", "bg": "surface2", "minContrast": 5.5, "use": "Prompt prefixes and helper mono text inside surface2" },
+    { "id": "ink-on-group", "fg": "ink", "bg": "group", "minContrast": 8.5, "use": "Grouped rows and nested cards" },
+    { "id": "ink-on-field", "fg": "ink", "bg": "field", "minContrast": 8.5, "use": "Composers and input fields" },
+    { "id": "muted-on-field", "fg": "muted", "bg": "field", "minContrast": 4.5, "use": "Placeholders inside composers and text inputs" },
+    { "id": "ink-on-selection", "fg": "ink", "bg": "selection", "minContrast": 8.0, "use": "Selected rows and active conversations" },
     { "id": "ember-on-ground", "fg": "ember", "bg": "ground", "minContrast": 6.0, "use": "Single active attention cue, needs-you label, inline error cue" },
-    { "id": "ember-on-surface1", "fg": "ember", "bg": "surface1", "minContrast": 5.8, "use": "Active attention cue on elevated sheet or tile" },
-    { "id": "on-ember-on-ember", "fg": "onEmber", "bg": "ember", "minContrast": 6.0, "use": "Failure or blocked verdict seals" }
+    { "id": "ember-on-surface1", "fg": "ember", "bg": "surface1", "minContrast": 5.0, "use": "Active attention cue on elevated sheet or tile" },
+    { "id": "ember-on-surface2", "fg": "ember", "bg": "surface2", "minContrast": 4.5, "use": "Active attention cue inside secondary surface" },
+    { "id": "on-ember-on-ember", "fg": "onEmber", "bg": "ember", "minContrast": 7.0, "use": "Failure or blocked verdict seals" },
+    { "id": "error-on-ground", "fg": "error", "bg": "ground", "minContrast": 5.5, "use": "Calm semantic error text on app ground" }
   ],
   "statusRoles": {
     "idle": { "foreground": "muted", "ember": false, "labelRule": "Quiet mono label or no indicator; never lit" },
@@ -209,13 +244,13 @@
     "curve": {
       "name": "ease-forge",
       "cssVar": "--ease-forge",
-      "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-      "cubicBezier": [0.16, 1, 0.3, 1]
+      "value": "cubic-bezier(0.28, 0.76, 0.24, 1)",
+      "cubicBezier": [0.28, 0.76, 0.24, 1]
     },
     "durationsMs": {
-      "press": { "ms": 140, "cssVar": "--duration-press", "aliases": ["--dur-press"], "role": "Button and control press feedback" },
-      "state": { "ms": 220, "cssVar": "--duration-state", "aliases": ["--dur-state"], "role": "Color, pill selection and state transitions" },
-      "panel": { "ms": 340, "cssVar": "--duration-panel", "aliases": ["--dur-glide"], "role": "Message bubbles, panels, row focus, selector indicator" },
+      "press": { "ms": 190, "cssVar": "--duration-press", "aliases": ["--dur-press"], "role": "Button and control press feedback in apps" },
+      "state": { "ms": 360, "cssVar": "--duration-state", "aliases": ["--dur-state"], "role": "Color, pill selection and state transitions in apps" },
+      "panel": { "ms": 560, "cssVar": "--duration-panel", "aliases": ["--dur-glide"], "role": "Message bubbles, panels, row focus, selector indicator in apps" },
       "media": { "ms": 460, "cssVar": "--duration-media", "role": "Image unfold inside bubbles and click pulse ripple" },
       "reveal": { "ms": 720, "cssVar": "--duration-reveal", "aliases": ["--dur-reveal"], "role": "Site scroll reveal entrances only" },
       "hero": { "ms": 820, "cssVar": "--duration-hero", "aliases": ["--dur-hero"], "role": "Site portrait entrance only" },
@@ -238,7 +273,7 @@
     }
   },
   "assets": {
-    "version": "3.2.0",
+    "version": "3.3.0",
     "provenance": "All assets are local to pickforge/branding-visual with no external runtime dependencies.",
     "painter": "reference/marble-ember-painter.js",
     "bustManifest": "assets/v3/busts/manifest.json",
@@ -263,9 +298,9 @@
   },
   "surfaceExceptions": [
     {
-      "surface": "Marketing site (pickforge.dev)",
-      "difference": "Uses 1640px max container width, 720-820ms entrance reveals, and 3-portrait studio cover.",
-      "reason": "Editorial showcase cadence; operational apps keep entrance motion <= 340ms."
+      "surface": "Marketing site (pickforge.dev) and brand plates",
+      "difference": "Uses editorial black canvas (#0A0A0B, #0F0F11, #17171A, #8B8B93), faster editorial curve cubic-bezier(0.16, 1, 0.3, 1) (140/220/340ms), 1640px max container width, and 720-820ms entrance reveals.",
+      "reason": "Preserves the dramatic editorial presentation of pickforge.dev, OG cards, and README plates while all apps share the warm bronze surface palette and calm 190/360/560ms rhythm."
     },
     {
       "surface": "Compact overlays (Brontes PiP, Lalia dictation capsule)",

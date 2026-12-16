@@ -40,16 +40,16 @@ mod tests {
     }
 
     #[test]
-    fn palette_matches_pinned_v3_2_tokens_json() {
+    fn palette_matches_pinned_v3_3_tokens_json() {
         let json = include_str!("../tokens/design-tokens.v3.json");
-        assert!(json.contains("\"version\": \"3.2.0\""));
+        assert!(json.contains("\"version\": \"3.3.0\""));
         assert!(json.contains("#FF7A1A"));
         assert!(json.contains("#E9E6DF"));
-        assert!(json.contains("#8B8B93"));
+        assert!(json.contains("#BDB6B1"));
         assert!(json.contains("#F2F2F3"));
         assert_eq!(EMBER_RGB, (255, 122, 26));
         assert_eq!(MARBLE_RGB, (233, 230, 223));
-        assert_eq!(MUTED_RGB, (139, 139, 147));
+        assert_eq!(MUTED_RGB, (189, 182, 177));
         assert_eq!(INK_RGB, (242, 242, 243));
     }
 

@@ -1,20 +1,24 @@
-// Generated from design-tokens.v3.json v3.2.0 by tool/sync_tokens.dart.
+// Generated from design-tokens.v3.json v3.3.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 
 abstract final class ForgeColors {
-  static const ground = Color(0xFF0A0A0B);
-  static const surface1 = Color(0xFF0F0F11);
-  static const surface2 = Color(0xFF17171A);
+  static const brandBlack = Color(0xFF0A0A0B);
+  static const ground = Color(0xFF222225);
+  static const surface1 = Color(0xFF352C29);
+  static const surface2 = Color(0xFF353538);
+  static const group = Color(0xFF47403E);
+  static const field = Color(0xFF47423F);
+  static const selection = Color(0xFF51423B);
   static const ink = Color(0xFFF2F2F3);
-  static const body = Color(0xFFCECED2);
-  static const muted = Color(0xFF8B8B93);
+  static const body = Color(0xFFDFDCDD);
+  static const muted = Color(0xFFBDB6B1);
   static const hairline = Color(0x1AFFFFFF);
   static const marble = Color(0xFFE9E6DF);
   static const onMarble = Color(0xFF0A0A0B);
   static const ember = Color(0xFFFF7A1A);
   static const onEmber = Color(0xFF0A0A0B);
+  static const error = Color(0xFFF2777A);
   static const scrim = Color(0xA30A0A0B);
-  static const selection = Color(0x4DFF7A1A);
 }
 
 abstract final class ForgeAccents {
@@ -76,10 +80,10 @@ enum ForgeDensity {
 }
 
 abstract final class ForgeMotion {
-  static const easeForge = Cubic(0.16, 1, 0.3, 1);
-  static const press = Duration(milliseconds: 140);
-  static const state = Duration(milliseconds: 220);
-  static const panel = Duration(milliseconds: 340);
+  static const easeForge = Cubic(0.28, 0.76, 0.24, 1);
+  static const press = Duration(milliseconds: 190);
+  static const state = Duration(milliseconds: 360);
+  static const panel = Duration(milliseconds: 560);
   static const media = Duration(milliseconds: 460);
   static const bustFps = 8;
   static const bustStep = Duration(milliseconds: 125);

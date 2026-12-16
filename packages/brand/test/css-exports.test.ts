@@ -19,17 +19,20 @@ describe("@pickforge/brand CSS exports", () => {
     expect(packageJson.exports["./portrait"]).toEqual({ types: "./dist/portrait.d.ts", import: "./dist/portrait.js" });
   });
 
-  it("keeps tokens.css in step with the pinned v3.2.0 snapshot", () => {
+  it("keeps tokens.css in step with the pinned v3.3.0 snapshot", () => {
     const output = execFileSync(process.execPath, [join(packageRoot, "scripts/check-tokens.mjs")], { encoding: "utf8" });
-    expect(output).toContain("v3.2.0");
+    expect(output).toContain("v3.3.0");
     const tokens = readFileSync(join(packageRoot, "src/tokens.css"), "utf8");
     for (const declaration of [
-      "--pf-surface-1: #0f0f11", "--pf-surface-2: #17171a", "--pf-text-hi: #f2f2f3", "--pf-text-low: #8b8b93",
-      "--pf-text-body: color-mix(in srgb, var(--pf-text-hi) 65%, var(--pf-text-low))",
+      "--pf-brand-black: #0a0a0b", "--pf-surface: #222225", "--pf-surface-1: #352c29", "--pf-surface-2: #353538",
+      "--pf-group: #47403e", "--pf-field: #47423f", "--pf-selection: #51423b", "--pf-text-hi: #f2f2f3", "--pf-text-low: #bdb6b1",
+      "--pf-text-body: color-mix(in srgb, var(--pf-text-hi) 65%, var(--pf-text-low))", "--pf-error: #f2777a",
       "--pf-marble: #e9e6df", "--pf-on-marble: #0a0a0b", "--pf-on-ember: #0a0a0b", "--pf-hairline: rgba(255, 255, 255, 0.1)",
-      "--pf-dur-press: 140ms", "--pf-dur-state: 220ms", "--pf-dur-panel: 340ms", "--pf-dur-media: 460ms",
+      "--pf-dur-press: 190ms", "--pf-dur-state: 360ms", "--pf-dur-panel: 560ms", "--pf-dur-media: 460ms",
+      "--pf-ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1)", "--pf-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1)",
       "--pf-dur-reveal: 720ms", "--pf-dur-hero: 820ms", "--color-ground: var(--pf-surface)", "--duration-panel: var(--pf-dur-panel)",
     ]) expect(tokens).toContain(declaration);
+    expect(tokens).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\n\s*:root,\n\s*\[data-surface="editorial"\] \{/);
   });
 
   it("ships token-only components with the press, selector, panel, and reduced-motion contract", () => {

@@ -1,6 +1,6 @@
 [package]
 name = "pickforge-cli-ui"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 description = "Pickforge Studio shared terminal styling, Lasca/ASCII signature, first-use state, and installer snippets."

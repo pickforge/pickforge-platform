@@ -1,6 +1,6 @@
 //! Motion curve (`ease-forge`), reversible mid-flight transitions, and 8 fps marble stepping.
 
-/// Canonical `ease-forge` cubic-bezier(0.16, 1.0, 0.3, 1.0) evaluated at `t` in `[0, 1]`.
+/// Canonical `ease-forge` cubic-bezier(0.28, 0.76, 0.24, 1.0) evaluated at `t` in `[0, 1]`.
 pub fn ease_forge(t: f32) -> f32 {
     if t <= 0.0 {
         return 0.0;
@@ -11,14 +11,14 @@ pub fn ease_forge(t: f32) -> f32 {
     // Solve B_x(u) = t using Newton-Raphson with fallback bisection.
     let mut u = t;
     for _ in 0..6 {
-        let x = cubic_bezier(u, 0.16, 0.30) - t;
-        let dx = cubic_bezier_deriv(u, 0.16, 0.30);
+        let x = cubic_bezier(u, 0.28, 0.24) - t;
+        let dx = cubic_bezier_deriv(u, 0.28, 0.24);
         if x.abs() < 1e-5 || dx.abs() < 1e-6 {
             break;
         }
         u = (u - x / dx).clamp(0.0, 1.0);
     }
-    cubic_bezier(u, 1.0, 1.0).clamp(0.0, 1.0)
+    cubic_bezier(u, 0.76, 1.0).clamp(0.0, 1.0)
 }
 
 fn cubic_bezier(u: f32, p1: f32, p2: f32) -> f32 {

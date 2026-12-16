@@ -1,9 +1,9 @@
-//! Marble and Ember (v3.2.0) terminal palette and environment detection.
+//! Marble and Ember (v3.3.0) terminal palette and environment detection.
 //!
-//! All colors match `tokens/design-tokens.v3.json` v3.2.0:
+//! All colors match `tokens/design-tokens.v3.json` v3.3.0:
 //! - ember:  #FF7A1A
 //! - marble: #E9E6DF
-//! - muted:  #8B8B93
+//! - muted:  #BDB6B1 (warm sand)
 //! - ink:    #F2F2F3
 
 use std::env;
@@ -13,12 +13,12 @@ use std::process::{Command, Stdio};
 
 pub const EMBER_RGB: (u8, u8, u8) = (255, 122, 26);
 pub const MARBLE_RGB: (u8, u8, u8) = (233, 230, 223);
-pub const MUTED_RGB: (u8, u8, u8) = (139, 139, 147);
+pub const MUTED_RGB: (u8, u8, u8) = (189, 182, 177);
 pub const INK_RGB: (u8, u8, u8) = (242, 242, 243);
 
 const ANSI_EMBER: &str = "\x1b[1;38;2;255;122;26m";
 const ANSI_MARBLE: &str = "\x1b[38;2;233;230;223m";
-const ANSI_MUTED: &str = "\x1b[38;2;139;139;147m";
+const ANSI_MUTED: &str = "\x1b[38;2;189;182;177m";
 const ANSI_INK: &str = "\x1b[38;2;242;242;243m";
 const ANSI_RESET: &str = "\x1b[0m";
 

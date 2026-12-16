@@ -1,0 +1,121 @@
+name: Starters check
+
+on:
+  pull_request:
+    paths:
+      - "starters/**"
+      - "scripts/scaffold-starter.mjs"
+      - "scripts/check-starters.mjs"
+      - "packages/*/tokens/**"
+      - "packages/brand/**"
+      - ".github/workflows/starters.yml"
+  push:
+    branches: [main]
+    paths:
+      - "starters/**"
+      - "scripts/scaffold-starter.mjs"
+      - "scripts/check-starters.mjs"
+      - "packages/*/tokens/**"
+      - "packages/brand/**"
+      - ".github/workflows/starters.yml"
+
+permissions:
+  contents: read
+
+env:
+  SCAFFOLD: >-
+    --name "Pickforge Probe" --slug pickforge-probe --symbol "Ψ" --portrait Probe
+
+jobs:
+  instructions-and-drift:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check instructions, pins, scaffold output and token drift
+        run: node scripts/check-starters.mjs
+
+  rust:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        target: [rust-cli, rust-native]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Scaffold
+        run: node scripts/scaffold-starter.mjs --target ${{ matrix.target }} ${{ env.SCAFFOLD }} --out "$RUNNER_TEMP/app"
+      - name: Check formatting
+        working-directory: ${{ runner.temp }}/app
+        run: cargo fmt --check
+      - name: Run clippy
+        working-directory: ${{ runner.temp }}/app
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Run tests
+        working-directory: ${{ runner.temp }}/app
+        run: cargo test
+
+  flutter:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: starters/flutter/.fvmrc
+          cache: true
+      - name: Scaffold
+        run: node scripts/scaffold-starter.mjs --target flutter ${{ env.SCAFFOLD }} --out "$RUNNER_TEMP/app"
+      - name: Install dependencies
+        working-directory: ${{ runner.temp }}/app
+        run: flutter pub get
+      - name: Check formatting
+        working-directory: ${{ runner.temp }}/app
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze
+        working-directory: ${{ runner.temp }}/app
+        run: flutter analyze
+      - name: Run widget tests
+        working-directory: ${{ runner.temp }}/app
+        run: flutter test
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - name: Build @pickforge/brand from this commit
+        run: |
+          bun install --frozen-lockfile
+          bun run --cwd packages/brand build
+      - name: Scaffold
+        run: node scripts/scaffold-starter.mjs --target web ${{ env.SCAFFOLD }} --out "$RUNNER_TEMP/app"
+      - name: Resolve pinned @pickforge/brand (npm when published, packed tarball pre-release)
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          PIN="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).dependencies["@pickforge/brand"]')"
+          if curl -fsS "https://registry.npmjs.org/@pickforge/brand/$PIN" >/dev/null 2>&1; then
+            echo "Using published @pickforge/brand@$PIN from npm (unchanged generated manifest)."
+            bun install
+          else
+            PKG_VER="$(node -p "JSON.parse(require('node:fs').readFileSync('$GITHUB_WORKSPACE/packages/brand/package.json', 'utf8')).version")"
+            if [ "$PKG_VER" != "$PIN" ]; then
+              echo "Pinned @pickforge/brand@$PIN is not published on npm and does not match packages/brand ($PKG_VER)." >&2
+              exit 1
+            fi
+            echo "::notice::@pickforge/brand@$PIN is not yet published on npm; validating with a packed tarball from packages/brand."
+            bun pm pack --cwd "$GITHUB_WORKSPACE/packages/brand" --destination "$RUNNER_TEMP"
+            TARBALL="$RUNNER_TEMP/pickforge-brand-$PIN.tgz"
+            node -e '
+              const fs = require("node:fs");
+              const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              pkg.dependencies["@pickforge/brand"] = "file:" + process.argv[1];
+              fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+            ' "$TARBALL"
+            bun install
+          fi
+      - name: Build
+        working-directory: ${{ runner.temp }}/app
+        run: bun run build

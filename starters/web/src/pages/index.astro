@@ -1,0 +1,37 @@
+---
+import "@pickforge/brand/global.css";
+import "@pickforge/brand/components.css";
+import Action from "../components/Action.svelte";
+import Lasca from "../components/Lasca.svelte";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{PRODUCT_NAME}}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{{PRODUCT_NAME}}</h1>
+      <Action client:load />
+      <footer><Lasca client:visible /></footer>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  main {
+    display: grid;
+    gap: var(--pf-space-xxl);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--pf-space-xxl) 16px;
+  }
+  h1 {
+    margin: 0;
+    color: var(--color-marble);
+    font: 400 clamp(28px, 5vw, 48px) / 1.08 var(--font-display);
+  }
+</style>

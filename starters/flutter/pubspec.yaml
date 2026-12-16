@@ -1,0 +1,19 @@
+name: {{PRODUCT_SNAKE}}
+description: "{{PRODUCT_NAME}}"
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: ^3.13.5
+dependencies:
+  flutter:
+    sdk: flutter
+  pickforge_brand:
+    git:
+      url: https://github.com/pickforge/pickforge-platform.git
+      path: packages/flutter_brand
+      ref: 8723b77d0601d27aef4b5bae9158ebbbad2ccb44
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

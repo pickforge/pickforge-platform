@@ -1,0 +1,16 @@
+{
+  "name": "{{PRODUCT_SLUG}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.1",
+    "@pickforge/brand": "0.15.0",
+    "astro": "^7.4.2",
+    "svelte": "^5.57.2"
+  }
+}

@@ -15,9 +15,9 @@ const GIT = "https://github.com/pickforge/pickforge-platform.git";
 // Expected pins per target: the manifest and the exact strings it must contain.
 const PINS = {
   web: ["package.json", [`"@pickforge/brand": "0.16.0"`]],
-  flutter: ["pubspec.yaml", [`url: ${GIT}`, "path: packages/flutter_brand", "ref: 8723b77d0601d27aef4b5bae9158ebbbad2ccb44"]],
-  "rust-cli": ["Cargo.toml", [`pickforge-cli-ui = { git = "${GIT}", rev = "c4a883edee3f4abc329d733bdd2587d1401be683" }`]],
-  "rust-native": ["Cargo.toml", [`pickforge-ui-tokens = { git = "${GIT}", rev = "97497438f04d582b9c78fdc0726eaa0fef3f06cf" }`]],
+  flutter: ["pubspec.yaml", [`url: ${GIT}`, "path: packages/flutter_brand", "ref: 1aadac311f2bca67fd53258e76b426d42ef263f4"]],
+  "rust-cli": ["Cargo.toml.tmpl", [`pickforge-cli-ui = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
+  "rust-native": ["Cargo.toml.tmpl", [`pickforge-ui-tokens = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
 };
 const TOKEN_SNAPSHOTS = ["brand", "flutter_brand", "cli_ui", "ui_tokens"].map((p) => `packages/${p}/tokens/design-tokens.v3.json`);
 // Local links that would break once the starter is a standalone repository.
@@ -61,7 +61,7 @@ function checkPins(target) {
 }
 
 // Source files may import their own siblings; instructions and manifests may not leave the repository.
-const STRICT_FILE = /(^|\/)(AGENTS|CLAUDE|README)\.md$|package\.json$|Cargo\.toml$|pubspec\.yaml$/;
+const STRICT_FILE = /(^|\/)(AGENTS|CLAUDE|README)\.md$|package\.json$|Cargo\.toml(\.tmpl)?$|pubspec\.yaml$/;
 const ESCAPING_IMPORT = /\.\.\/\.\.\/|file:|branding-visual\/(?!blob\/)|pickforge-platform\/packages/;
 
 function checkLocalPaths(target) {

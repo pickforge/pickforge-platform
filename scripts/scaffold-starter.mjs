@@ -57,7 +57,8 @@ function copyTree(from, to, vars) {
   for (const entry of readdirSync(from)) {
     if (SKIP.has(entry)) continue;
     const src = join(from, entry);
-    const dest = join(to, entry);
+    const outName = entry.endsWith(".tmpl") ? entry.slice(0, -5) : entry;
+    const dest = join(to, outName);
     if (statSync(src).isDirectory()) copyTree(src, dest, vars);
     else writeFileSync(dest, fill(readFileSync(src, "utf8"), vars));
   }

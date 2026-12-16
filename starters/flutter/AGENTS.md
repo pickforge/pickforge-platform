@@ -1,0 +1,7 @@
+{{PRODUCT_NAME}} (`{{PRODUCT_SLUG}}`, symbol {{SYMBOL}}, portrait {{PORTRAIT}}) is a Pickforge product for {{PLATFORMS}}.
+
+Design system reuse rule: before you create or change a screen, component, theme, icon, portrait or animation, check the versioned studio guide and catalogue: [`CATALOGUE.md`](https://github.com/pickforge/branding-visual/blob/main/CATALOGUE.md), [`DESIGN-TOKENS.md`](https://github.com/pickforge/branding-visual/blob/main/DESIGN-TOKENS.md), [`COMPONENTS.md`](https://github.com/pickforge/branding-visual/blob/main/COMPONENTS.md), [`MOTION-AND-INTERACTION.md`](https://github.com/pickforge/branding-visual/blob/main/MOTION-AND-INTERACTION.md) and [`tokens/design-tokens.v3.json`](https://github.com/pickforge/branding-visual/blob/main/tokens/design-tokens.v3.json). The shared package for this target is `pickforge_brand`. Reuse `ForgeTheme`, the `Forge*` controls, `ForgeColors`, `ForgeSpacing` and `ForgeMotion`. Do not copy token values or write local duplicates of shared components or animations. When a shareable variant is missing, add it to `pickforge_brand` in pickforge/pickforge-platform, document it in the catalogue, and consume the new release here. Keep product logic in this repository. Document intentional visual exceptions in the PR, and check for reuse during review. Keep the design minimal.
+
+Keep `pickforge_brand` pinned to a full Git commit `ref` in `pubspec.yaml`. Change the ref in its own PR and read the package changelog first.
+
+Before you push, run `fvm flutter analyze && fvm flutter test`.

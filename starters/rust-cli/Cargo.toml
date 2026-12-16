@@ -1,0 +1,8 @@
+[package]
+name = "{{PRODUCT_SLUG}}"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pickforge-cli-ui = { git = "https://github.com/pickforge/pickforge-platform.git", rev = "c4a883edee3f4abc329d733bdd2587d1401be683" }

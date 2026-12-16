@@ -1,0 +1,33 @@
+name: pickforge_brand
+version: 0.1.0
+description: Offline Pontilhado theme and controls for Pickforge Flutter apps.
+publish_to: none
+environment:
+  sdk: ^3.13.5
+dependencies:
+  flutter:
+    sdk: flutter
+  visibility_detector: ^0.4.0+2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  fonts:
+    - family: GFS Didot
+      fonts:
+        - asset: assets/fonts/GFSDidot-Regular.ttf
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
+  assets:
+    - assets/fonts/OFL-GFSDidot.txt
+    - assets/fonts/OFL-Geist.txt

@@ -1,0 +1,11 @@
+name: pickforge_brand_example
+publish_to: none
+environment:
+  sdk: ^3.13.5
+dependencies:
+  flutter:
+    sdk: flutter
+  pickforge_brand:
+    path: ..
+flutter:
+  uses-material-design: true

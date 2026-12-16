@@ -180,7 +180,7 @@ class ForgeField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         filled: true,
-        fillColor: ForgeColors.surface2,
+        fillColor: ForgeColors.field,
         border: border,
         focusedBorder: border.copyWith(
           borderSide: const BorderSide(
@@ -215,7 +215,7 @@ class ForgeProgress extends StatelessWidget {
     value: value,
     semanticsLabel: label,
     semanticsValue: '${(value * 100).round()}%',
-    backgroundColor: ForgeColors.surface2,
+    backgroundColor: ForgeColors.group,
     color: ForgeColors.marble,
     borderRadius: BorderRadius.circular(ForgeRadii.pill),
   );
@@ -299,7 +299,7 @@ class ForgeModelRow extends StatelessWidget {
           vertical: ForgeSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? ForgeColors.surface1 : null,
+          color: selected ? ForgeColors.selection : null,
           borderRadius: BorderRadius.circular(ForgeRadii.bubble),
         ),
         child: Row(

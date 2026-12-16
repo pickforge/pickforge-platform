@@ -14,11 +14,19 @@ import { fileURLToPath } from "node:url";
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotPath = join(packageRoot, "tokens/design-tokens.v3.json");
 const tokensPath = join(packageRoot, "src/tokens.css");
-export const PINNED_VERSION = "3.2.0";
+export const PINNED_VERSION = "3.3.0";
 
 /** Reads the custom properties of the first `:root {}` block. */
 export function rootProperties(css) {
-  const block = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  return blockProperties(css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] ?? "");
+}
+
+/** Reads the custom properties of the first `[data-surface="editorial"] {}` block. */
+export function editorialProperties(css) {
+  return blockProperties(css.match(/^\[data-surface="editorial"\]\s*\{([\s\S]*?)\n\}/m)?.[1] ?? "");
+}
+
+function blockProperties(block) {
   const properties = new Map();
   const withoutComments = block.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const match of withoutComments.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) properties.set(match[1], match[2].trim());
@@ -50,7 +58,18 @@ export function expectedProperties(tokens) {
   for (const radius of Object.values(tokens.radii)) expected.set(radius.cssVar, `${radius.px}px`);
   for (const duration of Object.values(tokens.motion.durationsMs)) expected.set(duration.cssVar, `${duration.ms}ms`);
   expected.set(tokens.motion.curve.cssVar, tokens.motion.curve.value);
+  if (tokens.editorial) expected.set(tokens.editorial.motion.curve.cssVar, tokens.editorial.motion.curve.value);
   expected.set(tokens.typography.families.display.cssVar, tokens.typography.families.display.value);
+  return expected;
+}
+
+/** Lists the properties the editorial preset overrides and their expected values. */
+export function expectedEditorialProperties(tokens) {
+  const expected = new Map();
+  if (!tokens.editorial) return expected;
+  for (const [name, value] of Object.entries(tokens.editorial.colors)) expected.set(tokens.colors[name].cssVar, value);
+  for (const [name, ms] of Object.entries(tokens.editorial.motion.durationsMs)) expected.set(tokens.motion.durationsMs[name].cssVar, `${ms}ms`);
+  expected.set(tokens.motion.curve.cssVar, tokens.editorial.motion.curve.value);
   return expected;
 }
 
@@ -69,6 +88,15 @@ export function findDrift(tokens, css) {
     const want = normalize(resolveValue(value, canonical));
     const have = normalize(resolveValue(actual.get(name), actual));
     if (want !== have) problems.push(`${name} is ${have}, expected ${want}`);
+  }
+  // Aliases resolve where they are declared, so the preset must redeclare each one.
+  const overrides = editorialProperties(css);
+  const editorial = new Map([...actual, ...overrides]);
+  for (const [name, value] of expectedEditorialProperties(tokens)) {
+    const declared = overrides.get(name);
+    const want = normalize(value);
+    const have = declared === undefined ? "missing" : normalize(resolveValue(declared, editorial));
+    if (want !== have) problems.push(`editorial ${name} is ${have}, expected ${want}`);
   }
   return problems;
 }

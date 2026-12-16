@@ -1,7 +1,7 @@
 import { didot, geist, geistMono } from "./page-assets.ts";
 
 export const pageStyles = `:root {
-color-scheme:dark;--surface:#0a0a0b;--surface-1:#0f0f11;--surface-2:#17171a;--marble:#e9e6df;--ease-forge:cubic-bezier(.16,1,.3,1);--dur-press:140ms;--dur-state:220ms;--dur-panel:340ms;--motion:var(--dur-panel) var(--ease-forge);--text:#f2f2f3;--subtle:#a4a4ab;--muted:#8b8b93;--hairline:rgba(255,255,255,.1);--hairline-strong:rgba(255,255,255,.14);--ember:#ff7a1a;--ember-soft:#ff9a4a;--green:#a4d8bc;--rose:#dda49e;--amber:#d9a441;--font-sans:Geist,Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:Geist Mono,ui-monospace,SFMono-Regular,Menlo,monospace;--radius-card:22px;--radius-control:14px;--control-h:36px;--control-h-touch:44px;--topbar-h:60px;--toolbar-h:46px;--filehead-h:40px;--filehead-top:0px;--field-gap:14px;--rail-pad:20px;font:14px/1.5 var(--font-sans)}
+color-scheme:dark;--surface:#222225;--surface-1:#352c29;--surface-2:#353538;--field:#47423f;--marble:#e9e6df;--on-marble:#0a0a0b;--ease-forge:cubic-bezier(.28,.76,.24,1);--dur-press:190ms;--dur-state:360ms;--dur-panel:560ms;--motion:var(--dur-panel) var(--ease-forge);--text:#f2f2f3;--subtle:#d6d3d0;--muted:#bdb6b1;--hairline:rgba(255,255,255,.1);--hairline-strong:rgba(255,255,255,.14);--ember:#ff7a1a;--ember-soft:#ff9a4a;--green:#a4d8bc;--rose:#dda49e;--amber:#d9a441;--font-sans:Geist,Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:Geist Mono,ui-monospace,SFMono-Regular,Menlo,monospace;--radius-card:22px;--radius-control:14px;--control-h:36px;--control-h-touch:44px;--topbar-h:60px;--toolbar-h:46px;--filehead-h:40px;--filehead-top:0px;--field-gap:14px;--rail-pad:20px;font:14px/1.5 var(--font-sans)}
 @font-face {font-family:Geist;src:url("${geist}") format("woff2");font-weight:100 900}
 @font-face {font-family:Geist Mono;src:url("${geistMono}") format("woff2");font-weight:100 900}
 @font-face {font-family:GFS Didot;src:url("${didot}") format("woff2")}
@@ -20,6 +20,8 @@ button,input,select,textarea {
 font:inherit;color:inherit}
 button,select,input,textarea {
 border:1px solid transparent;background:var(--surface-2);border-radius:var(--radius-control)}
+select,input,textarea {
+background:var(--field)}
 button {
 border-radius:999px;min-height:var(--control-h);padding:0 14px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;transition:transform var(--dur-press) var(--ease-forge),background-color var(--dur-state) var(--ease-forge),color var(--dur-state) var(--ease-forge),border-color var(--dur-state) var(--ease-forge)}
 button:active:not(:disabled) {
@@ -107,7 +109,7 @@ min-height:150px;font-family:var(--font-mono)}
 .source-actions {
 grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .primary {
-background:var(--marble);color:var(--surface);font-weight:500;padding:0 22px}
+background:var(--marble);color:var(--on-marble);font-weight:500;padding:0 22px}
 .primary:hover:not(:disabled) {
 background:var(--text)}
 .primary.busy-neutral {
@@ -187,7 +189,7 @@ position:absolute;right:6px;top:3px;z-index:2;min-width:20px;min-height:20px;hei
 .tutored-badge::before {
 content:"";position:absolute;inset:-2px}
 .tutored-badge:hover,.tutored-badge:focus-visible,.tutored-badge[aria-expanded=true] {
-background:var(--ember);border-color:var(--ember);color:var(--surface)}
+background:var(--ember);border-color:var(--ember);color:var(--on-marble)}
 .diff-row.has-tutored .code {
 padding-right:42px}
 .marker {
@@ -211,7 +213,7 @@ display:block;animation:enter var(--motion)}
 .diff-pane>.tutor.open {
 grid-area:3/2;min-height:0;max-height:100%;overflow:auto;align-self:start}
 .tutor :is(select,textarea) {
-background:var(--surface-1)}
+background:var(--field)}
 .config-section .field,.config-section .two {
 margin-bottom:var(--field-gap)}
 .config-actions {
@@ -595,7 +597,7 @@ scroll-margin-top:var(--filehead-top)}
 .line-action {
 top:6px}
 .mobile-ask {
-display:block;position:fixed;z-index:30;left:12px;right:12px;bottom:12px;min-height:48px;box-shadow:0 4px 18px #000;background:var(--marble);color:var(--surface);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+display:block;position:fixed;z-index:30;left:12px;right:12px;bottom:12px;min-height:48px;box-shadow:0 4px 18px #000;background:var(--marble);color:var(--on-marble);font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .mobile-ask:disabled {
 opacity:1}
 .structure-error-card button,.structure-partial summary,.open-in-diff,.ask-tutor-evidence {

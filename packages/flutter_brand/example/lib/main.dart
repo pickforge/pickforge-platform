@@ -62,7 +62,7 @@ class _ConversationState extends State<_Conversations> {
       for (final (i, name) in ['Calliope', 'Hermes'].indexed)
         ListTile(
           selected: i == selected,
-          selectedTileColor: ForgeColors.surface1,
+          selectedTileColor: ForgeColors.selection,
           title: Text(name),
           onTap: () => setState(() => selected = i),
         ),

@@ -1,6 +1,7 @@
-//! Canonical Marble and Ember (v3.2.0) tokens for native Rust/GTK surfaces.
+//! Canonical Marble and Ember (v3.3.0) tokens for native Rust/GTK surfaces.
 //!
-//! Values match `tokens/design-tokens.v3.json` (branding-visual v3.2.0).
+//! Values match `tokens/design-tokens.v3.json` (branding-visual v3.3.0).
+//! Colors are the warm bronze app surfaces; motion is the calm app rhythm.
 //! Zero GUI toolkit, windowing, or CLI dependencies.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,20 +37,25 @@ impl Rgb {
     }
 }
 
-pub const TOKENS_VERSION: &str = "3.2.0";
+pub const TOKENS_VERSION: &str = "3.3.0";
 
 pub struct Colors;
 impl Colors {
-    pub const GROUND: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
-    pub const SURFACE_1: Rgb = Rgb::new(0x0F, 0x0F, 0x11);
-    pub const SURFACE_2: Rgb = Rgb::new(0x17, 0x17, 0x1A);
+    pub const BRAND_BLACK: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
+    pub const GROUND: Rgb = Rgb::new(0x22, 0x22, 0x25);
+    pub const SURFACE_1: Rgb = Rgb::new(0x35, 0x2C, 0x29);
+    pub const SURFACE_2: Rgb = Rgb::new(0x35, 0x35, 0x38);
+    pub const GROUP: Rgb = Rgb::new(0x47, 0x40, 0x3E);
+    pub const FIELD: Rgb = Rgb::new(0x47, 0x42, 0x3F);
+    pub const SELECTION: Rgb = Rgb::new(0x51, 0x42, 0x3B);
     pub const INK: Rgb = Rgb::new(0xF2, 0xF2, 0xF3);
-    pub const BODY: Rgb = Rgb::new(0xCE, 0xCE, 0xD2);
-    pub const MUTED: Rgb = Rgb::new(0x8B, 0x8B, 0x93);
+    pub const BODY: Rgb = Rgb::new(0xDF, 0xDC, 0xDD);
+    pub const MUTED: Rgb = Rgb::new(0xBD, 0xB6, 0xB1);
     pub const MARBLE: Rgb = Rgb::new(0xE9, 0xE6, 0xDF);
     pub const ON_MARBLE: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
     pub const EMBER: Rgb = Rgb::new(0xFF, 0x7A, 0x1A);
     pub const ON_EMBER: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
+    pub const ERROR: Rgb = Rgb::new(0xF2, 0x77, 0x7A);
     pub const HAIRLINE_ALPHA: f32 = 0.10;
     pub const SCRIM_ALPHA: f32 = 0.64;
     pub const OVERLAY_SURFACE_ALPHA: f64 = 0.96;
@@ -85,9 +91,9 @@ impl Spacing {
 
 pub struct DurationsMs;
 impl DurationsMs {
-    pub const PRESS: f32 = 140.0;
-    pub const STATE: f32 = 220.0;
-    pub const PANEL: f32 = 340.0;
+    pub const PRESS: f32 = 190.0;
+    pub const STATE: f32 = 360.0;
+    pub const PANEL: f32 = 560.0;
     pub const MEDIA: f32 = 460.0;
     pub const BUST_FPS: u32 = 8;
     pub const BUST_STEP_MS: f32 = 125.0;

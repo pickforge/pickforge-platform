@@ -16,36 +16,55 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tokens_match_pinned_v3_2_json() {
+    fn tokens_match_pinned_v3_3_json() {
         let json = include_str!("../tokens/design-tokens.v3.json");
         assert!(json.contains(&format!("\"version\": \"{TOKENS_VERSION}\"")));
-        assert!(json.contains("#0A0A0B"));
-        assert!(json.contains("#0F0F11"));
-        assert!(json.contains("#17171A"));
-        assert!(json.contains("#8B8B93"));
-        assert!(json.contains("#E9E6DF"));
-        assert!(json.contains("#FF7A1A"));
-        assert_eq!(Colors::GROUND.as_u32(), 0x0A0A0B);
-        assert_eq!(Colors::SURFACE_2.as_u32(), 0x17171A);
-        assert_eq!(Colors::MUTED.as_u32(), 0x8B8B93);
+        for hex in [
+            "#0A0A0B", "#222225", "#352C29", "#353538", "#47403E", "#47423F", "#51423B", "#DFDCDD",
+            "#BDB6B1", "#E9E6DF", "#FF7A1A", "#F2777A",
+        ] {
+            assert!(json.contains(hex), "missing {hex}");
+        }
+        assert!(json.contains("\"cubicBezier\": [0.28, 0.76, 0.24, 1]"));
+        assert_eq!(Colors::BRAND_BLACK.as_u32(), 0x0A0A0B);
+        assert_eq!(Colors::GROUND.as_u32(), 0x222225);
+        assert_eq!(Colors::SURFACE_1.as_u32(), 0x352C29);
+        assert_eq!(Colors::SURFACE_2.as_u32(), 0x353538);
+        assert_eq!(Colors::GROUP.as_u32(), 0x47403E);
+        assert_eq!(Colors::FIELD.as_u32(), 0x47423F);
+        assert_eq!(Colors::SELECTION.as_u32(), 0x51423B);
+        assert_eq!(Colors::BODY.as_u32(), 0xDFDCDD);
+        assert_eq!(Colors::MUTED.as_u32(), 0xBDB6B1);
         assert_eq!(Colors::EMBER.as_u32(), 0xFF7A1A);
+        assert_eq!(Colors::ERROR.as_u32(), 0xF2777A);
+        assert_eq!(
+            (
+                DurationsMs::PRESS,
+                DurationsMs::STATE,
+                DurationsMs::PANEL,
+                DurationsMs::MEDIA
+            ),
+            (190.0, 360.0, 560.0, 460.0)
+        );
     }
 
     #[test]
     fn ease_forge_and_reversible_transitions_behave_smoothly() {
         assert_eq!(ease_forge(0.0), 0.0);
         assert_eq!(ease_forge(1.0), 1.0);
-        assert!(ease_forge(0.25) > 0.65);
+        // cubic-bezier(0.28, 0.76, 0.24, 1): calm start, settles well before the end.
+        assert!((ease_forge(0.25) - 0.672).abs() < 0.01);
+        assert!((ease_forge(0.5) - 0.927).abs() < 0.01);
 
         let mut tr = Transition::new(0.0, DurationsMs::PANEL);
         tr.set_target(1.0, false);
-        tr.advance(170.0, false);
+        tr.advance(280.0, false);
         let mid_open = tr.value();
         assert!(mid_open > 0.8);
         // Reverse mid-flight preserves visible value at reversal instant and eases toward 0
         tr.set_target(0.0, false);
         assert_eq!(tr.value(), mid_open);
-        tr.advance(170.0, false);
+        tr.advance(280.0, false);
         assert!(
             tr.value() < 0.25,
             "closing halfway should ease out below 0.25, got {}",
@@ -62,19 +81,19 @@ mod tests {
     fn brontes_takeover_preserves_request_across_resize_and_collapse() {
         let mut st = TakeoverViewState::new("desk-1a2b3c", ViewerSize::Thumbnail);
         st.request_control("Confirm two-factor prompt", false);
-        st.advance(400.0, false);
+        st.advance(600.0, false);
         assert_eq!(st.session_dim_alpha(), 0.0);
         assert_eq!(st.primary_action_label(), "Take control");
 
         // Expanding keeps pending request without taking control and dims session
         st.set_size(ViewerSize::Expanded, false);
-        st.advance(400.0, false);
+        st.advance(600.0, false);
         assert!(matches!(st.phase, ControlPhase::RequestPending { .. }));
         assert!(st.session_dim_alpha() > 0.8);
 
         // Taking control clears dim and shows request above controls by default
         st.take_control(300, false);
-        st.advance(400.0, false);
+        st.advance(600.0, false);
         assert_eq!(st.session_dim_alpha(), 0.0);
         assert_eq!(st.primary_action_label(), "Return control");
         assert_eq!(st.request_card_factor(), 1.0);

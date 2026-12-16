@@ -1,12 +1,16 @@
 :root {
-  --pf-surface: #0a0a0b;
-  --pf-surface-1: #0f0f11;
-  --pf-surface-2: #17171a;
+  --pf-brand-black: #0a0a0b;
+  --pf-surface: #222225;
+  --pf-surface-1: #352c29;
+  --pf-surface-2: #353538;
   --pf-surface-3: #1b1b1f;
+  --pf-group: #47403e;
+  --pf-field: #47423f;
+  --pf-selection: #51423b;
   --pf-text-hi: #f2f2f3;
   --pf-text-body: color-mix(in srgb, var(--pf-text-hi) 65%, var(--pf-text-low));
-  --pf-text-med: #a0a0a6;
-  --pf-text-low: #8b8b93;
+  --pf-text-med: #d6d3d0;
+  --pf-text-low: #bdb6b1;
   --pf-marble: #e9e6df;
   --pf-on-marble: #0a0a0b;
   --pf-ember: #ff7a1a;
@@ -18,7 +22,7 @@
   --pf-item-fill: rgba(255, 255, 255, 0.03);
   --pf-connected: #3dd68c;
   --pf-warning: #f2b53a;
-  --pf-error: #ff6b5c;
+  --pf-error: #f2777a;
   --pf-info: #7aa2ff;
   --pf-ember-glow: rgba(255, 122, 26, 0.28);
   --pf-winctl-close-hover: color-mix(in srgb, var(--pf-error) 80%, black 12%);
@@ -96,9 +100,9 @@
   --pf-dur-fast: 180ms;
   --pf-dur-standard: 260ms;
   --pf-dur-slow: 420ms;
-  --pf-dur-press: 140ms;
-  --pf-dur-state: 220ms;
-  --pf-dur-panel: 340ms;
+  --pf-dur-press: 190ms;
+  --pf-dur-state: 360ms;
+  --pf-dur-panel: 560ms;
   --pf-dur-media: 460ms;
   --pf-dur-reveal: 720ms;
   --pf-dur-hero: 820ms;
@@ -106,16 +110,21 @@
   --pf-dur-copy-feedback: 1400ms;
   --pf-dur-pulse: 2400ms;
   --pf-dur-breath: 6000ms;
-  --pf-ease-forge: cubic-bezier(0.16, 1, 0.3, 1);
+  --pf-ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1);
+  --pf-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
   --pf-ease-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --pf-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
 
-  /* Canonical v3.2 names (branding-visual tokens/design-tokens.v3.json).
+  /* Canonical v3.3 names (branding-visual tokens/design-tokens.v3.json).
    * They alias the --pf-* values so themes and reduced motion apply to both. */
+  --color-brand-black: var(--pf-brand-black);
   --color-ground: var(--pf-surface);
   --color-surface: var(--color-ground);
   --color-surface-1: var(--pf-surface-1);
   --color-surface-2: var(--pf-surface-2);
+  --color-group: var(--pf-group);
+  --color-field: var(--pf-field);
+  --color-selection: var(--pf-selection);
   --color-ink: var(--pf-text-hi);
   --color-text: var(--color-ink);
   --color-body: var(--pf-text-body);
@@ -125,8 +134,8 @@
   --color-on-marble: var(--pf-on-marble);
   --color-ember: var(--pf-ember);
   --color-on-ember: var(--pf-on-ember);
-  --color-scrim: color-mix(in srgb, var(--color-ground) 64%, transparent);
-  --color-selection: rgba(255, 122, 26, 0.3);
+  --color-error: var(--pf-error);
+  --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
   --font-display: var(--pf-font-display);
   --radius-pill: var(--pf-radius-pill);
   --radius-composer: var(--pf-radius-composer);
@@ -139,6 +148,7 @@
   --radius-app-icon: var(--pf-radius-app-icon);
   --radius-focus: var(--pf-radius-focus);
   --ease-forge: var(--pf-ease-forge);
+  --ease-editorial: var(--pf-ease-editorial);
   --duration-press: var(--pf-dur-press);
   --duration-state: var(--pf-dur-state);
   --duration-panel: var(--pf-dur-panel);
@@ -149,11 +159,59 @@
   --duration-copy-feedback: var(--pf-dur-copy-feedback);
 }
 
+/* Editorial preset for pickforge.dev and brand plates. Put data-surface="editorial"
+ * on <html> or on a page section. Foreground, accent and --color-* aliases are
+ * declared again so nested editorial sections stay dark even inside light mode. */
+[data-surface="editorial"] {
+  color-scheme: dark;
+  --pf-surface: #0a0a0b;
+  --pf-surface-1: #0f0f11;
+  --pf-surface-2: #17171a;
+  --pf-surface-3: #1b1b1f;
+  --pf-group: #17171a;
+  --pf-field: #17171a;
+  --pf-selection: rgba(255, 122, 26, 0.3);
+  --pf-text-hi: #f2f2f3;
+  --pf-text-med: #a0a0a6;
+  --pf-text-low: #8b8b93;
+  --pf-text-body: color-mix(in srgb, var(--pf-text-hi) 65%, var(--pf-text-low));
+  --pf-ember: #ff7a1a;
+  --pf-ember-soft: #ff9a4a;
+  --pf-ember-deep: #cc5e0c;
+  --pf-hairline: rgba(255, 255, 255, 0.1);
+  --pf-hairline-strong: rgba(255, 255, 255, 0.14);
+  --pf-item-fill: rgba(255, 255, 255, 0.03);
+  --pf-ease-forge: var(--pf-ease-editorial);
+  --pf-dur-press: 140ms;
+  --pf-dur-state: 220ms;
+  --pf-dur-panel: 340ms;
+  --color-ground: var(--pf-surface);
+  --color-surface: var(--color-ground);
+  --color-surface-1: var(--pf-surface-1);
+  --color-surface-2: var(--pf-surface-2);
+  --color-group: var(--pf-group);
+  --color-field: var(--pf-field);
+  --color-selection: var(--pf-selection);
+  --color-ink: var(--pf-text-hi);
+  --color-text: var(--color-ink);
+  --color-body: var(--pf-text-body);
+  --color-muted: var(--pf-text-low);
+  --color-ember: var(--pf-ember);
+  --color-hairline: var(--pf-hairline);
+  --ease-forge: var(--pf-ease-forge);
+  --duration-press: var(--pf-dur-press);
+  --duration-state: var(--pf-dur-state);
+  --duration-panel: var(--pf-dur-panel);
+}
+
 :root[data-theme="light"] {
   --pf-surface: #fafaf7;
   --pf-surface-1: #ffffff;
   --pf-surface-2: #f2f2ee;
   --pf-surface-3: #e9e9e4;
+  --pf-group: #e9e9e4;
+  --pf-field: #f2f2ee;
+  --pf-selection: rgba(229, 97, 10, 0.16);
   --pf-text-hi: #17171a;
   --pf-text-med: #55555c;
   --pf-text-low: #6e6e75;
@@ -169,7 +227,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-surface="editorial"] {
     --pf-dur-micro: 0ms;
     --pf-dur-fast: 0ms;
     --pf-dur-standard: 0ms;

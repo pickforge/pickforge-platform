@@ -1,4 +1,4 @@
-/* Pickforge v3.2 web primitives. Framework-neutral classes that match
+/* Pickforge v3.3 web primitives. Framework-neutral classes that match
  * pickforge.dev and branding-visual CATALOGUE.md. References only `--pf-*`
  * custom properties; layer it after `tokens.css` (or `compat-unprefixed.css`).
  * This file must NOT @import tokens itself. Markup, copy, persistence and
@@ -151,7 +151,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Field: label above a surface2 control, plain error below ---- */
+/* ---- Field: label above a field-colored control, plain error below ---- */
 .pf-field {
   display: grid;
   gap: 6px;
@@ -169,7 +169,7 @@
   padding: 0 var(--pf-space-lg);
   border: var(--pf-hairline-width) solid transparent;
   border-radius: var(--pf-radius-command);
-  background: var(--pf-surface-2);
+  background: var(--pf-field);
   color: var(--pf-text-hi);
   font: 15px/1.4 var(--pf-font-sans);
   transition: border-color var(--pf-dur-state) var(--pf-ease-forge);
@@ -236,7 +236,7 @@ textarea.pf-field-input {
   height: 3px;
   overflow: hidden;
   border-radius: var(--pf-radius-pill);
-  background: var(--pf-surface-2);
+  background: var(--pf-group);
 }
 .pf-progress-bar {
   display: block;

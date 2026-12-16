@@ -47,3 +47,28 @@
   --capsule-bg: rgba(255, 255, 255, 0.9);
   --scroll-thumb: rgba(23, 23, 26, 0.18);
 }
+
+[data-surface="editorial"] {
+  --ember: var(--pf-ember);
+  --ember-soft: var(--pf-ember-soft);
+  --ember-deep: var(--pf-ember-deep);
+  --surface: var(--pf-surface);
+  --surface-1: var(--pf-surface-1);
+  --surface-2: var(--pf-surface-2);
+  --surface-3: var(--pf-surface-3);
+  --text: var(--pf-text-hi);
+  --muted: var(--pf-text-low);
+  --hairline: var(--pf-hairline);
+  --hairline-strong: var(--pf-hairline-strong);
+  --ease-forge: var(--pf-ease-forge);
+  --wash: rgba(255, 255, 255, 0.04);
+  --wash-strong: rgba(255, 255, 255, 0.07);
+  --well: rgba(0, 0, 0, 0.2);
+  --well-border: rgba(255, 255, 255, 0.05);
+  --border-input: rgba(255, 255, 255, 0.1);
+  --pill-border: rgba(255, 255, 255, 0.15);
+  --pill-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg: rgba(15, 15, 17, 0.7);
+  --capsule-bg: rgba(15, 15, 17, 0.88);
+  --scroll-thumb: rgba(255, 255, 255, 0.12);
+}

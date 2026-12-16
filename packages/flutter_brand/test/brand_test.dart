@@ -44,6 +44,15 @@ void main() {
       );
       expect(const ForgeTheme().data.colorScheme.primary, ForgeColors.marble);
       expect(ForgeColors.scrim, const Color(0xA30A0A0B));
+      final scheme = const ForgeTheme().data.colorScheme;
+      expect(scheme.surface, const Color(0xFF222225));
+      expect(scheme.surfaceContainer, const Color(0xFF352C29));
+      expect(scheme.surfaceContainerHigh, const Color(0xFF353538));
+      expect(scheme.surfaceContainerHighest, const Color(0xFF47403E));
+      expect(scheme.error, const Color(0xFFF2777A));
+      expect(ForgeColors.field, const Color(0xFF47423F));
+      expect(ForgeMotion.easeForge, const Cubic(0.28, 0.76, 0.24, 1));
+      expect(ForgeMotion.panel, const Duration(milliseconds: 560));
     },
   );
   testWidgets('Press, keyboard activation, loading and disabled', (

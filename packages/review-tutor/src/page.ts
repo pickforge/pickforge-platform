@@ -7,7 +7,7 @@ const updateCommand = process.platform === "win32"
   ? '&amp; "$HOME/.local/bin/review-tutor.exe" --update'
   : '"$HOME/.local/bin/review-tutor" --update';
 
-const recoveryStyles = `:root{color-scheme:dark;font-family:Geist,system-ui,sans-serif;background:#0a0a0b;color:#8b8b93}body{margin:0;min-height:100vh;display:grid;place-items:center}p{max-width:36rem;padding:24px;line-height:1.5}`;
+const recoveryStyles = `:root{color-scheme:dark;font-family:Geist,system-ui,sans-serif;background:#222225;color:#bdb6b1}body{margin:0;min-height:100vh;display:grid;place-items:center}p{max-width:36rem;padding:24px;line-height:1.5}`;
 
 export const bootstrapHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Tutor · Pickforge</title><style>${recoveryStyles}</style></head>

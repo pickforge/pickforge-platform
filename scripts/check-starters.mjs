@@ -14,7 +14,7 @@ const PLACEHOLDERS = ["{{PRODUCT_NAME}}", "{{PRODUCT_SLUG}}", "{{SYMBOL}}", "{{P
 const GIT = "https://github.com/pickforge/pickforge-platform.git";
 // Expected pins per target: the manifest and the exact strings it must contain.
 const PINS = {
-  web: ["package.json", [`"@pickforge/brand": "0.15.0"`]],
+  web: ["package.json", [`"@pickforge/brand": "0.16.0"`]],
   flutter: ["pubspec.yaml", [`url: ${GIT}`, "path: packages/flutter_brand", "ref: 8723b77d0601d27aef4b5bae9158ebbbad2ccb44"]],
   "rust-cli": ["Cargo.toml", [`pickforge-cli-ui = { git = "${GIT}", rev = "c4a883edee3f4abc329d733bdd2587d1401be683" }`]],
   "rust-native": ["Cargo.toml", [`pickforge-ui-tokens = { git = "${GIT}", rev = "97497438f04d582b9c78fdc0726eaa0fef3f06cf" }`]],

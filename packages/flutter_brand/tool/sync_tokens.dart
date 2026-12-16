@@ -17,10 +17,10 @@ String color(String value) {
 }
 
 String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.2.0')
-    throw FormatException('Expected Pontilhado 3.2.0');
+  if (data['version'] != '3.3.0')
+    throw FormatException('Expected Pontilhado 3.3.0');
   final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.2.0 by tool/sync_tokens.dart.
+    '''// Generated from design-tokens.v3.json v3.3.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 ''',
   );

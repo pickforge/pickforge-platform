@@ -74,6 +74,15 @@ describe("pickforge-update-dialog", () => {
     expect(root.activeElement?.textContent).toContain("Update & restart");
   });
 
+  it("styles the dialog with v3.2 marble pills, ease-forge motion, and a reduced-motion path", () => {
+    const { root } = setup();
+    const styles = root.querySelector("style")?.textContent ?? "";
+    for (const token of ["#0f0f11", "#17171a", "#e9e6df", "#0a0a0b", "#8b8b93", "#ff7a1a", "border-radius: 22px", "border-radius: 999px", "cubic-bezier(0.16, 1, 0.3, 1)", "scale(0.94)"])
+      expect(styles).toContain(token);
+    expect(styles).toMatch(/prefers-reduced-motion: reduce\) \{ \.card \{ animation: none; \} button \{ transition: none; \}/);
+    expect(styles).not.toMatch(/#6e6e75|#15100c/);
+  });
+
   it("dismisses with Later or Escape before download", async () => {
     const later = setup();
     await later.controller.start();

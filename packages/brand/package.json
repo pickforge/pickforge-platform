@@ -1,7 +1,7 @@
 {
   "name": "@pickforge/brand",
-  "version": "0.14.1",
-  "description": "Pickforge CSS tokens, fonts, reset, and primitives.",
+  "version": "0.15.0",
+  "description": "Pickforge CSS tokens, fonts, reset, components, and portrait controller.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,7 +13,10 @@
     "**/*.css"
   ],
   "files": [
-    "src"
+    "src",
+    "dist",
+    "tokens",
+    "scripts"
   ],
   "exports": {
     "./tokens.css": "./src/tokens.css",
@@ -21,10 +24,19 @@
     "./global.css": "./src/global.css",
     "./primitives.css": "./src/primitives.css",
     "./chrome.css": "./src/chrome.css",
-    "./compat-unprefixed.css": "./src/compat-unprefixed.css"
+    "./components.css": "./src/components.css",
+    "./compat-unprefixed.css": "./src/compat-unprefixed.css",
+    "./portrait": {
+      "types": "./dist/portrait.d.ts",
+      "import": "./dist/portrait.js"
+    },
+    "./tokens.json": "./tokens/design-tokens.v3.json"
   },
   "scripts": {
-    "build": "node -e \"for (const name of ['tokens','fonts','global','primitives','chrome','compat-unprefixed']) require('node:fs').accessSync('src/' + name + '.css')\""
+    "build": "node scripts/check-tokens.mjs && tsup src/portrait.ts --format esm --dts --clean --splitting false --out-dir dist",
+    "test": "node scripts/check-tokens.mjs && cd ../.. && vitest run packages/brand/test",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "sync:tokens": "node scripts/check-tokens.mjs --sync"
   },
   "dependencies": {
     "@fontsource/geist-mono": "^5.2.8",

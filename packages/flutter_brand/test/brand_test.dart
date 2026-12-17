@@ -27,7 +27,7 @@ void main() {
     for (final (family, file) in [
       ('GFS Didot', 'GFSDidot'),
       ('Geist', 'Geist'),
-      ('Geist Mono', 'GeistMono'),
+      ('IBM Plex Mono', 'IBMPlexMono'),
     ]) {
       final loader = FontLoader('packages/pickforge_brand/$family')
         ..addFont(rootBundle.load('assets/fonts/$file-Regular.ttf'));
@@ -55,6 +55,110 @@ void main() {
       expect(ForgeMotion.panel, const Duration(milliseconds: 560));
     },
   );
+  test('Interface roles keep tabular Geist and code uses IBM Plex Mono', () {
+    final theme = const ForgeTheme().data.textTheme;
+    for (final style in [
+      ForgeTheme.label,
+      ForgeTheme.value,
+      ForgeTheme.stateLabel,
+      ForgeTheme.sectionLabel,
+      theme.labelSmall!,
+      theme.labelMedium!,
+      theme.labelLarge!,
+    ]) {
+      expect(style.fontFamily, 'packages/pickforge_brand/Geist');
+      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
+    }
+    expect(ForgeTheme.sectionLabel.letterSpacing, .88);
+    expect(
+      ForgeTheme.code.fontFamily,
+      'packages/pickforge_brand/IBM Plex Mono',
+    );
+  });
+
+  testWidgets('Selector exposes zero counts and selects the tapped segment', (
+    tester,
+  ) async {
+    var index = 0;
+    await tester.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (context, setState) => ForgeMarbleSelector(
+            segments: const [
+              ForgeMarbleSegment('Open', count: 3),
+              ForgeMarbleSegment('Done', count: 0),
+            ],
+            selectedIndex: index,
+            onChanged: (next) => setState(() => index = next),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('0'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Done')),
+      isSemantics(value: '0', isSelected: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Open')),
+      isSemantics(isSelected: false),
+    );
+  });
+
+  testWidgets('Reduced motion swaps state and reveals the body immediately', (
+    tester,
+  ) async {
+    Widget content(bool active) => host(
+      Column(
+        children: [
+          ForgeStepTrack(
+            steps: [active ? ForgeStepState.done : ForgeStepState.current],
+            semanticLabel: 'Step one',
+          ),
+          ForgeMarbleSelector(
+            segments: const [
+              ForgeMarbleSegment('Open'),
+              ForgeMarbleSegment('Done'),
+            ],
+            selectedIndex: active ? 1 : 0,
+            onChanged: (_) {},
+          ),
+          ForgeMarbleToggle(label: 'Alerts', value: active, onChanged: (_) {}),
+          ForgeExpandableRow(
+            title: 'Notes',
+            expanded: active,
+            onChanged: (_) {},
+            body: const Text('Details'),
+          ),
+          if (active)
+            ForgeDecisionStage(
+              bust: const SizedBox(),
+              title: 'Draft',
+              question: 'Keep draft?',
+              counter: '1 of 2',
+              primaryLabel: 'Keep',
+              onPrimary: () {},
+              quietLabel: 'Later',
+              onQuiet: () {},
+            ),
+        ],
+      ),
+      reduced: true,
+    );
+    await tester.pumpWidget(content(false));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(content(true));
+    expect(find.text('Details'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Alerts')),
+      isSemantics(isToggled: true),
+    );
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
   testWidgets('Press, keyboard activation, loading and disabled', (
     tester,
   ) async {

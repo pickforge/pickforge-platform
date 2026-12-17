@@ -656,6 +656,35 @@ void _paintGaze(
   }
 }
 
+// Offset both edges along the ellipse normal so the ribbon keeps its
+// thickness even at the tight turns beside the shoulders.
+(List<Offset>, List<Offset>) _orbitEdges(
+  Size radii,
+  double width,
+  double tail,
+  double arc,
+  double start,
+  double end,
+) {
+  final rx = radii.width;
+  final ry = radii.height;
+  final steps = ((end - start) * 14).ceil();
+  final outer = <Offset>[];
+  final inner = <Offset>[];
+  for (var i = 0; i <= steps; i++) {
+    final angle = start + (end - start) * i / steps;
+    final x = math.cos(angle);
+    final y = math.sin(angle);
+    final point = Offset(rx * x, ry * y);
+    final normal = Offset(ry * x, rx * y);
+    final t = (angle - tail) / arc;
+    final offset = normal * (width * (0.12 + 0.38 * t) / normal.distance);
+    outer.add(point + offset);
+    inner.add(point - offset);
+  }
+  return (outer, inner);
+}
+
 void _paintOrbitHalf(
   Canvas canvas,
   Size size,
@@ -664,66 +693,74 @@ void _paintOrbitHalf(
   required bool front,
   required bool reduced,
 }) {
-  final cx = size.width * 0.5;
-  final cy = size.height * 0.58;
+  final arc = reduced ? 1.85 : 3.0;
+  final opacity = reduced ? 0.72 : 0.96;
+  final tail = phase - arc;
+  // The ribbon spans less than half a turn. Split exactly at the depth
+  // crossing so the two passes share a cross-section as the head moves.
+  final halfTurn = (phase / math.pi).floor();
+  final crossing = halfTurn * math.pi;
+  final hasHead = halfTurn.isEven == front;
+  final start = hasHead ? math.max(tail, crossing) : tail;
+  final end = hasHead ? phase : crossing;
+  if (end < start || size.isEmpty) return;
+
   final rx = size.width * 0.45;
   final ry = size.height * 0.17;
-  const tilt = -0.314; // -18 deg
-  final ct = math.cos(tilt);
-  final st = math.sin(tilt);
-  const segments = 28;
-  final arcLen = reduced ? 1.85 : 3.0;
-  final baseW = math.max(1.5, size.width * 0.038);
+  final width = math.max(1.35, size.width * 0.033);
+  canvas.save();
+  canvas.translate(size.width * 0.5, size.height * 0.58);
+  canvas.rotate(-0.314);
 
-  Offset project(double ang) {
-    final ex = rx * math.cos(ang);
-    final ey = ry * math.sin(ang);
-    return Offset(cx + ex * ct - ey * st, cy + ex * st + ey * ct);
-  }
-
-  final casing = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-  final stroke = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  for (var i = 0; i < segments; i++) {
-    final f1 = (i + 1) / segments;
-    final a0 = phase - arcLen * (1 - i / segments);
-    final a1 = phase - arcLen * (1 - f1);
-    final isFront = math.sin(a0) >= 0 || math.sin(a1) >= 0;
-    if (isFront != front) continue;
-    final p0 = project(a0);
-    final p1 = project(a1);
-    final alpha = ((0.18 + 0.82 * math.pow(f1, 1.4)) * (reduced ? 0.72 : 0.96))
-        .clamp(0.0, 1.0);
-    final width = baseW * (0.34 + 0.85 * f1);
+  if (end > start) {
+    // Move the sweep seam outside the ribbon. Both halves use the same
+    // elliptical gradient, with one fill per layer and no overlapping caps.
+    final transform = Matrix4.diagonal3Values(rx, ry, 1)..rotateZ(tail - 0.5);
+    final (outer, inner) = _orbitEdges(
+      Size(rx, ry),
+      width,
+      tail,
+      arc,
+      start,
+      end,
+    );
+    final ribbon = Path()..addPolygon([...outer, ...inner.reversed], true);
+    ui.Shader fade(Color color, double opacity) => ui.Gradient.sweep(
+      Offset.zero,
+      [
+        color.withValues(alpha: 0.07 * opacity),
+        color.withValues(alpha: 0.42 * opacity),
+        color.withValues(alpha: opacity),
+      ],
+      const [0, 0.5, 1],
+      TileMode.clamp,
+      0.5,
+      0.5 + arc,
+      transform.storage,
+    );
     if (front) {
-      casing
-        ..color = const Color(
-          0xFF161518,
-        ).withValues(alpha: (0.68 * f1 * (reduced ? 0.7 : 1)).clamp(0.0, 1.0))
-        ..strokeWidth = width + math.max(1.0, size.width * 0.016);
-      canvas.drawLine(p0, p1, casing);
+      canvas.drawPath(
+        Path()
+          ..addPolygon(outer, false)
+          ..addPolygon(inner, false),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(0.6, size.width * 0.006)
+          ..shader = fade(const Color(0xFF161518), opacity * 0.54),
+      );
     }
-    stroke
-      ..color = ember.withValues(alpha: alpha)
-      ..strokeWidth = width;
-    canvas.drawLine(p0, p1, stroke);
+    canvas.drawPath(ribbon, Paint()..shader = fade(ember, opacity));
   }
-
-  final headFront = math.sin(phase) >= 0;
-  if (headFront == front) {
-    final head = project(phase);
+  if (hasHead) {
     canvas.drawCircle(
-      head,
-      math.max(1.6, baseW * 0.76),
+      Offset(rx * math.cos(phase), ry * math.sin(phase)),
+      math.max(1.5, width * 0.79),
       Paint()
         ..color = const Color(0xFFFFE0B9)
             .withValues(alpha: reduced ? 0.80 : 0.96),
     );
   }
+  canvas.restore();
 }
 
 double _easeForge(double t) {

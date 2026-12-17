@@ -107,6 +107,31 @@ void main() {
     );
   });
 
+  testWidgets('Selector scrolls the chosen segment into view at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget selector(int index) => host(
+      ForgeMarbleSelector(
+        segments: const [
+          ForgeMarbleSegment('Todos', count: 3),
+          ForgeMarbleSegment('Decisões', count: 2),
+          ForgeMarbleSegment('Pausados', count: 0),
+        ],
+        selectedIndex: index,
+        onChanged: (_) {},
+      ),
+      scale: 2,
+    );
+    await tester.pumpWidget(selector(0));
+    expect(tester.getRect(find.text('Pausados')).right, greaterThan(360));
+    await tester.pumpWidget(selector(2));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('Pausados')).right, lessThanOrEqualTo(360));
+  });
+
   testWidgets('Row moves its value under the title at 200% text', (
     tester,
   ) async {

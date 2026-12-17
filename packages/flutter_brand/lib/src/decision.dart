@@ -188,6 +188,22 @@ class _MarbleSegmentTile extends StatefulWidget {
 class _MarbleSegmentTileState extends State<_MarbleSegmentTile> {
   bool focused = false;
 
+  // At large text the selector scrolls; bring the chosen or focused segment
+  // into view with the least movement.
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    context.findRenderObject()?.showOnScreen(
+      duration: forgeDuration(context, ForgeMotion.state),
+      curve: ForgeMotion.easeForge,
+    );
+  });
+
+  @override
+  void didUpdateWidget(_MarbleSegmentTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) _reveal();
+  }
+
   @override
   Widget build(BuildContext context) {
     final segment = widget.segment;
@@ -205,7 +221,10 @@ class _MarbleSegmentTileState extends State<_MarbleSegmentTile> {
         focusColor: Colors.transparent,
         borderRadius: _pill,
         onTap: widget.onTap,
-        onFocusChange: (value) => setState(() => focused = value),
+        onFocusChange: (value) {
+          setState(() => focused = value);
+          if (value) _reveal();
+        },
         child: ExcludeSemantics(
           child: DecoratedBox(
             position: DecorationPosition.foreground,

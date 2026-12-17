@@ -16,6 +16,28 @@ String color(String value) {
   return 'Color(0x$hex)';
 }
 
+void writeBrasaEditorial(StringBuffer out, Map pack) {
+  final shadow = pack['softFloat'];
+  final heights = pack['buttonHeight'];
+  out.writeln('\nabstract final class ForgeBrasaEditorial {');
+  pack['colors'].forEach((key, value) {
+    out.writeln('  static const $key = ${color(value)};');
+  });
+  out.writeln("""  static const softFloat = BoxShadow(
+    offset: Offset(${shadow['x']}, ${shadow['y']}),
+    blurRadius: ${shadow['blur']},
+    spreadRadius: ${shadow['spread']},
+    color: ${color(shadow['color'])},
+  );
+  static const double primaryHeight = ${heights['primary']};
+  static const double secondaryHeight = ${heights['secondary']};
+  static const double stageHeight = ${heights['stage']};
+  static const double stageBust = ${pack['stageBust']};
+  static const state = Duration(milliseconds: ${pack['durationsMs']['state']});
+  static const panel = Duration(milliseconds: ${pack['durationsMs']['panel']});
+}""");
+}
+
 String generate(Map<String, dynamic> data) {
   if (data['version'] != '3.4.0')
     throw FormatException('Expected Pontilhado 3.4.0');
@@ -36,6 +58,7 @@ import 'package:flutter/widgets.dart';
   group('Colors', {
     for (final e in data['colors'].entries) e.key: color(e.value['value']),
   });
+  writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
   final typography = data['typography'];
   out.writeln('\nabstract final class ForgeAppScale {');
   for (final role in ['label', 'value', 'stateLabel', 'sectionLabel', 'code']) {

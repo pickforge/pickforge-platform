@@ -290,6 +290,91 @@ void main() {
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
+  test('Brasa keeps ember readable on selection after accent changes', () {
+    final theme = const ForgeTheme.brasaEditorial().withAccent(
+      ForgeColors.marble,
+    );
+    final contrast =
+        (ForgeColors.ember.computeLuminance() + .05) /
+        (theme.selection.computeLuminance() + .05);
+    expect(contrast, greaterThanOrEqualTo(4.5));
+    expect(theme.data.colorScheme.surface, ForgeBrasaEditorial.ground);
+  });
+
+  testWidgets('Compact paint keeps the outer 48 dp tappable', (tester) async {
+    var taps = 0;
+    for (final (size, style, height) in [
+      (ForgeButtonSize.compact, ForgeButtonStyle.primary, 40),
+      (ForgeButtonSize.compact, ForgeButtonStyle.secondary, 38),
+      (ForgeButtonSize.stage, ForgeButtonStyle.primary, 44),
+    ]) {
+      await tester.pumpWidget(
+        host(
+          ForgeButton(
+            label: 'Save',
+            onPressed: () => taps++,
+            size: size,
+            style: style,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = find.byType(ForgeButton);
+      final paint = find.descendant(
+        of: button,
+        matching: find.byType(Material),
+      );
+      expect(tester.getSize(paint).height, height);
+      expect(tester.getSize(find.byType(FilledButton)).height, height);
+      expect(tester.getSize(button).height, 48);
+      await tester.tapAt(tester.getTopLeft(button) + const Offset(30, 1));
+    }
+    expect(taps, 3);
+  });
+
+  testWidgets('The stage keeps the fuse visible while actions scroll at 200%', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          height: 300,
+          child: ForgeDecisionStage.stage(
+            bust: const SizedBox(),
+            title: 'Send the draft?',
+            question: 'Check the address.',
+            counter: '1 de 3',
+            deadline: '26 minutes left',
+            remaining: .5,
+            primaryLabel: 'Send once',
+            onPrimary: () {},
+            quietLabel: 'Later',
+            onQuiet: () => taps++,
+          ),
+        ),
+        reduced: true,
+        scale: 2,
+      ),
+    );
+    final fuse = find.descendant(
+      of: find.byType(ForgeDecisionStage),
+      matching: find.byType(FractionallySizedBox),
+    );
+    final rect = tester.getRect(fuse);
+    expect(
+      tester
+          .getSize(find.descendant(of: fuse, matching: find.byType(ColoredBox)))
+          .width,
+      160,
+    );
+    await tester.ensureVisible(find.text('Later'));
+    await tester.tap(find.text('Later'));
+    expect(taps, 1);
+    expect(tester.getRect(fuse), rect);
+  });
+
   testWidgets('Press, keyboard activation, loading and disabled', (
     tester,
   ) async {

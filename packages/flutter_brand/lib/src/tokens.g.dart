@@ -21,6 +21,28 @@ abstract final class ForgeColors {
   static const scrim = Color(0xA30A0A0B);
 }
 
+abstract final class ForgeBrasaEditorial {
+  static const ground = Color(0xFF1C1B1D);
+  static const surfaceNeutral = Color(0xFF232327);
+  static const surface2 = Color(0xFF2C2C30);
+  static const group = Color(0xFF34343A);
+  static const field = Color(0xFF2C2C30);
+  static const surface1 = Color(0xFF2F2724);
+  static const selection = Color(0xFF302B29);
+  static const softFloat = BoxShadow(
+    offset: Offset(0, 10),
+    blurRadius: 28,
+    spreadRadius: -6,
+    color: Color(0x40000000),
+  );
+  static const double primaryHeight = 40;
+  static const double secondaryHeight = 38;
+  static const double stageHeight = 44;
+  static const double stageBust = 150;
+  static const state = Duration(milliseconds: 280);
+  static const panel = Duration(milliseconds: 300);
+}
+
 abstract final class ForgeAppScale {
   static const label = TextStyle(
     fontFamily: 'Geist',

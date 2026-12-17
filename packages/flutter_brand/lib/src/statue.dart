@@ -10,7 +10,7 @@ import 'tokens.g.dart';
 /// Bust render modes shared by Pickforge apps.
 enum ForgeStatueRenderMode { relief, dither }
 
-/// Luminance threshold separating bust pixels from transparent ground.
+/// Maximum luminance of the dark background connected to the frame edge.
 const double forgeStatueSilhouette = 0.075;
 
 /// Directional light and forge bounce parameters for one statue frame.
@@ -624,17 +624,21 @@ void _paintGaze(
   List<Offset> eyesNorm,
   ForgeStatueTransform motion,
 ) {
+  // Keep a visible point in small avatars without covering the carved eyes
+  // when an approval portrait grows to several hundred logical pixels.
+  final delta = eyesNorm.last - eyesNorm.first;
+  final spacing = Offset(
+    delta.dx * size.width,
+    delta.dy * size.height,
+  ).distance;
+  final rx = (spacing * 0.065).clamp(0.9, 1.75);
+  final ry = rx * motion.eyeSquint.clamp(0.30, 1.0);
   final sockPaint = Paint()
     ..color = const Color(0xFF221F23)
-        .withValues(alpha: (0.42 * motion.eyeActive).clamp(0.0, 1.0));
+        .withValues(alpha: (0.26 * motion.eyeActive).clamp(0.0, 1.0));
   final spotPaint = Paint()
     ..color = const Color(0xFFFCF9F3)
-        .withValues(alpha: (0.90 * motion.eyeActive).clamp(0.0, 1.0));
-  final rx = math.max(1.2, size.width * 0.022);
-  final ry = math.max(
-    0.8,
-    size.height * 0.015 * motion.eyeSquint.clamp(0.30, 1.35),
-  );
+        .withValues(alpha: (0.60 * motion.eyeActive).clamp(0.0, 1.0));
   for (final eye in eyesNorm) {
     final base = Offset(eye.dx * size.width, eye.dy * size.height);
     final shifted = Offset(
@@ -866,10 +870,33 @@ double _readPx(Uint8List pixels, int sw, int sh, int x, int y) {
 }
 
 Float32List _computeInnerDistance(Float32List lum, int w, int h) {
-  final maxD = (w + h).toDouble();
-  final dist = Float32List(w * h);
-  for (var i = 0; i < lum.length; i++) {
-    dist[i] = lum[i] > forgeStatueSilhouette ? maxD : 0;
+  // Only the exterior seeds the distance field. Enclosed shadows keep
+  // their original luminance and never acquire a transparent rim.
+  final dist = Float32List(lum.length)
+    ..fillRange(0, lum.length, (w + h).toDouble());
+  final queue = Uint32List(lum.length);
+  var count = 0;
+  void visit(int i) {
+    if (dist[i] == 0 || lum[i] > forgeStatueSilhouette) return;
+    dist[i] = 0;
+    queue[count++] = i;
+  }
+
+  for (var x = 0; x < w; x++) {
+    visit(x);
+    visit(lum.length - w + x);
+  }
+  for (var y = 1; y < h - 1; y++) {
+    visit(y * w);
+    visit(y * w + w - 1);
+  }
+  for (var head = 0; head < count; head++) {
+    final i = queue[head];
+    final x = i % w;
+    if (x > 0) visit(i - 1);
+    if (x + 1 < w) visit(i + 1);
+    if (i >= w) visit(i - w);
+    if (i + w < lum.length) visit(i + w);
   }
   _distancePassForward(dist, w, h);
   _distancePassBackward(dist, w, h);

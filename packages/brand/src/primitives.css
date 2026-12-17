@@ -7,7 +7,8 @@
 
 .pf-eyebrow {
   color: var(--pf-text-low);
-  font-family: var(--pf-font-mono);
+  font-family: var(--pf-font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: var(--pf-size-eyebrow);
   font-weight: var(--pf-weight-medium);
   letter-spacing: var(--pf-tracking-eyebrow);

@@ -19,9 +19,9 @@ describe("@pickforge/brand CSS exports", () => {
     expect(packageJson.exports["./portrait"]).toEqual({ types: "./dist/portrait.d.ts", import: "./dist/portrait.js" });
   });
 
-  it("keeps tokens.css in step with the pinned v3.3.0 snapshot", () => {
+  it("keeps tokens.css in step with the pinned v3.4.0 snapshot", () => {
     const output = execFileSync(process.execPath, [join(packageRoot, "scripts/check-tokens.mjs")], { encoding: "utf8" });
-    expect(output).toContain("v3.3.0");
+    expect(output).toContain("v3.4.0");
     const tokens = readFileSync(join(packageRoot, "src/tokens.css"), "utf8");
     for (const declaration of [
       "--pf-brand-black: #0a0a0b", "--pf-surface: #222225", "--pf-surface-1: #352c29", "--pf-surface-2: #353538",

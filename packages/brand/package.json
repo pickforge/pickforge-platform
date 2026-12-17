@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/brand",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Pickforge CSS tokens, fonts, reset, components, and portrait controller.",
   "license": "MIT",
   "repository": {
@@ -39,7 +39,7 @@
     "sync:tokens": "node scripts/check-tokens.mjs --sync"
   },
   "dependencies": {
-    "@fontsource/geist-mono": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/geist-sans": "^5.2.5"
   },
   "publishConfig": {

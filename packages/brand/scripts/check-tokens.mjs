@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotPath = join(packageRoot, "tokens/design-tokens.v3.json");
 const tokensPath = join(packageRoot, "src/tokens.css");
-export const PINNED_VERSION = "3.3.0";
+export const PINNED_VERSION = "3.4.0";
 
 /** Reads the custom properties of the first `:root {}` block. */
 export function rootProperties(css) {
@@ -60,6 +60,7 @@ export function expectedProperties(tokens) {
   expected.set(tokens.motion.curve.cssVar, tokens.motion.curve.value);
   if (tokens.editorial) expected.set(tokens.editorial.motion.curve.cssVar, tokens.editorial.motion.curve.value);
   expected.set(tokens.typography.families.display.cssVar, tokens.typography.families.display.value);
+  expected.set(tokens.typography.families.mono.cssVar, tokens.typography.families.mono.value);
   return expected;
 }
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "3.3.0",
-  "releaseDate": "2026-12-16",
+  "version": "3.4.0",
+  "releaseDate": "2026-12-17",
   "theme": {
     "id": "pontilhado",
     "mode": "dark",
@@ -120,15 +120,15 @@
       },
       "mono": {
         "cssVar": "--font-mono",
-        "value": "\"Geist Mono Variable\", \"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
-        "primary": "Geist Mono",
+        "value": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+        "primary": "IBM Plex Mono",
         "weights": [400, 500],
-        "role": "State labels, timestamps, section labels, install commands, metrics"
+        "role": "Code, commands, install snippets and terminal output only. Labels, values, states, times and metrics use Geist with tabular figures."
       }
     },
     "tracking": {
       "display": { "cssVar": "--tracking-display", "value": "-0.012em", "role": "Display headlines (GFS Didot)" },
-      "section": { "cssVar": "--tracking-section", "aliases": ["--tracking-widest"], "value": "0.12em", "role": "Mono uppercase section labels (10-11px)" }
+      "section": { "cssVar": "--tracking-section", "aliases": ["--tracking-widest"], "value": "0.08em", "role": "Uppercase Geist section labels (10-11px)" }
     },
     "webScale": {
       "heroDisplay": { "family": "display", "weight": 400, "size": "clamp(38px, 6.3vw, 84px)", "lineHeight": 1.03, "tracking": "-0.012em" },
@@ -138,7 +138,8 @@
       "body": { "family": "sans", "weight": 400, "size": "15px", "lineHeight": 1.55 },
       "control": { "family": "sans", "weight": 600, "size": "14.5px", "lineHeight": 1.0 },
       "command": { "family": "mono", "weight": 400, "size": "13px", "lineHeight": 1.5 },
-      "eyebrow": { "family": "mono", "weight": 500, "size": "11px", "lineHeight": 1.4, "tracking": "0.12em", "transform": "uppercase" }
+      "eyebrow": { "family": "sans", "weight": 500, "size": "11px", "lineHeight": 1.4, "tracking": "0.08em", "transform": "uppercase", "features": ["tnum"] },
+      "label": { "family": "sans", "weight": 500, "size": "13px", "lineHeight": 1.35, "features": ["tnum"] }
     },
     "appScale": {
       "screenTitle": { "family": "display", "weight": 400, "sizeSp": 28, "lineHeight": 1.08 },
@@ -148,8 +149,10 @@
       "rowTitle": { "family": "sans", "weight": 500, "sizeSp": 15, "lineHeight": 1.3 },
       "preview": { "family": "sans", "weight": 400, "sizeSp": 13, "lineHeight": 1.4 },
       "command": { "family": "mono", "weight": 400, "sizeSp": 13, "lineHeight": 1.45 },
-      "stateLabel": { "family": "mono", "weight": 400, "sizeSp": 11, "lineHeight": 1.3 },
-      "sectionLabel": { "family": "mono", "weight": 500, "sizeSp": 10, "lineHeight": 1.3, "tracking": "0.12em", "transform": "uppercase" }
+      "label": { "family": "sans", "weight": 500, "sizeSp": 13, "lineHeight": 1.35, "features": ["tnum"] },
+      "value": { "family": "sans", "weight": 400, "sizeSp": 14, "lineHeight": 1.3, "features": ["tnum"], "color": "muted" },
+      "stateLabel": { "family": "sans", "weight": 400, "sizeSp": 12, "lineHeight": 1.3, "features": ["tnum"] },
+      "sectionLabel": { "family": "sans", "weight": 500, "sizeSp": 11, "lineHeight": 1.3, "tracking": "0.08em", "transform": "uppercase", "features": ["tnum"] }
     }
   },
   "radii": {

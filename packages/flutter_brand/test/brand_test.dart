@@ -107,6 +107,24 @@ void main() {
     );
   });
 
+  testWidgets('Row moves its value under the title at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        ForgeRow(title: 'Conectores', value: '3 conectados', onTap: () {}),
+        scale: 2,
+      ),
+    );
+    final title = tester.getRect(find.text('Conectores'));
+    final value = tester.getRect(find.text('3 conectados'));
+    expect(value.top, greaterThanOrEqualTo(title.bottom));
+    expect(value.height, lessThan(ForgeTheme.value.fontSize! * 2 * 1.6));
+  });
+
   testWidgets('Selector keeps each label on one line at 200% text', (
     tester,
   ) async {

@@ -340,6 +340,9 @@ class _ForgeRowState extends State<ForgeRow> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
+    // At large text the value moves under the title so no word breaks.
+    final stackValue = MediaQuery.textScalerOf(context).scale(15) >= 15 * 1.6;
+    final value = widget.value;
     final row = AnimatedContainer(
       duration: forgeDuration(context, ForgeMotion.press),
       curve: ForgeMotion.easeForge,
@@ -360,6 +363,8 @@ class _ForgeRowState extends State<ForgeRow> {
                   widget.title,
                   style: theme.titleMedium!.copyWith(color: ForgeColors.ink),
                 ),
+                if (stackValue && value != null)
+                  Text(value, style: ForgeTheme.value),
                 if (widget.subtitle case final subtitle?)
                   Text(
                     subtitle,
@@ -371,7 +376,7 @@ class _ForgeRowState extends State<ForgeRow> {
               ],
             ),
           ),
-          if (widget.value case final value?)
+          if (!stackValue && value != null)
             Flexible(
               child: Align(
                 alignment: AlignmentDirectional.centerEnd,
@@ -528,11 +533,25 @@ class ForgeDecisionStage extends StatelessWidget {
             ForgeButton(label: primaryLabel, onPressed: onPrimary),
             TextButton(
               onPressed: onQuiet,
-              style: TextButton.styleFrom(
-                foregroundColor: ForgeColors.body,
-                minimumSize: const Size.square(ForgeSpacing.touchTargetMin),
-                animationDuration: forgeDuration(context, ForgeMotion.press),
-              ),
+              style:
+                  TextButton.styleFrom(
+                    foregroundColor: ForgeColors.body,
+                    minimumSize: const Size.square(ForgeSpacing.touchTargetMin),
+                    animationDuration: forgeDuration(
+                      context,
+                      ForgeMotion.press,
+                    ),
+                    shape: const StadiumBorder(),
+                  ).copyWith(
+                    side: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.focused)
+                          ? const BorderSide(
+                              width: ForgeFocus.width,
+                              color: ForgeColors.marble,
+                            )
+                          : BorderSide.none,
+                    ),
+                  ),
               child: Text(quietLabel, textAlign: TextAlign.center),
             ),
           ];

@@ -1,4 +1,4 @@
-import 'dart:math' show max, pi;
+import 'dart:math' show max, min, pi;
 
 import 'package:flutter/material.dart';
 
@@ -168,6 +168,208 @@ class ForgeMarbleSelector extends StatelessWidget {
         );
       },
     ),
+  );
+}
+
+class ForgeUnderlineSegment {
+  const ForgeUnderlineSegment(this.label, {required this.detail});
+  final String label;
+
+  /// Formatted by the caller, including any count unit or unknown state.
+  final String detail;
+}
+
+/// A quiet selector for filters with a second line of context.
+class ForgeUnderlineTabs extends StatelessWidget {
+  const ForgeUnderlineTabs({
+    super.key,
+    required this.segments,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
+
+  final List<ForgeUnderlineSegment> segments;
+  final int selectedIndex;
+
+  /// Null disables every tab.
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      assert(selectedIndex >= 0 && selectedIndex < segments.length);
+      final bold = MediaQuery.boldTextOf(context);
+      final label = ForgeTheme.label.copyWith(
+        inherit: false,
+        fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+        height: 1.24,
+      );
+      final detail = ForgeTheme.label.copyWith(
+        inherit: false,
+        fontWeight: bold ? FontWeight.bold : FontWeight.w500,
+        fontSize: 11.5,
+        height: 1.24,
+        color: ForgeColors.muted,
+      );
+      final scaler = MediaQuery.textScalerOf(context);
+      final direction = Directionality.of(context);
+      Size measure(
+        String text,
+        TextStyle style, [
+        double width = double.infinity,
+      ]) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: direction,
+          textScaler: scaler,
+        )..layout(maxWidth: width);
+        final size = painter.size;
+        painter.dispose();
+        return size;
+      }
+
+      // Reserve each tab's own intrinsic width before sharing spare space.
+      final sizes = [
+        for (final s in segments)
+          (measure(s.label, label), measure(s.detail, detail)),
+      ];
+      const target = ForgeSpacing.touchTargetMin;
+      final widths = [
+        for (final (a, b) in sizes)
+          max(target, max(a.width, b.width).ceilToDouble() + ForgeSpacing.xs),
+      ];
+      final total = widths.reduce((a, b) => a + b);
+      final width = constraints.hasBoundedWidth ? constraints.maxWidth : total;
+      final stacked = total > width;
+      final extra = (width - total) / segments.length;
+      final children = <Widget>[];
+      double offset = 0;
+      double start = 0;
+      double bottom = 0;
+      double lineWidth = 0;
+      for (final (i, segment) in segments.indexed) {
+        final selected = selectedIndex == i;
+        final (labelSize, detailSize) = sizes[i];
+        final w = stacked ? width : widths[i] + extra;
+        final inset = stacked ? ForgeSpacing.sm : ForgeSpacing.xs / 2;
+        final available = max(0.0, w - 2 * inset);
+        final inline =
+            stacked &&
+            labelSize.width + detailSize.width + ForgeSpacing.xs <= available;
+        final title = Text(
+          segment.label,
+          style: label.copyWith(
+            color: selected ? ForgeColors.ink : ForgeColors.muted,
+          ),
+        );
+        final value = Text(
+          segment.detail,
+          style: detail,
+          textAlign: TextAlign.end,
+        );
+        // A narrow stacked row can put the detail on its own line.
+        final content = inline
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [title, value],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: ForgeSpacing.xs,
+                children: [
+                  if (stacked)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: title,
+                    )
+                  else
+                    title,
+                  if (stacked)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: value,
+                    )
+                  else
+                    value,
+                ],
+              );
+        double contentHeight;
+        if (inline) {
+          contentHeight = max(labelSize.height, detailSize.height);
+        } else if (stacked) {
+          contentHeight =
+              measure(segment.label, label, available).height +
+              measure(segment.detail, detail, available).height +
+              ForgeSpacing.xs;
+        } else {
+          contentHeight =
+              labelSize.height + detailSize.height + ForgeSpacing.xs;
+        }
+        final h = max(target, contentHeight.ceilToDouble() + ForgeSpacing.md);
+        if (selected) {
+          start = stacked ? 0 : offset;
+          bottom = stacked ? offset + h : h;
+          lineWidth = w;
+        }
+        offset += stacked ? h : w;
+        children.add(
+          SizedBox(
+            width: w,
+            height: h,
+            child: Semantics(
+              button: true,
+              selected: selected,
+              enabled: onChanged != null,
+              label: '${segment.label}, ${segment.detail}',
+              child: _RingInkWell(
+                radius: BorderRadius.circular(ForgeRadii.focus),
+                onTap: onChanged == null ? null : () => onChanged!(i),
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: inset),
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      final inset = min(
+        stacked ? ForgeSpacing.sm : ForgeSpacing.md,
+        lineWidth / 8,
+      );
+      return Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            stacked
+                ? Column(mainAxisSize: MainAxisSize.min, children: children)
+                : Row(mainAxisSize: MainAxisSize.min, children: children),
+            AnimatedPositionedDirectional(
+              key: ValueKey(stacked),
+              start: start + inset,
+              top: bottom - 3,
+              width: lineWidth - 2 * inset,
+              height: 2,
+              duration: forgeDuration(context, ForgeMotion.state),
+              curve: ForgeMotion.easeForge,
+              child: IgnorePointer(
+                child: _dimIfDisabled(
+                  onChanged != null,
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ForgeColors.marble,
+                      borderRadius: _pill,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 

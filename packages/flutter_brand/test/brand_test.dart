@@ -620,6 +620,10 @@ void main() {
         pixels[y * sw + x] = (x > 26 ? 120 : 210);
       }
     }
+    // A deep shadow under the nose is enclosed by marble.
+    for (var y = 21; y <= 25; y++) {
+      pixels.fillRange(y * sw + 20, y * sw + 25, 0);
+    }
     final surface = ForgeStatueSurface.fromGrayscale(
       pixels: pixels,
       srcWidth: sw,
@@ -631,6 +635,7 @@ void main() {
     expect(surface.eyesNorm, hasLength(2));
     // Crest near the top must survive square avatar framing.
     expect(surface.alpha[3 * 32 + 16], greaterThan(0.5));
+    expect(surface.alpha[19 * 32 + 16], 1);
     // Outside silhouette stays transparent.
     expect(surface.alpha[0], 0);
 

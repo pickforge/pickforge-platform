@@ -65,25 +65,131 @@ class ForgeMarbleSelector extends StatelessWidget {
   });
   final List<ForgeMarbleSegment> segments;
   final int selectedIndex;
-  final ValueChanged<int> onChanged;
 
-  Widget _segment(int index) {
-    final segment = segments[index];
-    final selected = index == selectedIndex;
+  /// Null disables the selector.
+  final ValueChanged<int>? onChanged;
+
+  Widget _segment(int index) => Expanded(
+    child: _MarbleSegmentTile(
+      segment: segments[index],
+      selected: index == selectedIndex,
+      onTap: switch (onChanged) {
+        final onChanged? => () => onChanged(index),
+        null => null,
+      },
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => _dimIfDisabled(
+    onChanged != null,
+    LayoutBuilder(
+      builder: (context, constraints) {
+        final n = segments.length;
+        assert(selectedIndex >= 0 && selectedIndex < n);
+        final minWidth = ForgeSpacing.touchTargetMin * n;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width:
+                constraints.hasBoundedWidth && constraints.maxWidth > minWidth
+                ? constraints.maxWidth
+                : minWidth,
+            child: Material(
+              color: ForgeColors.surface2,
+              borderRadius: _pill,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: AnimatedAlign(
+                      alignment: AlignmentDirectional(
+                        n == 1 ? 0 : 2 * selectedIndex / (n - 1) - 1,
+                        0,
+                      ),
+                      duration: forgeDuration(context, ForgeMotion.state),
+                      curve: ForgeMotion.easeForge,
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / n,
+                        heightFactor: 1,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: ForgeColors.marble,
+                            borderRadius: _pill,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: ForgeSpacing.touchTargetMin,
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [for (var i = 0; i < n; i++) _segment(i)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _MarbleSegmentTile extends StatefulWidget {
+  const _MarbleSegmentTile({
+    required this.segment,
+    required this.selected,
+    required this.onTap,
+  });
+  final ForgeMarbleSegment segment;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  State<_MarbleSegmentTile> createState() => _MarbleSegmentTileState();
+}
+
+class _MarbleSegmentTileState extends State<_MarbleSegmentTile> {
+  bool focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final segment = widget.segment;
+    final selected = widget.selected;
     final style = ForgeTheme.label.copyWith(
       color: selected ? ForgeColors.onMarble : ForgeColors.muted,
     );
-    return Expanded(
-      child: Semantics(
-        selected: selected,
-        button: true,
-        label: segment.label,
-        value: segment.count?.toString(),
-        child: InkWell(
-          focusColor: ForgeColors.selection,
-          borderRadius: _pill,
-          onTap: () => onChanged(index),
-          child: ExcludeSemantics(
+    return Semantics(
+      selected: selected,
+      button: true,
+      enabled: widget.onTap != null,
+      label: segment.label,
+      value: segment.count?.toString(),
+      child: InkWell(
+        focusColor: Colors.transparent,
+        borderRadius: _pill,
+        onTap: widget.onTap,
+        onFocusChange: (value) => setState(() => focused = value),
+        child: ExcludeSemantics(
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: _pill,
+              border: focused
+                  ? Border.all(
+                      width: ForgeFocus.width,
+                      color: selected
+                          ? ForgeColors.onMarble
+                          : ForgeColors.marble,
+                    )
+                  : null,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: ForgeSpacing.sm,
@@ -115,62 +221,6 @@ class ForgeMarbleSelector extends StatelessWidget {
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final n = segments.length;
-      assert(selectedIndex >= 0 && selectedIndex < n);
-      final minWidth = ForgeSpacing.touchTargetMin * n;
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: SizedBox(
-          width: constraints.hasBoundedWidth && constraints.maxWidth > minWidth
-              ? constraints.maxWidth
-              : minWidth,
-          child: Material(
-            color: ForgeColors.surface2,
-            borderRadius: _pill,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: AnimatedAlign(
-                    alignment: AlignmentDirectional(
-                      n == 1 ? 0 : 2 * selectedIndex / (n - 1) - 1,
-                      0,
-                    ),
-                    duration: forgeDuration(context, ForgeMotion.state),
-                    curve: ForgeMotion.easeForge,
-                    child: FractionallySizedBox(
-                      widthFactor: 1 / n,
-                      heightFactor: 1,
-                      child: const DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: ForgeColors.marble,
-                          borderRadius: _pill,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: ForgeSpacing.touchTargetMin,
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [for (var i = 0; i < n; i++) _segment(i)],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
 }
 
 class ForgeMarbleToggle extends StatelessWidget {
@@ -182,18 +232,20 @@ class ForgeMarbleToggle extends StatelessWidget {
   });
   final String label;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null disables the toggle.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final duration = forgeDuration(context, ForgeMotion.press);
+    final onChanged = this.onChanged;
     return Semantics(
       label: label,
       toggled: value,
-      child: InkWell(
-        focusColor: ForgeColors.selection,
-        borderRadius: _pill,
-        onTap: () => onChanged(!value),
+      enabled: onChanged != null,
+      child: _RingInkWell(
+        onTap: onChanged == null ? null : () => onChanged(!value),
         child: SizedBox.square(
           dimension: ForgeSpacing.touchTargetMin,
           child: Center(
@@ -248,6 +300,13 @@ class ForgeRow extends StatefulWidget {
 
 class _ForgeRowState extends State<ForgeRow> {
   bool pressed = false;
+
+  @override
+  void didUpdateWidget(ForgeRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onTap == null) pressed = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -303,10 +362,9 @@ class _ForgeRowState extends State<ForgeRow> {
     if (widget.onTap == null) return row;
     return Semantics(
       button: true,
-      child: InkWell(
-        focusColor: ForgeColors.selection,
+      child: _RingInkWell(
         onTap: widget.onTap,
-        highlightColor: Colors.transparent,
+        radius: const BorderRadius.all(Radius.circular(ForgeRadii.focus)),
         onHighlightChanged: (down) => setState(() => pressed = down),
         child: row,
       ),
@@ -365,6 +423,7 @@ class ForgeExpandableRow extends StatelessWidget {
     tween: Tween(end: expanded ? 1.0 : 0.0),
     builder: (context, t, child) => Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           expanded: expanded,
@@ -386,7 +445,7 @@ class ForgeExpandableRow extends StatelessWidget {
         if (t > 0)
           ClipRect(
             child: Align(
-              alignment: Alignment.topCenter,
+              alignment: AlignmentDirectional.topStart,
               heightFactor: t,
               child: Opacity(opacity: t, child: child),
             ),
@@ -458,9 +517,12 @@ class ForgeDecisionStage extends StatelessWidget {
                 children: [
                   Expanded(
                     flex: 2,
-                    child: Text(
-                      title,
-                      style: theme.titleLarge!.copyWith(fontSize: 22),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: theme.titleLarge!.copyWith(fontSize: 22),
+                      ),
                     ),
                   ),
                   Flexible(
@@ -527,4 +589,52 @@ class ForgeDecisionStage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dims a control that has no handler, as disabled controls do elsewhere.
+Widget _dimIfDisabled(bool enabled, Widget child) =>
+    enabled ? child : Opacity(opacity: 0.5, child: child);
+
+/// InkWell with the shared 2 dp marble focus ring drawn above its child.
+class _RingInkWell extends StatefulWidget {
+  const _RingInkWell({
+    required this.onTap,
+    required this.child,
+    this.radius = _pill,
+    this.onHighlightChanged,
+  });
+  final VoidCallback? onTap;
+  final Widget child;
+  final BorderRadius radius;
+  final ValueChanged<bool>? onHighlightChanged;
+
+  @override
+  State<_RingInkWell> createState() => _RingInkWellState();
+}
+
+class _RingInkWellState extends State<_RingInkWell> {
+  bool focused = false;
+
+  @override
+  Widget build(BuildContext context) => _dimIfDisabled(
+    widget.onTap != null,
+    InkWell(
+      focusColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      borderRadius: widget.radius,
+      onTap: widget.onTap,
+      onHighlightChanged: widget.onHighlightChanged,
+      onFocusChange: (value) => setState(() => focused = value),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: widget.radius,
+          border: focused
+              ? Border.all(width: ForgeFocus.width, color: ForgeColors.marble)
+              : null,
+        ),
+        child: widget.child,
+      ),
+    ),
+  );
 }

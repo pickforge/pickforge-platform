@@ -159,7 +159,7 @@
 }
 .pf-field-label {
   color: var(--pf-text-low);
-  font: var(--pf-weight-medium) 10px/1.3 var(--pf-font-sans);
+  font: var(--pf-weight-medium) var(--pf-size-eyebrow)/1.3 var(--pf-font-sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--pf-tracking-eyebrow);
   text-transform: uppercase;

@@ -6,12 +6,15 @@ import 'tokens.g.dart';
 
 enum ForgeButtonStyle { primary, secondary, ember, circle, approval }
 
+enum ForgeButtonSize { standard, compact, stage }
+
 class ForgeButton extends StatefulWidget {
   const ForgeButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.style = ForgeButtonStyle.primary,
+    this.size = ForgeButtonSize.standard,
     this.icon,
     this.loading = false,
     this.focusNode,
@@ -21,6 +24,7 @@ class ForgeButton extends StatefulWidget {
   final Widget? icon;
   final VoidCallback? onPressed;
   final ForgeButtonStyle style;
+  final ForgeButtonSize size;
   final bool loading, autofocus;
   final FocusNode? focusNode;
   @override
@@ -55,42 +59,63 @@ class _ButtonState extends State<ForgeButton> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final circle = widget.style == ForgeButtonStyle.circle;
-    final height = widget.style == ForgeButtonStyle.approval
-        ? ForgeSpacing.approvalCtaHeight
-        : ForgeSpacing.touchTargetMin;
+  double get _height => switch (widget.size) {
+    ForgeButtonSize.standard =>
+      widget.style == ForgeButtonStyle.approval
+          ? ForgeSpacing.approvalCtaHeight
+          : ForgeSpacing.touchTargetMin,
+    ForgeButtonSize.stage => ForgeBrasaEditorial.stageHeight,
+    ForgeButtonSize.compact =>
+      widget.style == ForgeButtonStyle.secondary
+          ? ForgeBrasaEditorial.secondaryHeight
+          : ForgeBrasaEditorial.primaryHeight,
+  };
+
+  ButtonStyle _buttonStyle(BuildContext context, bool circle) {
+    final compact = !circle && widget.size != ForgeButtonSize.standard;
+    final height = circle ? ForgeSpacing.touchTargetMin : _height;
+    final theme = ForgeTheme.of(context);
     final (bg, fg) = switch (widget.style) {
       ForgeButtonStyle.ember => (ForgeColors.ember, ForgeColors.onEmber),
       ForgeButtonStyle.secondary ||
-      ForgeButtonStyle.circle => (ForgeColors.surface2, ForgeColors.ink),
+      ForgeButtonStyle.circle => (theme.surface2, ForgeColors.ink),
       _ => (ForgeColors.marble, ForgeColors.onMarble),
     };
+    return FilledButton.styleFrom(
+      backgroundColor: bg,
+      foregroundColor: fg,
+      disabledForegroundColor: ForgeColors.muted,
+      disabledBackgroundColor: theme.surface2,
+      minimumSize: Size(compact ? ForgeSpacing.touchTargetMin : height, height),
+      visualDensity: compact ? VisualDensity.standard : null,
+      tapTargetSize: compact ? MaterialTapTargetSize.padded : null,
+      textStyle: compact
+          ? ForgeTheme.label.copyWith(fontSize: 14, fontWeight: FontWeight.w600)
+          : null,
+      padding: circle
+          ? EdgeInsets.zero
+          : EdgeInsets.symmetric(
+              horizontal: ForgeSpacing.lg,
+              vertical: compact ? ForgeSpacing.xs : ForgeSpacing.sm,
+            ),
+      shape: circle ? const CircleBorder() : const StadiumBorder(),
+      animationDuration: forgeDuration(context, theme.state),
+      overlayColor: Colors.transparent,
+      // The button draws its own focus ring; ignore an app theme's side.
+      side: BorderSide.none,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final circle = widget.style == ForgeButtonStyle.circle;
     final reduced = forgeReducedMotion(context);
     final button = FilledButton(
       statesController: states,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onPressed: widget.loading ? null : widget.onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: bg,
-        foregroundColor: fg,
-        disabledForegroundColor: ForgeColors.muted,
-        disabledBackgroundColor: ForgeColors.surface2,
-        minimumSize: Size(height, height),
-        padding: circle
-            ? EdgeInsets.zero
-            : const EdgeInsets.symmetric(
-                horizontal: ForgeSpacing.lg,
-                vertical: ForgeSpacing.sm,
-              ),
-        shape: circle ? const CircleBorder() : const StadiumBorder(),
-        animationDuration: forgeDuration(context, ForgeMotion.state),
-        overlayColor: Colors.transparent,
-        // The button draws its own focus ring; ignore an app theme's side.
-        side: BorderSide.none,
-      ),
+      style: _buttonStyle(context, circle),
       child: circle
           ? Semantics(
               label: widget.label,
@@ -182,7 +207,7 @@ class ForgeField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         filled: true,
-        fillColor: ForgeColors.field,
+        fillColor: ForgeTheme.of(context).field,
         border: border,
         focusedBorder: border.copyWith(
           borderSide: const BorderSide(
@@ -217,7 +242,7 @@ class ForgeProgress extends StatelessWidget {
     value: value,
     semanticsLabel: label,
     semanticsValue: '${(value * 100).round()}%',
-    backgroundColor: ForgeColors.group,
+    backgroundColor: ForgeTheme.of(context).group,
     color: ForgeColors.marble,
     borderRadius: BorderRadius.circular(ForgeRadii.pill),
   );
@@ -301,7 +326,7 @@ class ForgeModelRow extends StatelessWidget {
           vertical: ForgeSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? ForgeColors.selection : null,
+          color: selected ? ForgeTheme.of(context).selection : null,
           borderRadius: BorderRadius.circular(ForgeRadii.bubble),
         ),
         child: Row(

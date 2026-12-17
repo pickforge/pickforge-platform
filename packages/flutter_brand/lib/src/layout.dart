@@ -9,6 +9,7 @@ abstract final class ForgePanel {
     BuildContext context, {
     required WidgetBuilder builder,
   }) {
+    final panelColor = ForgeTheme.of(context).surfaceNeutral;
     final navigator = Navigator.of(context);
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     final reduced = forgeReducedMotion(context);
@@ -17,13 +18,13 @@ abstract final class ForgePanel {
       traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: ForgeColors.scrim,
-      transitionDuration: forgeDuration(context, ForgeMotion.panel),
+      transitionDuration: forgeDuration(context, ForgeTheme.of(context).panel),
       pageBuilder: (context, _, _) => themes.wrap(
         MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
           child: SafeArea(
             child: Dialog(
-              backgroundColor: ForgeColors.surface1,
+              backgroundColor: panelColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(ForgeRadii.card),
               ),

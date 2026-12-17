@@ -30,7 +30,7 @@ class ForgeStepTrack extends StatelessWidget {
         for (final step in steps)
           Expanded(
             child: AnimatedContainer(
-              duration: forgeDuration(context, ForgeMotion.state),
+              duration: forgeDuration(context, ForgeTheme.of(context).state),
               curve: ForgeMotion.easeForge,
               height: 3,
               decoration: BoxDecoration(
@@ -39,7 +39,7 @@ class ForgeStepTrack extends StatelessWidget {
                   ForgeStepState.done => ForgeColors.marble,
                   ForgeStepState.current =>
                     ember ? ForgeColors.ember : ForgeColors.ink,
-                  ForgeStepState.pending => ForgeColors.group,
+                  ForgeStepState.pending => ForgeTheme.of(context).group,
                   ForgeStepState.blocked => ForgeColors.error,
                 },
               ),
@@ -126,7 +126,7 @@ class ForgeMarbleSelector extends StatelessWidget {
                 ? constraints.maxWidth
                 : minWidth,
             child: Material(
-              color: ForgeColors.surface2,
+              color: ForgeTheme.of(context).surface2,
               borderRadius: _pill,
               child: Stack(
                 children: [
@@ -136,7 +136,10 @@ class ForgeMarbleSelector extends StatelessWidget {
                         n == 1 ? 0 : 2 * selectedIndex / (n - 1) - 1,
                         0,
                       ),
-                      duration: forgeDuration(context, ForgeMotion.state),
+                      duration: forgeDuration(
+                        context,
+                        ForgeTheme.of(context).state,
+                      ),
                       curve: ForgeMotion.easeForge,
                       child: FractionallySizedBox(
                         widthFactor: 1 / n,
@@ -491,7 +494,7 @@ class _MarbleSegmentTileState extends State<_MarbleSegmentTile> {
   void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
     context.findRenderObject()?.showOnScreen(
-      duration: forgeDuration(context, ForgeMotion.state),
+      duration: forgeDuration(context, ForgeTheme.of(context).state),
       curve: ForgeMotion.easeForge,
     );
   });
@@ -556,7 +559,9 @@ class _MarbleSegmentTileState extends State<_MarbleSegmentTile> {
                       Text(
                         '$count',
                         style: count == 0 && selected
-                            ? style.copyWith(color: ForgeColors.group)
+                            ? style.copyWith(
+                                color: ForgeTheme.of(context).group,
+                              )
                             : style,
                       ),
                   ],
@@ -604,7 +609,9 @@ class ForgeMarbleToggle extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 borderRadius: _pill,
-                color: value ? ForgeColors.marble : ForgeColors.group,
+                color: value
+                    ? ForgeColors.marble
+                    : ForgeTheme.of(context).group,
               ),
               alignment: value
                   ? AlignmentDirectional.centerEnd
@@ -616,7 +623,9 @@ class ForgeMarbleToggle extends StatelessWidget {
                 height: 20,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: value ? ForgeColors.ground : ForgeColors.muted,
+                  color: value
+                      ? ForgeTheme.of(context).ground
+                      : ForgeColors.muted,
                 ),
               ),
             ),
@@ -664,7 +673,7 @@ class _ForgeRowState extends State<ForgeRow> {
       duration: forgeDuration(context, ForgeMotion.press),
       curve: ForgeMotion.easeForge,
       constraints: const BoxConstraints(minHeight: 52),
-      color: pressed ? ForgeColors.selection : Colors.transparent,
+      color: pressed ? ForgeTheme.of(context).selection : Colors.transparent,
       padding: const EdgeInsets.symmetric(vertical: ForgeSpacing.xs),
       child: Row(
         spacing: ForgeSpacing.sm,
@@ -770,7 +779,7 @@ class ForgeExpandableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    duration: forgeDuration(context, ForgeMotion.panel),
+    duration: forgeDuration(context, ForgeTheme.of(context).panel),
     curve: ForgeMotion.easeForge,
     tween: Tween(end: expanded ? 1.0 : 0.0),
     builder: (context, t, child) => Column(
@@ -820,7 +829,31 @@ class ForgeDecisionStage extends StatelessWidget {
     required this.onPrimary,
     required this.quietLabel,
     required this.onQuiet,
-  });
+  }) : deadline = null,
+       remaining = null,
+       details = null;
+
+  /// Full Panteão layout. Supply localized text and the fraction of time left.
+  const ForgeDecisionStage.stage({
+    super.key,
+    required this.bust,
+    required this.title,
+    required this.question,
+    required this.counter,
+    required String deadline,
+    required double remaining,
+    this.details,
+    required this.primaryLabel,
+    required this.onPrimary,
+    required this.quietLabel,
+    required this.onQuiet,
+  }) : assert(remaining >= 0 && remaining <= 1),
+       deadline = deadline,
+       remaining = remaining;
+
+  final String? deadline;
+  final double? remaining;
+  final Widget? details;
   final Widget bust;
   final String title, question, counter, primaryLabel, quietLabel;
   final VoidCallback onPrimary, onQuiet;
@@ -831,7 +864,7 @@ class ForgeDecisionStage extends StatelessWidget {
     final reduced = forgeReducedMotion(context);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduced ? 1.0 : 0.0, end: 1.0),
-      duration: forgeDuration(context, ForgeMotion.state),
+      duration: forgeDuration(context, ForgeTheme.of(context).state),
       curve: ForgeMotion.easeForge,
       builder: (context, t, child) => Opacity(
         opacity: t,
@@ -840,121 +873,198 @@ class ForgeDecisionStage extends StatelessWidget {
           child: child,
         ),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stack =
-              constraints.maxWidth < 340 ||
-              MediaQuery.textScalerOf(context).scale(15) >= 15 * 1.6;
-          final portrait = SizedBox(width: 90, height: 108, child: bust);
-          final actions = [
-            ForgeButton(label: primaryLabel, onPressed: onPrimary),
-            TextButton(
-              onPressed: onQuiet,
-              style:
-                  TextButton.styleFrom(
-                    foregroundColor: ForgeColors.body,
-                    minimumSize: const Size.square(ForgeSpacing.touchTargetMin),
-                    animationDuration: forgeDuration(
-                      context,
-                      ForgeMotion.press,
-                    ),
-                    shape: const StadiumBorder(),
-                  ).copyWith(
-                    side: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.focused)
-                          ? const BorderSide(
-                              width: ForgeFocus.width,
-                              color: ForgeColors.marble,
-                            )
-                          : BorderSide.none,
-                    ),
-                  ),
-              child: Text(quietLabel, textAlign: TextAlign.center),
-            ),
-          ];
-          final content = Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: ForgeSpacing.sm,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: ForgeSpacing.sm,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        style: theme.titleLarge!.copyWith(fontSize: 22),
-                      ),
-                    ),
-                  ),
-                  Flexible(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      spacing: ForgeSpacing.xs,
-                      children: [
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: ForgeColors.ember,
-                          ),
-                          child: SizedBox.square(dimension: 6),
-                        ),
-                        Flexible(
-                          child: Text(
-                            counter,
-                            style: ForgeTheme.label.copyWith(
-                              color: ForgeColors.ink,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Text(question, style: theme.bodyMedium),
-              if (stack)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: actions,
-                )
-              else
-                Wrap(
-                  spacing: ForgeSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: actions,
-                ),
-            ],
-          );
-          return Material(
-            color: ForgeColors.surface1,
-            borderRadius: BorderRadius.circular(ForgeRadii.card),
-            child: Padding(
-              padding: const EdgeInsets.all(ForgeSpacing.inset),
-              child: stack
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: ForgeSpacing.md,
-                      children: [portrait, content],
-                    )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: ForgeSpacing.md,
-                      children: [
-                        portrait,
-                        Expanded(child: content),
-                      ],
-                    ),
-            ),
-          );
-        },
-      ),
+      child: deadline != null ? _stage(context, theme) : _card(context, theme),
     );
   }
+
+  Widget _stage(BuildContext context, TextTheme theme) => Material(
+    color: ForgeTheme.of(context).ground,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: remaining,
+            child: const ColoredBox(
+              color: ForgeColors.ember,
+              child: SizedBox(height: 2),
+            ),
+          ),
+        ),
+        Flexible(
+          child: Center(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: Padding(
+                  padding: const EdgeInsets.all(ForgeSpacing.inset),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: ForgeSpacing.sm,
+                    children: [
+                      Center(
+                        child: SizedBox.square(
+                          dimension: ForgeBrasaEditorial.stageBust,
+                          child: bust,
+                        ),
+                      ),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: ForgeSpacing.sm,
+                        children: [
+                          Text(
+                            deadline!,
+                            style: ForgeTheme.label.copyWith(
+                              color: ForgeColors.ember,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            counter,
+                            style: ForgeTheme.label.copyWith(
+                              color: ForgeColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: theme.headlineLarge),
+                      ),
+                      Text(question, style: theme.bodyMedium),
+                      if (details case final body?) body,
+                      ForgeButton(
+                        size: ForgeButtonSize.stage,
+                        label: primaryLabel,
+                        onPressed: onPrimary,
+                      ),
+                      ForgeButton(
+                        size: ForgeButtonSize.stage,
+                        style: ForgeButtonStyle.secondary,
+                        label: quietLabel,
+                        onPressed: onQuiet,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _cardHeader(TextTheme theme) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: ForgeSpacing.sm,
+    children: [
+      Expanded(
+        flex: 2,
+        child: Semantics(
+          header: true,
+          child: Text(title, style: theme.titleLarge!.copyWith(fontSize: 22)),
+        ),
+      ),
+      Flexible(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: ForgeSpacing.xs,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ForgeColors.ember,
+              ),
+              child: SizedBox.square(dimension: 6),
+            ),
+            Flexible(
+              child: Text(
+                counter,
+                style: ForgeTheme.label.copyWith(color: ForgeColors.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _card(BuildContext context, TextTheme theme) => LayoutBuilder(
+    builder: (context, constraints) {
+      final stack =
+          constraints.maxWidth < 340 ||
+          MediaQuery.textScalerOf(context).scale(15) >= 15 * 1.6;
+      final portrait = SizedBox(width: 90, height: 108, child: bust);
+      final actions = [
+        ForgeButton(label: primaryLabel, onPressed: onPrimary),
+        TextButton(
+          onPressed: onQuiet,
+          style:
+              TextButton.styleFrom(
+                foregroundColor: ForgeColors.body,
+                minimumSize: const Size.square(ForgeSpacing.touchTargetMin),
+                animationDuration: forgeDuration(context, ForgeMotion.press),
+                shape: const StadiumBorder(),
+              ).copyWith(
+                side: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.focused)
+                      ? const BorderSide(
+                          width: ForgeFocus.width,
+                          color: ForgeColors.marble,
+                        )
+                      : BorderSide.none,
+                ),
+              ),
+          child: Text(quietLabel, textAlign: TextAlign.center),
+        ),
+      ];
+      final content = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: ForgeSpacing.sm,
+        children: [
+          _cardHeader(theme),
+          Text(question, style: theme.bodyMedium),
+          if (stack)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: actions,
+            )
+          else
+            Wrap(
+              spacing: ForgeSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
+        ],
+      );
+      return Material(
+        color: ForgeTheme.of(context).surface1,
+        borderRadius: BorderRadius.circular(ForgeRadii.card),
+        child: Padding(
+          padding: const EdgeInsets.all(ForgeSpacing.inset),
+          child: stack
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: ForgeSpacing.md,
+                  children: [portrait, content],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: ForgeSpacing.md,
+                  children: [
+                    portrait,
+                    Expanded(child: content),
+                  ],
+                ),
+        ),
+      );
+    },
+  );
 }
 
 /// Dims a control that has no handler, as disabled controls do elsewhere.

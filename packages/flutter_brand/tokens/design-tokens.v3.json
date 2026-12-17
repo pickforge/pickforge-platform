@@ -7,6 +7,24 @@
     "mode": "dark",
     "name": "Marble and Ember"
   },
+  "themePacks": {
+    "brasa-editorial": {
+      "product": "Panteão",
+      "colors": {
+        "ground": "#1C1B1D",
+        "surfaceNeutral": "#232327",
+        "surface2": "#2C2C30",
+        "group": "#34343A",
+        "field": "#2C2C30",
+        "surface1": "#2F2724",
+        "selection": "#302B29"
+      },
+      "softFloat": { "x": 0, "y": 10, "blur": 28, "spread": -6, "color": "rgba(0, 0, 0, 0.25)" },
+      "buttonHeight": { "primary": 40, "secondary": 38, "stage": 44 },
+      "stageBust": 150,
+      "durationsMs": { "state": 280, "panel": 300 }
+    }
+  },
   "reference": {
     "site": "https://pickforge.dev/",
     "recordedAt": "2026-12-16",

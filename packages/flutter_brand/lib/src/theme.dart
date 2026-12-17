@@ -9,17 +9,40 @@ Duration forgeDuration(BuildContext context, Duration duration) =>
 
 @immutable
 class ForgeTheme extends ThemeExtension<ForgeTheme> {
-  const ForgeTheme({this.accent = ForgeColors.ember});
+  const ForgeTheme({this.accent = ForgeColors.ember}) : _brasa = false;
+
+  /// Panteão only. Other apps use the default Pontilhado palette.
+  const ForgeTheme.brasaEditorial({this.accent = ForgeColors.ember})
+    : _brasa = true;
+  final bool _brasa;
+  Color get ground => _brasa ? ForgeBrasaEditorial.ground : ForgeColors.ground;
+  Color get surfaceNeutral =>
+      _brasa ? ForgeBrasaEditorial.surfaceNeutral : ForgeColors.surface1;
+  Color get surface1 =>
+      _brasa ? ForgeBrasaEditorial.surface1 : ForgeColors.surface1;
+  Color get surface2 =>
+      _brasa ? ForgeBrasaEditorial.surface2 : ForgeColors.surface2;
+  Color get group => _brasa ? ForgeBrasaEditorial.group : ForgeColors.group;
+  Color get field => _brasa ? ForgeBrasaEditorial.field : ForgeColors.field;
+  Color get selection =>
+      _brasa ? ForgeBrasaEditorial.selection : ForgeColors.selection;
+  Duration get state => _brasa ? ForgeBrasaEditorial.state : ForgeMotion.state;
+  Duration get panel => _brasa ? ForgeBrasaEditorial.panel : ForgeMotion.panel;
+
   final Color accent;
   static ForgeTheme of(BuildContext context) =>
       Theme.of(context).extension<ForgeTheme>() ?? const ForgeTheme();
   ForgeTheme withAccent(Color color) => copyWith(accent: color);
   @override
-  ForgeTheme copyWith({Color? accent}) =>
-      ForgeTheme(accent: accent ?? this.accent);
+  ForgeTheme copyWith({Color? accent}) => _brasa
+      ? ForgeTheme.brasaEditorial(accent: accent ?? this.accent)
+      : ForgeTheme(accent: accent ?? this.accent);
   @override
-  ForgeTheme lerp(ForgeTheme? other, double t) =>
-      other == null ? this : withAccent(Color.lerp(accent, other.accent, t)!);
+  ForgeTheme lerp(ForgeTheme? other, double t) => other == null
+      ? this
+      : (t < 0.5 ? this : other).withAccent(
+          Color.lerp(accent, other.accent, t)!,
+        );
   static const _package = 'pickforge_brand';
   static const label = ForgeAppScale.label;
   static const value = ForgeAppScale.value;
@@ -37,19 +60,19 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
     fontWeight: FontWeight.w400,
   );
   ThemeData get data {
-    const colors = ColorScheme.dark(
+    final colors = ColorScheme.dark(
       primary: ForgeColors.marble,
       onPrimary: ForgeColors.onMarble,
       secondary: ForgeColors.ember,
       onSecondary: ForgeColors.onEmber,
-      surface: ForgeColors.ground,
+      surface: ground,
       onSurface: ForgeColors.ink,
       onSurfaceVariant: ForgeColors.body,
-      surfaceBright: ForgeColors.group,
-      surfaceContainerLow: ForgeColors.surface1,
-      surfaceContainer: ForgeColors.surface1,
-      surfaceContainerHigh: ForgeColors.surface2,
-      surfaceContainerHighest: ForgeColors.group,
+      surfaceBright: group,
+      surfaceContainerLow: surfaceNeutral,
+      surfaceContainer: surfaceNeutral,
+      surfaceContainerHigh: surface2,
+      surfaceContainerHighest: group,
       error: ForgeColors.error,
       onError: ForgeColors.brandBlack,
       outline: ForgeColors.muted,
@@ -66,7 +89,7 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
       focusColor: ForgeColors.marble,
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: accent,
-        selectionColor: ForgeColors.selection,
+        selectionColor: selection,
         selectionHandleColor: accent,
       ),
     );

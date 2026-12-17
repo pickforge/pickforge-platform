@@ -107,6 +107,32 @@ void main() {
     );
   });
 
+  testWidgets('Selector keeps each label on one line at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        ForgeMarbleSelector(
+          segments: const [
+            ForgeMarbleSegment('Todos', count: 3),
+            ForgeMarbleSegment('Decisões', count: 2),
+            ForgeMarbleSegment('Pausados', count: 0),
+          ],
+          selectedIndex: 0,
+          onChanged: (_) {},
+        ),
+        scale: 2,
+      ),
+    );
+    final oneLine = ForgeTheme.label.fontSize! * 2 * 1.6;
+    for (final label in ['Todos', 'Decisões', 'Pausados']) {
+      expect(tester.getSize(find.text(label)).height, lessThan(oneLine));
+    }
+  });
+
   testWidgets('Reduced motion swaps state and reveals the body immediately', (
     tester,
   ) async {

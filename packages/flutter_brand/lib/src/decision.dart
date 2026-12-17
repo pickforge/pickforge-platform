@@ -1,4 +1,4 @@
-import 'dart:math' show pi;
+import 'dart:math' show max, pi;
 
 import 'package:flutter/material.dart';
 
@@ -69,6 +69,34 @@ class ForgeMarbleSelector extends StatelessWidget {
   /// Null disables the selector.
   final ValueChanged<int>? onChanged;
 
+  double _segmentWidth(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: ForgeTheme.label),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    var widest = ForgeSpacing.touchTargetMin;
+    for (final segment in segments) {
+      final count = segment.count;
+      final width =
+          measure(segment.label) +
+          (count == null ? 0 : ForgeSpacing.xs + measure('$count')) +
+          2 * ForgeSpacing.sm +
+          1;
+      widest = max(widest, width);
+    }
+    return widest;
+  }
+
   Widget _segment(int index) => Expanded(
     child: _MarbleSegmentTile(
       segment: segments[index],
@@ -87,7 +115,9 @@ class ForgeMarbleSelector extends StatelessWidget {
       builder: (context, constraints) {
         final n = segments.length;
         assert(selectedIndex >= 0 && selectedIndex < n);
-        final minWidth = ForgeSpacing.touchTargetMin * n;
+        // Size every segment to the widest label so large text scrolls
+        // the selector instead of breaking a word across lines.
+        final minWidth = _segmentWidth(context) * n;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(

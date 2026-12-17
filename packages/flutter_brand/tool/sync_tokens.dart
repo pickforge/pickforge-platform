@@ -17,10 +17,10 @@ String color(String value) {
 }
 
 String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.3.0')
-    throw FormatException('Expected Pontilhado 3.3.0');
+  if (data['version'] != '3.4.0')
+    throw FormatException('Expected Pontilhado 3.4.0');
   final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.3.0 by tool/sync_tokens.dart.
+    '''// Generated from design-tokens.v3.json v3.4.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 ''',
   );
@@ -36,6 +36,32 @@ import 'package:flutter/widgets.dart';
   group('Colors', {
     for (final e in data['colors'].entries) e.key: color(e.value['value']),
   });
+  final typography = data['typography'];
+  out.writeln('\nabstract final class ForgeAppScale {');
+  for (final role in ['label', 'value', 'stateLabel', 'sectionLabel', 'code']) {
+    final style = typography['appScale'][role == 'code' ? 'command' : role];
+    final family = typography['families'][style['family']]['primary'];
+    final tracking = style['tracking'] as String?;
+    out.writeln('''  static const $role = TextStyle(
+    fontFamily: '$family',
+    package: 'pickforge_brand',
+    fontSize: ${style['sizeSp']},
+    fontWeight: FontWeight.w${style['weight']},
+    height: ${style['lineHeight']},''');
+    if (style['features']?.contains('tnum') == true) {
+      out.writeln('    fontFeatures: [FontFeature.tabularFigures()],');
+    }
+    if (tracking != null) {
+      out.writeln(
+        "    letterSpacing: ${style['sizeSp']} * ${tracking.replaceFirst('em', '')},",
+      );
+    }
+    if (style['color'] != null || role == 'stateLabel') {
+      out.writeln("    color: ForgeColors.${style['color'] ?? 'muted'},");
+    }
+    out.writeln('  );');
+  }
+  out.writeln('}');
   group('Accents', {
     for (final a in data['botAccents']) a['id']: color(a['hex']),
   });

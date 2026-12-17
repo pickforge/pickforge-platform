@@ -21,13 +21,13 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
   ForgeTheme lerp(ForgeTheme? other, double t) =>
       other == null ? this : withAccent(Color.lerp(accent, other.accent, t)!);
   static const _package = 'pickforge_brand';
-  static const stateLabel = TextStyle(
-    fontFamily: 'Geist Mono',
-    package: _package,
-    fontSize: 11,
-    height: 1.3,
-    color: ForgeColors.muted,
-  );
+  static const label = ForgeAppScale.label;
+  static const value = ForgeAppScale.value;
+  static const stateLabel = ForgeAppScale.stateLabel;
+
+  /// Apply to uppercase text. TextStyle does not change the caller's casing.
+  static const sectionLabel = ForgeAppScale.sectionLabel;
+  static const code = ForgeAppScale.code;
   static TextStyle _title(double size, double height) => TextStyle(
     fontFamily: 'GFS Didot',
     package: _package,
@@ -85,9 +85,8 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
           height: 1.45,
           color: ForgeColors.body,
         ),
-        labelLarge: base.textTheme.labelLarge!.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+        labelLarge: label.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+        labelMedium: label,
         labelSmall: stateLabel,
       ),
     );

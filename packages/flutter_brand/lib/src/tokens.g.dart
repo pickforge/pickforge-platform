@@ -1,4 +1,4 @@
-// Generated from design-tokens.v3.json v3.3.0 by tool/sync_tokens.dart.
+// Generated from design-tokens.v3.json v3.4.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 
 abstract final class ForgeColors {
@@ -19,6 +19,51 @@ abstract final class ForgeColors {
   static const onEmber = Color(0xFF0A0A0B);
   static const error = Color(0xFFF2777A);
   static const scrim = Color(0xA30A0A0B);
+}
+
+abstract final class ForgeAppScale {
+  static const label = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+  static const value = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.3,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: ForgeColors.muted,
+  );
+  static const stateLabel = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.3,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: ForgeColors.muted,
+  );
+  static const sectionLabel = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 1.3,
+    fontFeatures: [FontFeature.tabularFigures()],
+    letterSpacing: 11 * 0.08,
+  );
+  static const code = TextStyle(
+    fontFamily: 'IBM Plex Mono',
+    package: 'pickforge_brand',
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+  );
 }
 
 abstract final class ForgeAccents {

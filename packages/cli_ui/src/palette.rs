@@ -1,6 +1,6 @@
-//! Marble and Ember (v3.3.0) terminal palette and environment detection.
+//! Marble and Ember (v3.4.0) terminal palette and environment detection.
 //!
-//! All colors match `tokens/design-tokens.v3.json` v3.3.0:
+//! All colors match `tokens/design-tokens.v3.json` v3.4.0:
 //! - ember:  #FF7A1A
 //! - marble: #E9E6DF
 //! - muted:  #BDB6B1 (warm sand)

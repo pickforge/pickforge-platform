@@ -42,7 +42,7 @@ mod tests {
     #[test]
     fn palette_matches_pinned_v3_3_tokens_json() {
         let json = include_str!("../tokens/design-tokens.v3.json");
-        assert!(json.contains("\"version\": \"3.3.0\""));
+        assert!(json.contains("\"version\": \"3.4.0\""));
         assert!(json.contains("#FF7A1A"));
         assert!(json.contains("#E9E6DF"));
         assert!(json.contains("#BDB6B1"));

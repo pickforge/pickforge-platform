@@ -33,7 +33,7 @@
   --pf-shadow-overlay: 0 16px 48px -10px rgba(0, 0, 0, 0.6);
   --pf-font-display: "GFS Didot", "Bodoni Moda", Georgia, "Times New Roman", serif;
   --pf-font-sans: "Geist Sans", "Geist", system-ui, -apple-system, sans-serif;
-  --pf-font-mono: "Geist Mono", "GeistMono", ui-monospace, "SF Mono", Menlo, monospace;
+  --pf-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --pf-size-display-lg: 42px;
   --pf-size-display-md: 34px;
   --pf-size-display-sm: 28px;
@@ -49,13 +49,13 @@
   --pf-size-label-lg: 13px;
   --pf-size-label-md: 12px;
   --pf-size-label-sm: 11px;
-  --pf-size-eyebrow: 10px;
+  --pf-size-eyebrow: 11px;
   --pf-size-mono: 12px;
   --pf-weight-regular: 400;
   --pf-weight-medium: 500;
   --pf-weight-semibold: 600;
   --pf-weight-bold: 700;
-  --pf-tracking-eyebrow: 1.8px;
+  --pf-tracking-eyebrow: 0.08em;
   --pf-titlebar-h: 38px;
   --pf-winctl-btn-w: 30px;
   --pf-winctl-btn-h: 26px;
@@ -115,7 +115,7 @@
   --pf-ease-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --pf-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
 
-  /* Canonical v3.3 names (branding-visual tokens/design-tokens.v3.json).
+  /* Canonical v3.4 names (branding-visual tokens/design-tokens.v3.json).
    * They alias the --pf-* values so themes and reduced motion apply to both. */
   --color-brand-black: var(--pf-brand-black);
   --color-ground: var(--pf-surface);
@@ -137,6 +137,7 @@
   --color-error: var(--pf-error);
   --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
   --font-display: var(--pf-font-display);
+  --font-mono: var(--pf-font-mono);
   --radius-pill: var(--pf-radius-pill);
   --radius-composer: var(--pf-radius-composer);
   --radius-tile: var(--pf-radius-tile);

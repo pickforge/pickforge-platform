@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'theme.dart';
@@ -88,7 +89,7 @@ class _ButtonState extends State<ForgeButton> {
       disabledBackgroundColor: theme.surface2,
       minimumSize: Size(compact ? ForgeSpacing.touchTargetMin : height, height),
       visualDensity: compact ? VisualDensity.standard : null,
-      tapTargetSize: compact ? MaterialTapTargetSize.padded : null,
+      tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
       textStyle: compact
           ? ForgeTheme.label.copyWith(fontSize: 14, fontWeight: FontWeight.w600)
           : null,
@@ -105,6 +106,25 @@ class _ButtonState extends State<ForgeButton> {
       side: BorderSide.none,
     );
   }
+
+  Widget _loadingBar(bool reduced) => Positioned.fill(
+    child: IgnorePointer(
+      child: ClipPath(
+        clipper: const ShapeBorderClipper(shape: StadiumBorder()),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 14, right: 14, bottom: 4),
+            child: LinearProgressIndicator(
+              value: reduced ? 0.5 : null,
+              color: ForgeColors.marble,
+              minHeight: 2,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +144,7 @@ class _ButtonState extends State<ForgeButton> {
             )
           : Text(widget.label, textAlign: TextAlign.center),
     );
-    return Semantics(
+    final content = Semantics(
       liveRegion: widget.loading,
       value: widget.loading ? 'Loading' : null,
       child: ValueListenableBuilder(
@@ -161,21 +181,68 @@ class _ButtonState extends State<ForgeButton> {
                     ),
                   ),
                 ),
-              if (widget.loading)
-                Positioned(
-                  bottom: 4,
-                  left: 14,
-                  right: 14,
-                  child: LinearProgressIndicator(
-                    value: reduced ? 0.5 : null,
-                    color: ForgeColors.marble,
-                    minHeight: 2,
-                  ),
-                ),
+              if (widget.loading) _loadingBar(reduced),
             ],
           );
         },
       ),
+    );
+    return circle || widget.size == ForgeButtonSize.standard
+        ? content
+        : _TapTarget(child: content);
+  }
+}
+
+class _TapTarget extends SingleChildRenderObjectWidget {
+  const _TapTarget({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTapTarget();
+}
+
+class _RenderTapTarget extends RenderShiftedBox {
+  _RenderTapTarget() : super(null);
+
+  static const minimum = ForgeSpacing.touchTargetMin;
+
+  BoxConstraints _inner(BoxConstraints outer) => outer.copyWith(minHeight: 0);
+
+  Size _target(BoxConstraints outer, Size paint) => outer.constrain(
+    Size(
+      paint.width.clamp(minimum, double.infinity),
+      paint.height.clamp(minimum, double.infinity),
+    ),
+  );
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(width).clamp(minimum, double.infinity);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(width).clamp(minimum, double.infinity);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _target(constraints, child!.getDryLayout(_inner(constraints)));
+
+  @override
+  void performLayout() {
+    child!.layout(_inner(constraints), parentUsesSize: true);
+    size = _target(constraints, child!.size);
+    final data = child!.parentData! as BoxParentData;
+    data.offset = Alignment.center.alongOffset(size - child!.size as Offset);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTestChildren(result, position: position)) return true;
+    // Forward padding hits to the pill as Material does for padded buttons.
+    final center = child!.size.center(Offset.zero);
+    return result.addWithRawTransform(
+      transform: MatrixUtils.forceToPoint(center),
+      position: position,
+      hitTest: (result, point) => child!.hitTest(result, position: point),
     );
   }
 }

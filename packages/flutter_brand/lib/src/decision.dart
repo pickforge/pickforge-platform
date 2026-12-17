@@ -856,7 +856,7 @@ class ForgeDecisionStage extends StatelessWidget {
   final Widget? details;
   final Widget bust;
   final String title, question, counter, primaryLabel, quietLabel;
-  final VoidCallback onPrimary, onQuiet;
+  final VoidCallback? onPrimary, onQuiet;
 
   @override
   Widget build(BuildContext context) {
@@ -894,60 +894,70 @@ class ForgeDecisionStage extends StatelessWidget {
           ),
         ),
         Flexible(
-          child: Center(
-            child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Padding(
-                  padding: const EdgeInsets.all(ForgeSpacing.inset),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: ForgeSpacing.sm,
-                    children: [
-                      Center(
-                        child: SizedBox.square(
-                          dimension: ForgeBrasaEditorial.stageBust,
-                          child: bust,
-                        ),
-                      ),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
+                constraints: BoxConstraints(
+                  minHeight: constraints.hasBoundedHeight
+                      ? constraints.maxHeight
+                      : 0,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Padding(
+                      padding: const EdgeInsets.all(ForgeSpacing.inset),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: ForgeSpacing.sm,
                         children: [
-                          Text(
-                            deadline!,
-                            style: ForgeTheme.label.copyWith(
-                              color: ForgeColors.ember,
-                              fontWeight: FontWeight.w600,
+                          Center(
+                            child: SizedBox.square(
+                              dimension: ForgeBrasaEditorial.stageBust,
+                              child: bust,
                             ),
                           ),
-                          Text(
-                            counter,
-                            style: ForgeTheme.label.copyWith(
-                              color: ForgeColors.muted,
-                            ),
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runSpacing: ForgeSpacing.xs,
+                            spacing: ForgeSpacing.sm,
+                            children: [
+                              Text(
+                                deadline!,
+                                style: ForgeTheme.label.copyWith(
+                                  color: ForgeColors.ember,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                counter,
+                                style: ForgeTheme.label.copyWith(
+                                  color: ForgeColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Semantics(
+                            header: true,
+                            child: Text(title, style: theme.headlineLarge),
+                          ),
+                          Text(question, style: theme.bodyMedium),
+                          if (details case final body?) body,
+                          ForgeButton(
+                            size: ForgeButtonSize.stage,
+                            label: primaryLabel,
+                            onPressed: onPrimary,
+                          ),
+                          ForgeButton(
+                            size: ForgeButtonSize.stage,
+                            style: ForgeButtonStyle.secondary,
+                            label: quietLabel,
+                            onPressed: onQuiet,
                           ),
                         ],
                       ),
-                      Semantics(
-                        header: true,
-                        child: Text(title, style: theme.headlineLarge),
-                      ),
-                      Text(question, style: theme.bodyMedium),
-                      if (details case final body?) body,
-                      ForgeButton(
-                        size: ForgeButtonSize.stage,
-                        label: primaryLabel,
-                        onPressed: onPrimary,
-                      ),
-                      ForgeButton(
-                        size: ForgeButtonSize.stage,
-                        style: ForgeButtonStyle.secondary,
-                        label: quietLabel,
-                        onPressed: onQuiet,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

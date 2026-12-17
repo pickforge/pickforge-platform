@@ -319,12 +319,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final button = find.byType(FilledButton);
+      final button = find.byType(ForgeButton);
       final paint = find.descendant(
         of: button,
         matching: find.byType(Material),
       );
       expect(tester.getSize(paint).height, height);
+      expect(tester.getSize(find.byType(FilledButton)).height, height);
       expect(tester.getSize(button).height, 48);
       await tester.tapAt(tester.getTopLeft(button) + const Offset(30, 1));
     }

@@ -88,6 +88,8 @@ class _ButtonState extends State<ForgeButton> {
         shape: circle ? const CircleBorder() : const StadiumBorder(),
         animationDuration: forgeDuration(context, ForgeMotion.state),
         overlayColor: Colors.transparent,
+        // The button draws its own focus ring; ignore an app theme's side.
+        side: BorderSide.none,
       ),
       child: circle
           ? Semantics(

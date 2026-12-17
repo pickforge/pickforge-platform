@@ -107,6 +107,68 @@ void main() {
     );
   });
 
+  testWidgets(
+    'Underline tabs announce each detail and move the line with selection',
+    (tester) async {
+      var index = 0;
+      Widget tabs({double scale = 1, bool reduced = false}) => host(
+        SizedBox(
+          width: 369,
+          child: StatefulBuilder(
+            builder: (context, setState) => ForgeUnderlineTabs(
+              segments: const [
+                ForgeUnderlineSegment('All', detail: '20 conversations'),
+                ForgeUnderlineSegment('Needs attention', detail: '3 requests'),
+                ForgeUnderlineSegment('Unread', detail: '4+ messages'),
+              ],
+              selectedIndex: index,
+              onChanged: (next) => setState(() => index = next),
+            ),
+          ),
+        ),
+        scale: scale,
+        reduced: reduced,
+      );
+      await tester.pumpWidget(tabs());
+      final line = find.descendant(
+        of: find.byType(AnimatedPositionedDirectional),
+        matching: find.byType(DecoratedBox),
+      );
+      final start = tester.getCenter(line);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('All, 20 conversations')),
+        isSemantics(isButton: true, isSelected: true, hasTapAction: true),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await tester.tap(find.text('3 requests'));
+      await tester.pump();
+      await tester.pump(ForgeMotion.state ~/ 2);
+      final middle = tester.getCenter(line);
+      await tester.pumpAndSettle();
+      expect(middle.dx, greaterThan(start.dx));
+      expect(middle.dx, lessThan(tester.getCenter(line).dx));
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('Needs attention, 3 requests'),
+        ),
+        isSemantics(isSelected: true, hasTapAction: true),
+      );
+      await tester.pumpWidget(tabs(scale: 2, reduced: true));
+      expect(
+        tester.getTopLeft(find.text('Needs attention')).dy,
+        greaterThan(tester.getBottomLeft(find.text('All')).dy),
+      );
+      await tester.tap(find.text('Unread'));
+      await tester.pump();
+      expect(
+        tester.getCenter(line).dy,
+        greaterThan(tester.getBottomLeft(find.text('4+ messages')).dy),
+      );
+      expect(index, 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Selector scrolls the chosen segment into view at 200% text', (
     tester,
   ) async {

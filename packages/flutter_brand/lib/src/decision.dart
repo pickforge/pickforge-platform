@@ -1,4 +1,4 @@
-import 'dart:math' show max, pi;
+import 'dart:math' show max, min, pi;
 
 import 'package:flutter/material.dart';
 
@@ -169,6 +169,304 @@ class ForgeMarbleSelector extends StatelessWidget {
       },
     ),
   );
+}
+
+class ForgeUnderlineSegment {
+  const ForgeUnderlineSegment(this.label, {required this.detail});
+  final String label;
+
+  /// Formatted by the caller, including any count unit or unknown state.
+  final String detail;
+}
+
+/// A quiet selector for filters with a second line of context.
+class ForgeUnderlineTabs extends StatelessWidget {
+  const ForgeUnderlineTabs({
+    super.key,
+    required this.segments,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
+
+  final List<ForgeUnderlineSegment> segments;
+  final int selectedIndex;
+
+  /// Null disables every tab.
+  final ValueChanged<int>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      assert(selectedIndex >= 0 && selectedIndex < segments.length);
+      final text = _TabText(context);
+      final layout = _UnderlineLayout.of(segments, constraints, text);
+      final stacked = layout.stacked;
+      final (start, bottom, lineWidth) = layout.line(selectedIndex);
+      final tabs = [
+        for (final (i, segment) in segments.indexed)
+          _UnderlineTab(
+            segment: segment,
+            slot: layout.slots[i],
+            text: text,
+            stacked: stacked,
+            selected: i == selectedIndex,
+            onTap: onChanged == null ? null : () => onChanged!(i),
+          ),
+      ];
+      final inset = min(
+        stacked ? ForgeSpacing.sm : ForgeSpacing.md,
+        lineWidth / 8,
+      );
+      return Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            stacked
+                ? Column(mainAxisSize: MainAxisSize.min, children: tabs)
+                : Row(mainAxisSize: MainAxisSize.min, children: tabs),
+            AnimatedPositionedDirectional(
+              key: ValueKey(stacked),
+              start: start + inset,
+              top: bottom - 2,
+              width: lineWidth - 2 * inset,
+              height: 2,
+              duration: forgeDuration(context, ForgeMotion.state),
+              curve: ForgeMotion.easeForge,
+              child: IgnorePointer(
+                child: _dimIfDisabled(
+                  onChanged != null,
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ForgeColors.marble,
+                      borderRadius: _pill,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// The tab text styles and how they measure in the current context.
+class _TabText {
+  _TabText(BuildContext context)
+    : scaler = MediaQuery.textScalerOf(context),
+      direction = Directionality.of(context),
+      label = ForgeTheme.label.copyWith(
+        inherit: false,
+        fontWeight: MediaQuery.boldTextOf(context)
+            ? FontWeight.bold
+            : FontWeight.w600,
+        height: 1.24,
+      ),
+      detail = ForgeTheme.label.copyWith(
+        inherit: false,
+        fontWeight: MediaQuery.boldTextOf(context)
+            ? FontWeight.bold
+            : FontWeight.w500,
+        fontSize: 11.5,
+        height: 1.24,
+        color: ForgeColors.muted,
+      );
+
+  final TextScaler scaler;
+  final TextDirection direction;
+  final TextStyle label;
+  final TextStyle detail;
+
+  Size measure(String text, TextStyle style, [double width = double.infinity]) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
+}
+
+typedef _TabSlot = ({double width, double height, double inset, bool inline});
+
+/// Where each tab and the underline go: side by side when every tab fits,
+/// otherwise stacked as a list.
+class _UnderlineLayout {
+  const _UnderlineLayout(this.stacked, this.slots);
+
+  factory _UnderlineLayout.of(
+    List<ForgeUnderlineSegment> segments,
+    BoxConstraints constraints,
+    _TabText text,
+  ) {
+    // Reserve each tab's own intrinsic width before sharing spare space.
+    final sizes = [
+      for (final s in segments)
+        (
+          text.measure(s.label, text.label),
+          text.measure(s.detail, text.detail),
+        ),
+    ];
+    final widths = [
+      for (final (a, b) in sizes)
+        max(
+          ForgeSpacing.touchTargetMin,
+          max(a.width, b.width).ceilToDouble() + ForgeSpacing.xs,
+        ),
+    ];
+    final total = widths.reduce((a, b) => a + b);
+    final width = constraints.hasBoundedWidth ? constraints.maxWidth : total;
+    if (total <= width) return _row(sizes, widths, width - total);
+    final available = max(0.0, width - 2 * ForgeSpacing.sm);
+    return _UnderlineLayout(true, [
+      for (final (i, s) in segments.indexed)
+        _stackedSlot(s, sizes[i], width, available, text),
+    ]);
+  }
+
+  final bool stacked;
+  final List<_TabSlot> slots;
+
+  static _UnderlineLayout _row(
+    List<(Size, Size)> sizes,
+    List<double> widths,
+    double spare,
+  ) {
+    final extra = spare / widths.length;
+    // Side by side, every tab takes the tallest tab's height so the
+    // underline sits on one baseline.
+    final height = _height(
+      sizes.map((s) => s.$1.height + s.$2.height).reduce(max) + ForgeSpacing.xs,
+    );
+    return _UnderlineLayout(false, [
+      for (final w in widths)
+        (
+          width: w + extra,
+          height: height,
+          inset: ForgeSpacing.xs / 2,
+          inline: false,
+        ),
+    ]);
+  }
+
+  static _TabSlot _stackedSlot(
+    ForgeUnderlineSegment segment,
+    (Size, Size) size,
+    double width,
+    double available,
+    _TabText text,
+  ) {
+    final (label, detail) = size;
+    final inline = label.width + detail.width + ForgeSpacing.xs <= available;
+    // A stacked row sizes to its own content. A narrow one puts the detail
+    // on its own line.
+    final content = inline
+        ? max(label.height, detail.height)
+        : text.measure(segment.label, text.label, available).height +
+              text.measure(segment.detail, text.detail, available).height +
+              ForgeSpacing.xs;
+    return (
+      width: width,
+      height: _height(content),
+      inset: ForgeSpacing.sm,
+      inline: inline,
+    );
+  }
+
+  static double _height(double content) => max(
+    ForgeSpacing.touchTargetMin,
+    content.ceilToDouble() + ForgeSpacing.md,
+  );
+
+  /// The selected tab's start, bottom edge and width.
+  (double, double, double) line(int index) {
+    var offset = 0.0;
+    for (final slot in slots.take(index)) {
+      offset += stacked ? slot.height : slot.width;
+    }
+    final slot = slots[index];
+    return stacked
+        ? (0, offset + slot.height, slot.width)
+        : (offset, slot.height, slot.width);
+  }
+}
+
+class _UnderlineTab extends StatelessWidget {
+  const _UnderlineTab({
+    required this.segment,
+    required this.slot,
+    required this.text,
+    required this.stacked,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ForgeUnderlineSegment segment;
+  final _TabSlot slot;
+  final _TabText text;
+  final bool stacked;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = Text(
+      segment.label,
+      style: text.label.copyWith(
+        color: selected ? ForgeColors.ink : ForgeColors.muted,
+      ),
+      textAlign: stacked ? TextAlign.start : TextAlign.center,
+    );
+    final value = Text(
+      segment.detail,
+      style: text.detail,
+      textAlign: stacked ? TextAlign.end : TextAlign.center,
+    );
+    final content = slot.inline
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [title, value],
+          )
+        : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: ForgeSpacing.xs,
+            children: stacked
+                ? [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: title,
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: value,
+                    ),
+                  ]
+                : [title, value],
+          );
+    return SizedBox(
+      width: slot.width,
+      height: slot.height,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        enabled: onTap != null,
+        label: '${segment.label}, ${segment.detail}',
+        child: _RingInkWell(
+          radius: BorderRadius.circular(ForgeRadii.focus),
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: slot.inset),
+              child: content,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MarbleSegmentTile extends StatefulWidget {

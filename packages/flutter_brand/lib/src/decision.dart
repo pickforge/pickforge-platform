@@ -242,6 +242,15 @@ class ForgeUnderlineTabs extends StatelessWidget {
       final width = constraints.hasBoundedWidth ? constraints.maxWidth : total;
       final stacked = total > width;
       final extra = (width - total) / segments.length;
+      // Side by side, every tab takes the tallest tab's height so the
+      // underline sits on one baseline.
+      final rowHeight = max(
+        target,
+        (sizes.map((s) => s.$1.height + s.$2.height).reduce(max) +
+                    ForgeSpacing.xs)
+                .ceilToDouble() +
+            ForgeSpacing.md,
+      );
       final children = <Widget>[];
       double offset = 0;
       double start = 0;
@@ -261,11 +270,12 @@ class ForgeUnderlineTabs extends StatelessWidget {
           style: label.copyWith(
             color: selected ? ForgeColors.ink : ForgeColors.muted,
           ),
+          textAlign: stacked ? TextAlign.start : TextAlign.center,
         );
         final value = Text(
           segment.detail,
           style: detail,
-          textAlign: TextAlign.end,
+          textAlign: stacked ? TextAlign.end : TextAlign.center,
         );
         // A narrow stacked row can put the detail on its own line.
         final content = inline
@@ -293,19 +303,15 @@ class ForgeUnderlineTabs extends StatelessWidget {
                     value,
                 ],
               );
-        double contentHeight;
-        if (inline) {
-          contentHeight = max(labelSize.height, detailSize.height);
-        } else if (stacked) {
-          contentHeight =
-              measure(segment.label, label, available).height +
-              measure(segment.detail, detail, available).height +
-              ForgeSpacing.xs;
-        } else {
-          contentHeight =
-              labelSize.height + detailSize.height + ForgeSpacing.xs;
-        }
-        final h = max(target, contentHeight.ceilToDouble() + ForgeSpacing.md);
+        // A stacked row sizes to its own content.
+        final stackedHeight = inline
+            ? max(labelSize.height, detailSize.height)
+            : measure(segment.label, label, available).height +
+                  measure(segment.detail, detail, available).height +
+                  ForgeSpacing.xs;
+        final h = stacked
+            ? max(target, stackedHeight.ceilToDouble() + ForgeSpacing.md)
+            : rowHeight;
         if (selected) {
           start = stacked ? 0 : offset;
           bottom = stacked ? offset + h : h;
@@ -349,7 +355,7 @@ class ForgeUnderlineTabs extends StatelessWidget {
             AnimatedPositionedDirectional(
               key: ValueKey(stacked),
               start: start + inset,
-              top: bottom - 3,
+              top: bottom - 2,
               width: lineWidth - 2 * inset,
               height: 2,
               duration: forgeDuration(context, ForgeMotion.state),

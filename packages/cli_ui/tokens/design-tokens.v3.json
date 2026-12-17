@@ -31,7 +31,7 @@
     "selection": { "value": "#51423B", "cssVar": "--color-selection", "role": "Selected conversation, active row highlight (warm bronze selection)" },
     "ink": { "value": "#F2F2F3", "cssVar": "--color-ink", "aliases": ["--color-text"], "role": "Primary text (off-white, never #FFFFFF)" },
     "body": { "value": "#DFDCDD", "cssValue": "color-mix(in srgb, var(--color-ink) 65%, var(--color-muted))", "cssVar": "--color-body", "role": "Reading paragraphs and secondary prose on dark ground" },
-    "muted": { "value": "#BDB6B1", "cssVar": "--color-muted", "role": "Secondary text, mono labels, placeholders, timestamps (warm sand)" },
+    "muted": { "value": "#BDB6B1", "cssVar": "--color-muted", "role": "Secondary text, Geist labels and values, placeholders, timestamps (warm sand)" },
     "hairline": { "value": "rgba(255, 255, 255, 0.10)", "cssVar": "--color-hairline", "role": "Structural line only (such as a foldable hinge)" },
     "marble": { "value": "#E9E6DF", "cssVar": "--color-marble", "role": "Bust pixels, Lasca and icon marble, user bubbles, primary buttons" },
     "onMarble": { "value": "#0A0A0B", "cssVar": "--color-on-marble", "role": "Text and icons on marble" },
@@ -72,7 +72,7 @@
     { "id": "on-marble-on-marble", "fg": "onMarble", "bg": "marble", "minContrast": 14.0, "use": "Primary button labels, selected filter text, user bubbles" },
     { "id": "ink-on-surface1", "fg": "ink", "bg": "surface1", "minContrast": 11.5, "use": "Elevated rails, pinned tiles and sheets" },
     { "id": "ink-on-surface2", "fg": "ink", "bg": "surface2", "minContrast": 10.5, "use": "Secondary controls, command pills, bot bubbles" },
-    { "id": "muted-on-surface2", "fg": "muted", "bg": "surface2", "minContrast": 5.5, "use": "Prompt prefixes and helper mono text inside surface2" },
+    { "id": "muted-on-surface2", "fg": "muted", "bg": "surface2", "minContrast": 5.5, "use": "Prompt prefixes and helper text inside surface2" },
     { "id": "ink-on-group", "fg": "ink", "bg": "group", "minContrast": 8.5, "use": "Grouped rows and nested cards" },
     { "id": "ink-on-field", "fg": "ink", "bg": "field", "minContrast": 8.5, "use": "Composers and input fields" },
     { "id": "muted-on-field", "fg": "muted", "bg": "field", "minContrast": 4.5, "use": "Placeholders inside composers and text inputs" },
@@ -84,7 +84,7 @@
     { "id": "error-on-ground", "fg": "error", "bg": "ground", "minContrast": 5.5, "use": "Calm semantic error text on app ground" }
   ],
   "statusRoles": {
-    "idle": { "foreground": "muted", "ember": false, "labelRule": "Quiet mono label or no indicator; never lit" },
+    "idle": { "foreground": "muted", "ember": false, "labelRule": "Quiet Geist label or no indicator; never lit" },
     "working": { "foreground": "ink", "ember": false, "labelRule": "Progress bar in marble or animated thinking portrait with thin rim; single ember only when active focus" },
     "success": { "foreground": "marble", "ember": false, "labelRule": "Plain status word plus marble seal or check glyph; no traffic-light green" },
     "attention": { "foreground": "ember", "ember": true, "labelRule": "Single orange focus on screen plus explicit action label" },
@@ -128,7 +128,7 @@
     },
     "tracking": {
       "display": { "cssVar": "--tracking-display", "value": "-0.012em", "role": "Display headlines (GFS Didot)" },
-      "section": { "cssVar": "--tracking-section", "aliases": ["--tracking-widest"], "value": "0.08em", "role": "Uppercase Geist section labels (10-11px)" }
+      "section": { "cssVar": "--tracking-section", "aliases": ["--tracking-widest"], "value": "0.08em", "role": "Uppercase Geist section labels (11px web, 11sp app)" }
     },
     "webScale": {
       "heroDisplay": { "family": "display", "weight": 400, "size": "clamp(38px, 6.3vw, 84px)", "lineHeight": 1.03, "tracking": "-0.012em" },

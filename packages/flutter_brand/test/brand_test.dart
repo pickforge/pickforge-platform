@@ -525,6 +525,236 @@ void main() {
       tester.platformDispatcher.clearTextScaleFactorTestValue();
     },
   );
+  test('Living marble relief frames headgear, keeps resting 0 fps, and respects reduced motion', () {
+    // Synthetic bust with a high crest (top y=4) and clear black margins.
+    const sw = 44;
+    const sh = 52;
+    final pixels = Uint8List(sw * sh);
+    for (var y = 4; y < 48; y++) {
+      for (var x = 10; x < 34; x++) {
+        pixels[y * sw + x] = (x > 26 ? 120 : 210);
+      }
+    }
+    final surface = ForgeStatueSurface.fromGrayscale(
+      pixels: pixels,
+      srcWidth: sw,
+      srcHeight: sh,
+      targetWidth: 32,
+      targetHeight: 32,
+      eyes: const [Offset(19, 18), Offset(26, 19)],
+    );
+    expect(surface.eyesNorm, hasLength(2));
+    // Crest near the top must survive square avatar framing.
+    expect(surface.alpha[3 * 32 + 16], greaterThan(0.5));
+    // Outside silhouette stays transparent.
+    expect(surface.alpha[0], 0);
+
+    final idleRgba = renderForgeStatueReliefRgba(
+      surface: surface,
+      light: ForgeStatueMotion.lightFor(
+        state: ForgeBustState.idle,
+        timeSeconds: 0,
+        reduced: false,
+      ),
+      marble: ForgeColors.marble,
+      ember: ForgeColors.ember,
+    );
+    final activeRgba = renderForgeStatueReliefRgba(
+      surface: surface,
+      light: ForgeStatueMotion.lightFor(
+        state: ForgeBustState.needsYou,
+        timeSeconds: 0,
+        reduced: false,
+      ),
+      marble: ForgeColors.marble,
+      ember: ForgeColors.ember,
+    );
+    expect(idleRgba[3], 0);
+    // Premultiplied alpha invariant: every RGB byte must stay <= alpha.
+    for (var i = 0; i < idleRgba.length; i += 4) {
+      final a = idleRgba[i + 3];
+      expect(idleRgba[i], lessThanOrEqualTo(a));
+      expect(idleRgba[i + 1], lessThanOrEqualTo(a));
+      expect(idleRgba[i + 2], lessThanOrEqualTo(a));
+    }
+    // Missing eyes omit gaze instead of guessing wrong positions.
+    final noEyes = ForgeStatueSurface.fromGrayscale(
+      pixels: pixels,
+      srcWidth: sw,
+      srcHeight: sh,
+      targetWidth: 32,
+      targetHeight: 32,
+    );
+    expect(noEyes.eyesNorm, isEmpty);
+    // Active forge bounce adds warmth on the right silhouette edge compared to idle.
+    var rightEmberDelta = 0;
+    for (var y = 8; y < 24; y++) {
+      for (var x = 16; x < 31; x++) {
+        final i = (y * 32 + x) * 4;
+        if (activeRgba[i + 3] > 128 &&
+            activeRgba[i] - activeRgba[i + 2] >
+                idleRgba[i] - idleRgba[i + 2] + 20) {
+          rightEmberDelta++;
+        }
+      }
+    }
+    expect(rightEmberDelta, greaterThan(0));
+
+    // Resting states never tick; active states tick; completion settles back to 0 fps.
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.idle,
+        age: Duration.zero,
+        reduced: false,
+      ),
+      isFalse,
+    );
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.sleeping,
+        age: Duration.zero,
+        reduced: false,
+      ),
+      isFalse,
+    );
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.thinking,
+        age: Duration.zero,
+        reduced: false,
+      ),
+      isTrue,
+    );
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.idle,
+        age: const Duration(milliseconds: 200),
+        reduced: false,
+        completing: true,
+      ),
+      isTrue,
+    );
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.idle,
+        age: ForgeStatueMotion.completionDuration,
+        reduced: false,
+        completing: true,
+      ),
+      isFalse,
+    );
+    // Reduced motion stops ticking while preserving static orbital cue when working.
+    expect(
+      ForgeStatueMotion.needsTick(
+        state: ForgeBustState.thinking,
+        age: Duration.zero,
+        reduced: true,
+      ),
+      isFalse,
+    );
+    final redWork = ForgeStatueMotion.sample(
+      state: ForgeBustState.thinking,
+      age: Duration.zero,
+      time: const Duration(seconds: 2),
+      reduced: true,
+    );
+    expect(redWork.showOrbit, isTrue);
+    expect(redWork.angleDeg, 0);
+  });
+
+  testWidgets(
+    'ForgeLivingStatue rests at 0 fps, pauses offscreen, plays completion once, and stops under reduced motion',
+    (tester) async {
+      const sw = 40;
+      const sh = 48;
+      final pixels = Uint8List(sw * sh);
+      for (var y = 4; y < 44; y++) {
+        for (var x = 8; x < 32; x++) {
+          pixels[y * sw + x] = 190;
+        }
+      }
+      final surface = ForgeStatueSurface.fromGrayscale(
+        pixels: pixels,
+        srcWidth: sw,
+        srcHeight: sh,
+        targetWidth: 56,
+        targetHeight: 56,
+        eyes: const [Offset(17, 18), Offset(24, 18)],
+      );
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+
+      Future<void> pumpStatue({
+        required ForgeBustState state,
+        bool reduced = false,
+      }) async {
+        await tester.pumpWidget(
+          host(
+            SingleChildScrollView(
+              controller: scroll,
+              child: Column(
+                children: [
+                  ForgeLivingStatue(
+                    surface: surface,
+                    size: const Size.square(56),
+                    state: state,
+                    hasAttentionCue: true,
+                  ),
+                  const SizedBox(height: 1200),
+                ],
+              ),
+            ),
+            reduced: reduced,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+      }
+
+      RenderLivingStatue render() => tester.renderObject<RenderLivingStatue>(
+        find.byWidgetPredicate(
+          (w) => w.runtimeType.toString() == '_LivingStatueLeaf',
+        ),
+      );
+
+      // Resting idle stays at 0 fps.
+      await pumpStatue(state: ForgeBustState.idle);
+      final r = render();
+      expect(r.isTicking, isFalse);
+      final idleBefore = r.tickCount;
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(r.tickCount, idleBefore);
+
+      // Active thinking ticks smoothly while visible and pauses offscreen.
+      await pumpStatue(state: ForgeBustState.thinking);
+      expect(r.isTicking, isTrue);
+      final workBefore = r.tickCount;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(r.tickCount, greaterThan(workBefore));
+
+      scroll.jumpTo(400);
+      await tester.pump();
+      await tester.pump();
+      expect(r.isTicking, isFalse);
+
+      scroll.jumpTo(0);
+      await tester.pump();
+      await tester.pump();
+      expect(r.isTicking, isTrue);
+
+      // Returning active -> idle triggers one-shot completion beat, then locks at 0 fps.
+      await pumpStatue(state: ForgeBustState.idle);
+      expect(r.isCompleting, isTrue);
+      expect(r.isTicking, isTrue);
+      await tester.pump(const Duration(milliseconds: 1000));
+      expect(r.isCompleting, isFalse);
+      expect(r.isTicking, isFalse);
+
+      // Reduced motion never ticks even while active.
+      await pumpStatue(state: ForgeBustState.thinking, reduced: true);
+      expect(r.isTicking, isFalse);
+    },
+  );
 }
 
 void setUpVisibility() {

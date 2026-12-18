@@ -60,22 +60,6 @@
         "@earendil-works/pi-coding-agent",
       ],
     },
-    "packages/review-tutor": {
-      "name": "@pickforge/review-tutor",
-      "version": "0.14.5",
-      "bin": {
-        "review-tutor": "dist/bin.js",
-      },
-      "devDependencies": {
-        "@earendil-works/pi-coding-agent": "^1.8.0",
-      },
-      "peerDependencies": {
-        "@earendil-works/pi-coding-agent": ">=0.83.0",
-      },
-      "optionalPeers": [
-        "@earendil-works/pi-coding-agent",
-      ],
-    },
     "packages/sync": {
       "name": "@pickforge/sync",
       "version": "0.14.1",
@@ -284,8 +268,6 @@
     "@pickforge/flags": ["@pickforge/flags@workspace:packages/flags"],
 
     "@pickforge/pickcheck": ["@pickforge/pickcheck@workspace:packages/pickcheck"],
-
-    "@pickforge/review-tutor": ["@pickforge/review-tutor@workspace:packages/review-tutor"],
 
     "@pickforge/sync": ["@pickforge/sync@workspace:packages/sync"],
 

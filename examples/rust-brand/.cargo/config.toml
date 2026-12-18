@@ -1,0 +1,2 @@
+[env]
+FONTCONFIG_FILE = { value = "gallery-fonts.conf", relative = true }

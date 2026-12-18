@@ -802,6 +802,7 @@ void main() {
   testWidgets(
     'ForgeLivingStatue rests at 0 fps, pauses offscreen, plays completion once, and stops under reduced motion',
     (tester) async {
+      addTearDown(clearSharedForgeStatueReliefs);
       const sw = 40;
       const sh = 48;
       final pixels = Uint8List(sw * sh);

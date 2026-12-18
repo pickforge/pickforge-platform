@@ -593,10 +593,76 @@ void main() {
       expect(find.text('Selected'), findsNothing);
     },
   );
+  testWidgets('Gallery opens the narrow picker and resets only the sample', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 780);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const Gallery());
+    expect(find.text('ForgeButton'), findsOneWidget);
+    await tester.tap(find.text('All components'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(17));
+    await tester.ensureVisible(find.text('Expandable row'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Expandable row'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Review the title'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgeExpandableRow), findsOneWidget);
+    expect(find.textContaining('Review the title'), findsNothing);
+  });
+
+  testWidgets(
+    'Gallery reveals a deep link and keeps motion settings across components',
+    (tester) async {
+      await tester.pumpWidget(const Gallery(initialComponent: 'lasca'));
+      await tester.pump();
+      expect(find.text('Lasca').hitTestable(), findsNWidgets(2));
+      await tester.tap(find.text('Reduce motion'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Text field'));
+      await tester.pump();
+      await tester.tap(find.text('Text field'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ForgeMarbleToggle>(find.byType(ForgeMarbleToggle)).value,
+        isTrue,
+      );
+      await tester.tap(find.text('Validate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a title'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Meeting notes');
+      await tester.pumpAndSettle();
+      expect(find.text('Valid title'), findsOneWidget);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final (width, scale) in [
+        (390.0, 1.0),
+        (1000.0, 1.0),
+        (1000.0, 2.0),
+      ]) {
+        tester.view.physicalSize = Size(width, 800);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpAndSettle();
+        expect(find.text('Meeting notes'), findsOneWidget);
+        expect(find.text('Valid title'), findsOneWidget);
+      }
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Meeting notes'), findsNothing);
+    },
+  );
+
   testWidgets('Gallery cancels in place and clears progress on a new case', (
     tester,
   ) async {
-    await tester.pumpWidget(const Gallery());
+    await tester.pumpWidget(const Gallery(initialCase: 'normal'));
     final row = find.text('Lalia Large');
     final position = tester.getTopLeft(row);
     final action = tester

@@ -4,8 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pickforge_brand/pickforge_brand.dart';
 
-void main() =>
-    runApp(Gallery(initialCase: Uri.base.queryParameters['scenario']));
+import 'catalogue.dart';
+
+void main() {
+  final query = Uri.base.queryParameters;
+  runApp(
+    Gallery(
+      initialCase: query['scenario'],
+      initialComponent: query['component'],
+    ),
+  );
+}
 
 enum _Scenario {
   normal('Daily use'),
@@ -18,7 +27,8 @@ enum _Scenario {
 }
 
 class Gallery extends StatefulWidget {
-  const Gallery({super.key, this.initialCase});
+  const Gallery({super.key, this.initialCase, this.initialComponent});
+  final String? initialComponent;
   final String? initialCase;
   @override
   State<Gallery> createState() => _GalleryState();
@@ -26,15 +36,95 @@ class Gallery extends StatefulWidget {
 
 class _GalleryState extends State<Gallery> {
   bool reduced = false;
-  late bool approved = widget.initialCase == 'approved';
+  late int section = switch (widget.initialCase) {
+    'approved' => 2,
+    null => 0,
+    _ => 1,
+  };
+  late GalleryItem item = GalleryItem.values.firstWhere(
+    (entry) => entry.name == widget.initialComponent,
+    orElse: () => GalleryItem.button,
+  );
   late _Scenario scenario = _Scenario.values.firstWhere(
     (item) => item.name == widget.initialCase,
     orElse: () => _Scenario.normal,
   );
   int replay = 0;
 
+  Widget toolbar(BuildContext context) {
+    final shortLabels = MediaQuery.textScalerOf(context).scale(15) > 22;
+    final sections = ForgeMarbleSelector(
+      segments: [
+        ForgeMarbleSegment(
+          shortLabels ? 'UI kit' : 'Components',
+          count: MediaQuery.sizeOf(context).width >= 820
+              ? GalleryItem.values.length
+              : null,
+        ),
+        ForgeMarbleSegment(shortLabels ? 'Tests' : 'In testing'),
+        ForgeMarbleSegment(shortLabels ? 'Ready' : 'Approved'),
+      ],
+      selectedIndex: section,
+      onChanged: (value) => setState(() => section = value),
+    );
+    final controls = Row(
+      children: [
+        Expanded(
+          child: ExcludeSemantics(
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: () => setState(() => reduced = !reduced),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: ForgeSpacing.touchTargetMin,
+                ),
+                child: const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Reduce motion'),
+                ),
+              ),
+            ),
+          ),
+        ),
+        ForgeMarbleToggle(
+          label: 'Reduce motion',
+          value: reduced,
+          onChanged: (value) => setState(() => reduced = value),
+        ),
+        const SizedBox(width: ForgeSpacing.sm),
+        ForgeButton(
+          label: 'Reset',
+          style: ForgeButtonStyle.secondary,
+          onPressed: () => setState(() => replay++),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 780 &&
+            MediaQuery.textScalerOf(context).scale(15) < 21) {
+          return Row(
+            children: [
+              Expanded(child: sections),
+              const SizedBox(width: ForgeSpacing.xxxl),
+              SizedBox(width: 308, child: controls),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            sections,
+            const SizedBox(height: ForgeSpacing.sm),
+            controls,
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
+    title: 'Pickforge Flutter',
     debugShowCheckedModeBanner: false,
     theme: const ForgeTheme().data,
     builder: (context, child) => MediaQuery(
@@ -48,66 +138,31 @@ class _GalleryState extends State<Gallery> {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 880),
+            constraints: const BoxConstraints(maxWidth: 1160),
             child: Padding(
               padding: const EdgeInsets.all(ForgeSpacing.inset),
               child: Column(
                 children: [
-                  ForgeMarbleSelector(
-                    segments: const [
-                      ForgeMarbleSegment('In testing'),
-                      ForgeMarbleSegment('Approved'),
-                    ],
-                    selectedIndex: approved ? 1 : 0,
-                    onChanged: (index) => setState(() => approved = index == 1),
-                  ),
-                  const SizedBox(height: ForgeSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ExcludeSemantics(
-                          child: InkWell(
-                            canRequestFocus: false,
-                            onTap: () => setState(() => reduced = !reduced),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minHeight: ForgeSpacing.touchTargetMin,
-                              ),
-                              child: const Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text('Reduce motion'),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      ForgeMarbleToggle(
-                        label: 'Reduce motion',
-                        value: reduced,
-                        onChanged: (value) => setState(() => reduced = value),
-                      ),
-                      const SizedBox(width: ForgeSpacing.sm),
-                      ForgeButton(
-                        label: 'Reset',
-                        style: ForgeButtonStyle.secondary,
-                        onPressed: () => setState(() => replay++),
-                      ),
-                    ],
-                  ),
+                  Builder(builder: toolbar),
                   const SizedBox(height: ForgeSpacing.lg),
                   Expanded(
-                    child: approved
-                        ? ForgeTwoPane(
-                            key: ValueKey(replay),
-                            list: const _Conversations(),
-                            detail: const _Models(),
-                          )
-                        : _Models(
-                            key: ValueKey(replay),
-                            scenario: scenario,
-                            onScenario: (value) =>
-                                setState(() => scenario = value),
-                          ),
+                    child: switch (section) {
+                      0 => Catalogue(
+                        item: item,
+                        replay: replay,
+                        select: (next) => setState(() => item = next),
+                      ),
+                      1 => _Models(
+                        key: ValueKey(replay),
+                        scenario: scenario,
+                        onScenario: (value) => setState(() => scenario = value),
+                      ),
+                      _ => ForgeTwoPane(
+                        key: ValueKey(replay),
+                        list: const _Conversations(),
+                        detail: const _Models(),
+                      ),
+                    },
                   ),
                 ],
               ),

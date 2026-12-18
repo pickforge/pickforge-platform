@@ -9,3 +9,6 @@ dependencies:
     path: ..
 flutter:
   uses-material-design: true
+  assets:
+    - assets/bust-caliope.jpg
+    - assets/bust-caliope-falando.jpg

@@ -8,3 +8,4 @@ Use the planned paths before editing. Run `lessons.py route --base origin/main` 
 | [sync](sync.md) | Changing settings sync, validation or timestamp ordering |
 | [accounts](accounts.md) | Changing identity, checkout, account lifecycle or metered requests |
 | [chrome](chrome.md) | Changing titlebar slots or window dragging |
+| [Flutter](flutter.md) | Changing responsive Flutter layouts |

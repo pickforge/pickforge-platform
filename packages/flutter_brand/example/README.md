@@ -1,6 +1,21 @@
 # Flutter interaction gallery
 
 From this directory, run `fvm flutter run -d web-server --web-hostname 127.0.0.1 --web-port 7357`.
+Open the [component gallery](http://127.0.0.1:7357/). Use the sidebar or **All components** on small screens. Reset restores the current example. Reduce motion keeps its state.
+
+| Group | Live examples |
+| --- | --- |
+| Controls | [Buttons](http://127.0.0.1:7357/?component=button), [Text field](http://127.0.0.1:7357/?component=field), [Toggle](http://127.0.0.1:7357/?component=toggle) |
+| Navigation | [Segmented selector](http://127.0.0.1:7357/?component=selector), [Underline tabs](http://127.0.0.1:7357/?component=tabs), [Two panes](http://127.0.0.1:7357/?component=panes) |
+| Lists | [Row](http://127.0.0.1:7357/?component=row), [Expandable row](http://127.0.0.1:7357/?component=expandable), [Model row](http://127.0.0.1:7357/?component=model) |
+| Feedback | [Progress](http://127.0.0.1:7357/?component=progress), [Step track](http://127.0.0.1:7357/?component=steps), [Retry](http://127.0.0.1:7357/?component=retry) |
+| Decisions | [Panel](http://127.0.0.1:7357/?component=panel), [Decision stage](http://127.0.0.1:7357/?component=decision) |
+| Artwork | [Portrait](http://127.0.0.1:7357/?component=portrait), [Living statue](http://127.0.0.1:7357/?component=statue), [Lasca](http://127.0.0.1:7357/?component=lasca) |
+
+The portrait and statue use the [Calliope images](https://github.com/pickforge/branding-visual/tree/6a1b1f78161ec9b8e6fb75db146ade498c5565ce/assets/v3/busts/sm) bundled with this example. They work offline.
+
+## Simulated download
+
 Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The example uses the local brand package. Timers simulate the download. No model or account is needed.
 
 | Entry | Try |
@@ -10,5 +25,3 @@ Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The e
 | [Wi-Fi loss](http://127.0.0.1:7357/?scenario=block) | Continue at 50% or cancel. |
 | [Failure](http://127.0.0.1:7357/?scenario=fail) | Retry after the simulated disconnect at 80%. |
 | [Approved](http://127.0.0.1:7357/?scenario=approved) | Try the existing two-pane example with setup, pause, recovery and portraits. |
-
-Reset restarts the selected example. Reduce motion keeps the same steps. Use the links above to share a starting point.

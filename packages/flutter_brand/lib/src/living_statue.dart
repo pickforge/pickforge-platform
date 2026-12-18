@@ -285,7 +285,7 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
     final surface = key.$1
         ? _view.speakingSurface ?? _view.surface
         : _view.surface;
-    final sharedKey = (surface, _view.marble, _view.ember, key);
+    final sharedKey = (surface, _view.marble, _view.ember, _view.reduced, key);
     final shared = _SharedRelief.take(sharedKey);
     if (shared != null) {
       _cachePut(key, shared);
@@ -443,6 +443,9 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
   }
 
   @override
+  void didHaveMemoryPressure() => _SharedRelief.clear();
+
+  @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     WidgetsBinding.instance.addObserver(this);
@@ -472,7 +475,13 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
   }
 }
 
-typedef _ReliefKey = (ForgeStatueSurface, Color, Color, (bool, int, int, int));
+typedef _ReliefKey = (
+  ForgeStatueSurface,
+  Color,
+  Color,
+  bool,
+  (bool, int, int, int),
+);
 
 /// Shaded relief images shared by every statue. A bust that mounts again, a
 /// row that scrolls back in, or a second bust of the same bot reuses the
@@ -480,6 +489,8 @@ typedef _ReliefKey = (ForgeStatueSurface, Color, Color, (bool, int, int, int));
 /// clone, so eviction here never disposes an image on screen.
 abstract final class _SharedRelief {
   static const _byteLimit = 24 << 20;
+  // Each entry also keeps its surface alive, so the count stays bounded too.
+  static const _entryLimit = 64;
   static final _images = <_ReliefKey, ui.Image>{};
   static int _bytes = 0;
 
@@ -493,6 +504,7 @@ abstract final class _SharedRelief {
   }
 
   static void put(_ReliefKey key, ui.Image image) {
+    if (_sizeOf(image) > _byteLimit) return;
     final old = _images.remove(key);
     if (old != null) {
       _bytes -= _sizeOf(old);
@@ -500,10 +512,22 @@ abstract final class _SharedRelief {
     }
     _images[key] = image.clone();
     _bytes += _sizeOf(image);
-    while (_bytes > _byteLimit && _images.length > 1) {
+    while (_bytes > _byteLimit || _images.length > _entryLimit) {
       final evicted = _images.remove(_images.keys.first)!;
       _bytes -= _sizeOf(evicted);
       evicted.dispose();
     }
   }
+
+  static void clear() {
+    for (final image in _images.values) {
+      image.dispose();
+    }
+    _images.clear();
+    _bytes = 0;
+  }
 }
+
+/// Drops the shaded reliefs that statues share, for tests and low memory.
+@visibleForTesting
+void clearSharedForgeStatueReliefs() => _SharedRelief.clear();

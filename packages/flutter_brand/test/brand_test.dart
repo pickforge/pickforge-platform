@@ -765,12 +765,12 @@ void main() {
         targetHeight: 56,
         eyes: const [Offset(17, 18), Offset(24, 18)],
       );
-      Future<void> pumpBusts(int count) async {
+      Future<void> pumpBusts(List<int> keys) async {
         await tester.pumpWidget(
           host(
             Column(
               children: [
-                for (var i = 0; i < count; i++)
+                for (final i in keys)
                   ForgeLivingStatue(
                     key: ValueKey(i),
                     surface: surface,
@@ -788,12 +788,12 @@ void main() {
 
       // The first bust shades the relief and the second takes a clone.
       // Dropping the first must not dispose the image the second paints.
-      await pumpBusts(1);
-      await pumpBusts(2);
-      await pumpBusts(1);
-      await pumpBusts(2);
+      await pumpBusts([0]);
+      await pumpBusts([0, 1]);
+      await pumpBusts([1]);
+      await pumpBusts([1, 2]);
       clearSharedForgeStatueReliefs();
-      await pumpBusts(1);
+      await pumpBusts([2]);
       expect(tester.takeException(), isNull);
       expect(find.byType(ForgeLivingStatue), findsOneWidget);
     },

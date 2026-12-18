@@ -443,9 +443,6 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
   }
 
   @override
-  void didHaveMemoryPressure() => _SharedRelief.clear();
-
-  @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
     WidgetsBinding.instance.addObserver(this);
@@ -493,6 +490,9 @@ abstract final class _SharedRelief {
   static const _entryLimit = 64;
   static final _images = <_ReliefKey, ui.Image>{};
   static int _bytes = 0;
+  // Listens only while reliefs are kept, even when no statue is mounted.
+  static final _pressure = _ReliefPressure();
+  static bool _listening = false;
 
   static int _sizeOf(ui.Image image) => image.width * image.height * 4;
 
@@ -512,6 +512,10 @@ abstract final class _SharedRelief {
     }
     _images[key] = image.clone();
     _bytes += _sizeOf(image);
+    if (!_listening) {
+      WidgetsBinding.instance.addObserver(_pressure);
+      _listening = true;
+    }
     while (_bytes > _byteLimit || _images.length > _entryLimit) {
       final evicted = _images.remove(_images.keys.first)!;
       _bytes -= _sizeOf(evicted);
@@ -525,7 +529,16 @@ abstract final class _SharedRelief {
     }
     _images.clear();
     _bytes = 0;
+    if (_listening) {
+      WidgetsBinding.instance.removeObserver(_pressure);
+      _listening = false;
+    }
   }
+}
+
+final class _ReliefPressure with WidgetsBindingObserver {
+  @override
+  void didHaveMemoryPressure() => _SharedRelief.clear();
 }
 
 /// Drops the shaded reliefs that statues share, for tests and low memory.

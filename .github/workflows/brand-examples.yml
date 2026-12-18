@@ -1,0 +1,46 @@
+name: Brand galleries
+
+on:
+  pull_request:
+    paths:
+      - "examples/web-brand/**"
+      - "examples/rust-brand/**"
+      - "packages/brand/**"
+      - "packages/ui_tokens/**"
+      - "packages/flutter_brand/example/assets/**"
+      - "packages/flutter_brand/assets/fonts/**"
+      - ".github/workflows/brand-examples.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd packages/brand build
+      - working-directory: examples/web-brand
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+  gtk:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: examples/rust-brand
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked

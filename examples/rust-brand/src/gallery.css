@@ -1,6 +1,7 @@
 window { background: @pf_ground; color: @pf_ink; font: 15px "Pickforge Geist", "Geist", sans-serif; }
 headerbar { background: @pf_ground; color: @pf_ink; box-shadow: none; }
 .page { padding: 18px; }
+separator.vertical { min-width: 1px; background: alpha(@pf_ink, 0.1); }
 .rail { padding: 0 8px 16px 0; }
 .caption { color: @pf_muted; font-size: 11px; letter-spacing: 0.88px; font-weight: 500; }
 .rail .caption { padding-left: 12px; }
@@ -43,13 +44,18 @@ button:disabled, switch:disabled { opacity: 0.5; }
 button:focus-visible, entry:focus-within, switch:focus-visible { outline: 2px solid @pf_ember; outline-offset: 2px; }
 button.nav { border-radius: 14px; padding: 0 12px; min-height: 48px; font-size: 16px; font-weight: 400; background: transparent; }
 button.nav:hover, button.nav:checked { background: @pf_selection; color: @pf_ink; }
+.segments { background: @pf_surface; border-radius: 999px; }
+.segments button { padding: 0 8px; font-size: 13px; font-weight: 500; color: @pf_muted; background: transparent; }
+.segments button:checked { background: @pf_marble; color: @pf_on_marble; }
+.segments button:focus-visible { outline-offset: -3px; }
 .tabs button { background: transparent; color: @pf_muted; border-radius: 0; padding: 8px 14px; border-bottom: 2px solid transparent; }
 .tabs button:checked { border-color: @pf_marble; color: @pf_ink; }
 entry { background: @pf_field; padding: 0 16px; min-height: 48px; border-radius: 14px; }
 entry placeholder { color: @pf_muted; }
-switch { padding: 4px; min-height: 22px; min-width: 44px; }
-switch slider { background: @pf_marble; border: none; min-width: 22px; min-height: 22px; }
-switch:checked slider { background: @pf_on_marble; }
+switch { padding: 3px; min-height: 20px; min-width: 38px; margin: 0 2px; }
+switch:not(:checked) { background: @pf_group; }
+switch slider { background: @pf_muted; border: none; min-width: 20px; min-height: 20px; }
+switch:checked slider { background: @pf_ground; }
 switch image { opacity: 0; }
 progressbar trough, progressbar progress { min-height: 8px; min-width: 2px; margin: 0; }
 progressbar.blocked progress { background: @pf_error; }

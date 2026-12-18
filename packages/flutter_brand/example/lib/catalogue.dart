@@ -73,7 +73,7 @@ class Catalogue extends StatelessWidget {
             ),
             child: Text(
               entry.group.toUpperCase(),
-              style: ForgeTheme.sectionLabel,
+              style: ForgeTheme.sectionLabel.copyWith(color: ForgeColors.muted),
             ),
           ),
         ListTile(
@@ -118,7 +118,10 @@ class Catalogue extends StatelessWidget {
           spacing: ForgeSpacing.sm,
           runSpacing: ForgeSpacing.xs,
           children: [
-            Text(item.widgetName, style: ForgeTheme.code),
+            Text(
+              item.widgetName,
+              style: ForgeTheme.code.copyWith(color: ForgeColors.muted),
+            ),
             Wrap(
               spacing: ForgeSpacing.sm,
               crossAxisAlignment: WrapCrossAlignment.center,

@@ -21,22 +21,24 @@
     appearance: none;
     cursor: inherit;
     margin: 0;
-    width: 52px;
-    padding: 4px;
+    flex: none;
+    width: 44px;
+    padding: 3px;
+    margin-inline: 2px;
     border-radius: var(--pf-radius-pill);
-    background: var(--pf-surface-2);
-    transition: background-color var(--pf-dur-state) var(--pf-ease-forge);
+    background: var(--pf-group);
+    transition: background-color var(--pf-dur-press) var(--pf-ease-forge);
   }
   input::before {
     content: "";
     display: block;
-    background: var(--pf-marble);
-    width: 24px;
-    height: 24px;
+    background: var(--pf-text-low);
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    transition: transform var(--pf-dur-panel) var(--pf-ease-forge), background-color var(--pf-dur-state);
+    transition: transform var(--pf-dur-press) var(--pf-ease-forge), background-color var(--pf-dur-press);
   }
   input:checked { background: var(--pf-marble); }
-  input:checked::before { transform: translateX(20px); background: var(--pf-on-marble); }
+  input:checked::before { transform: translateX(18px); background: var(--pf-surface); }
   .switch:has(:disabled) { opacity: .42; cursor: not-allowed; }
 </style>

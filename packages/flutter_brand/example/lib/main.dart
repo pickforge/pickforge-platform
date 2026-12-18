@@ -11,6 +11,7 @@ void main() {
   runApp(
     Gallery(
       initialCase: query['scenario'],
+      initialView: query['view'],
       initialComponent: query['component'],
     ),
   );
@@ -27,9 +28,15 @@ enum _Scenario {
 }
 
 class Gallery extends StatefulWidget {
-  const Gallery({super.key, this.initialCase, this.initialComponent});
+  const Gallery({
+    super.key,
+    this.initialCase,
+    this.initialComponent,
+    this.initialView,
+  });
   final String? initialComponent;
   final String? initialCase;
+  final String? initialView;
   @override
   State<Gallery> createState() => _GalleryState();
 }
@@ -37,8 +44,8 @@ class Gallery extends StatefulWidget {
 class _GalleryState extends State<Gallery> {
   bool reduced = false;
   late int section = switch (widget.initialCase) {
-    'approved' => 2,
-    null => 0,
+    'approved' => 3,
+    null => widget.initialView == 'approved' ? 2 : 0,
     _ => 1,
   };
   late GalleryItem item = GalleryItem.values.firstWhere(
@@ -52,17 +59,20 @@ class _GalleryState extends State<Gallery> {
   int replay = 0;
 
   Widget toolbar(BuildContext context) {
-    final shortLabels = MediaQuery.textScalerOf(context).scale(15) > 22;
+    final width = MediaQuery.sizeOf(context).width;
+    final shortLabels =
+        width < 440 || MediaQuery.textScalerOf(context).scale(15) > 22;
     final sections = ForgeMarbleSelector(
       segments: [
         ForgeMarbleSegment(
           shortLabels ? 'UI kit' : 'Components',
-          count: MediaQuery.sizeOf(context).width >= 820
+          count: !shortLabels && width >= 896
               ? GalleryItem.values.length
               : null,
         ),
         ForgeMarbleSegment(shortLabels ? 'Tests' : 'In testing'),
         ForgeMarbleSegment(shortLabels ? 'Ready' : 'Approved'),
+        ForgeMarbleSegment(shortLabels ? 'Demos' : 'Examples'),
       ],
       selectedIndex: section,
       onChanged: (value) => setState(() => section = value),
@@ -101,7 +111,7 @@ class _GalleryState extends State<Gallery> {
     );
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth >= 780 &&
+        if (box.maxWidth >= 860 &&
             MediaQuery.textScalerOf(context).scale(15) < 21) {
           return Row(
             children: [
@@ -160,6 +170,19 @@ class _GalleryState extends State<Gallery> {
                         key: ValueKey(replay),
                         scenario: scenario,
                         onScenario: (value) => setState(() => scenario = value),
+                      ),
+                      2 => ListView(
+                        padding: const EdgeInsets.all(ForgeSpacing.sm),
+                        children: [
+                          Builder(
+                            builder: (context) => Text(
+                              'Approved',
+                              style: Theme.of(context).textTheme.headlineLarge,
+                            ),
+                          ),
+                          const SizedBox(height: ForgeSpacing.xl),
+                          const Text('No components approved yet.'),
+                        ],
                       ),
                       _ => ForgeTwoPane(
                         key: ValueKey(replay),

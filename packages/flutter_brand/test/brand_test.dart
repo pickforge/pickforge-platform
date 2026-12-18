@@ -597,6 +597,14 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const Gallery());
+    await tester.tap(find.text('Approved'));
+    await tester.pumpAndSettle();
+    expect(find.text('No components approved yet.'), findsOneWidget);
+    await tester.tap(find.text('Examples'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgeTwoPane), findsOneWidget);
+    await tester.tap(find.text('Components'));
+    await tester.pumpAndSettle();
     for (final (name, height) in [('Primary', 48), ('Approve', 64)]) {
       final button = find.widgetWithText(FilledButton, name);
       expect(tester.getSize(button).height, height);

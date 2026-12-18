@@ -77,6 +77,8 @@ fn main() -> glib::ExitCode {
 }
 
 struct Gallery {
+    header: gtk::Box,
+    tools: gtk::Box,
     picker: gtk::DropDown,
     rail: gtk::ScrolledWindow,
     content: gtk::ScrolledWindow,
@@ -136,6 +138,15 @@ fn navigation(picker: &gtk::DropDown) -> gtk::ScrolledWindow {
 
 impl Gallery {
     fn resize(&self, width: i32) {
+        let wide = width >= 896;
+        self.header.set_orientation(if wide {
+            gtk::Orientation::Horizontal
+        } else {
+            gtk::Orientation::Vertical
+        });
+        self.header.set_spacing(if wide { 48 } else { 8 });
+        self.tools.set_width_request(if wide { 308 } else { -1 });
+
         let components = self.section.get() == 0;
         self.rail.set_visible(components && width >= 756);
         self.picker.set_visible(components && width < 756);
@@ -158,7 +169,7 @@ impl Gallery {
             }
             2 => {
                 page.append(&label("Approved", "title"));
-                page.append(&label("No approved Rust components yet.", "muted"));
+                page.append(&label("No components approved yet.", "muted"));
             }
             section => {
                 let full = section == 3;
@@ -241,6 +252,37 @@ fn track_width(window: &gtk::ApplicationWindow, gallery: &Rc<Gallery>) {
     ));
 }
 
+fn build_header(window: &gtk::ApplicationWindow, gallery: &Rc<Gallery>, motion: &gtk::Box) {
+    let sections = segments(
+        &["Components 17", "In testing", "Approved", "Examples"],
+        gallery.section.get(),
+        glib::clone!(
+            #[weak]
+            gallery,
+            #[weak]
+            window,
+            move |i| {
+                gallery.section.set(i);
+                gallery.resize(window.width());
+                gallery.render();
+            }
+        ),
+    );
+    let reset = button("Reset", "secondary");
+    reset.connect_clicked(glib::clone!(
+        #[weak]
+        gallery,
+        move |_| gallery.render()
+    ));
+    gallery.reduced.set_hexpand(true);
+    gallery.reduced.set_halign(gtk::Align::End);
+    gallery.tools.set_hexpand(false);
+    gallery.tools.append(motion);
+    gallery.tools.append(&reset);
+    gallery.header.append(&sections);
+    gallery.header.append(&gallery.tools);
+}
+
 fn open(app: &gtk::Application, section: usize, index: usize) {
     style();
     let window = gtk::ApplicationWindow::builder()
@@ -255,6 +297,8 @@ fn open(app: &gtk::Application, section: usize, index: usize) {
     let (motion, reduced) = switch("Reduce motion");
     motion_settings(&page, &reduced);
     let gallery = Rc::new(Gallery {
+        header: row(),
+        tools: row(),
         rail: navigation(&picker),
         picker,
         content: scroll(&column()),
@@ -263,37 +307,21 @@ fn open(app: &gtk::Application, section: usize, index: usize) {
         case: if section == 1 { index } else { 0 }.into(),
         cancel: glib::WeakRef::new(),
     });
-    let header = flow();
-    header.append(&choices(
-        &["Components  17", "In testing", "Approved", "Examples"],
-        section,
-        glib::clone!(
-            #[strong]
-            gallery,
-            #[weak]
-            window,
-            move |i| {
-                gallery.section.set(i);
-                gallery.resize(window.width());
-                gallery.render();
-            }
-        ),
-    ));
-    let tools = row();
-    let reset = button("Reset", "secondary");
-    reset.connect_clicked(glib::clone!(
-        #[strong]
-        gallery,
-        move |_| gallery.render()
-    ));
-    tools.append(&motion);
-    tools.append(&reset);
-    header.append(&tools);
-    page.append(&header);
+    build_header(&window, &gallery, &motion);
+    page.append(&gallery.header);
     page.append(&gallery.picker);
     let body = row();
-    body.set_spacing(48);
+    body.set_spacing(0);
     body.append(&gallery.rail);
+    let divider = gtk::Separator::new(gtk::Orientation::Vertical);
+    divider.set_margin_start(24);
+    divider.set_margin_end(23);
+    gallery
+        .rail
+        .bind_property("visible", &divider, "visible")
+        .sync_create()
+        .build();
+    body.append(&divider);
     gallery.content.set_hexpand(true);
     body.append(&gallery.content);
     page.append(&body);
@@ -324,6 +352,19 @@ fn open(app: &gtk::Application, section: usize, index: usize) {
     window.add_controller(keys);
     gallery.resize(window.default_width());
     gallery.render();
-    window.set_child(Some(&page));
+    // Center the page without adding the side gutters to the window minimum.
+    let viewport = gtk::Overlay::new();
+    viewport.add_overlay(&page);
+    viewport.set_measure_overlay(&page, true);
+    viewport.connect_get_child_position(|area, _| {
+        let width = area.width().min(1160);
+        Some(gtk::gdk::Rectangle::new(
+            (area.width() - width) / 2,
+            0,
+            width,
+            area.height(),
+        ))
+    });
+    window.set_child(Some(&viewport));
     window.present();
 }

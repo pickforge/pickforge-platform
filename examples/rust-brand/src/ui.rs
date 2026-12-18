@@ -76,6 +76,34 @@ pub fn flow() -> gtk::FlowBox {
 pub fn choices(labels: &[&str], selected: usize, change: impl Fn(usize) + 'static) -> gtk::FlowBox {
     let group = flow();
     group.set_halign(gtk::Align::Start);
+    toggles(labels, selected, change, |b| group.append(b));
+    group
+}
+
+pub fn segments(
+    labels: &[&str],
+    selected: usize,
+    change: impl Fn(usize) + 'static,
+) -> gtk::ScrolledWindow {
+    let strip = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    strip.set_homogeneous(true);
+    strip.add_css_class("segments");
+    toggles(labels, selected, change, |b| strip.append(b));
+    gtk::ScrolledWindow::builder()
+        .hexpand(true)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .hscrollbar_policy(gtk::PolicyType::Automatic)
+        .propagate_natural_height(true)
+        .child(&strip)
+        .build()
+}
+
+fn toggles(
+    labels: &[&str],
+    selected: usize,
+    change: impl Fn(usize) + 'static,
+    append: impl Fn(&gtk::ToggleButton),
+) {
     let change = Rc::new(change);
     let mut first = None;
     for (i, text) in labels.iter().enumerate() {
@@ -90,9 +118,8 @@ pub fn choices(labels: &[&str], selected: usize, change: impl Fn(usize) + 'stati
                 change(i)
             }
         });
-        group.append(&b);
+        append(&b);
     }
-    group
 }
 
 pub fn stage(child: &impl IsA<gtk::Widget>) -> gtk::Box {
@@ -134,6 +161,7 @@ pub fn style() {
         ("ink", Colors::INK),
         ("muted", Colors::MUTED),
         ("surface", Colors::SURFACE_2),
+        ("group", Colors::GROUP),
         ("selection", Colors::SELECTION),
         ("field", Colors::FIELD),
         ("black", Colors::BRAND_BLACK),

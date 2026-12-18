@@ -40,22 +40,23 @@
 
 <style>
   .pf-selector { width: 100%; grid-auto-columns: minmax(0, 1fr); }
-  .pf-selector-option { min-height: 40px; font-size: 15px; padding-inline: 3px; }
+  .pf-selector:not(.underline) { --pf-space-xs: 0px; }
+  .pf-selector-option { min-height: 48px; padding-inline: 3px; }
+  .pf-selector:not(.underline) .pf-selector-indicator { transition-duration: var(--pf-dur-state); }
   .pf-selector-option[aria-checked="true"] { color: var(--pf-on-marble); }
   .pf-selector-option[aria-checked="false"]:hover { color: var(--pf-marble); }
-  .count { font: 12px var(--pf-font-mono); margin-left: 4px; opacity: .8; }
+  .count { font-variant-numeric: tabular-nums; }
   .underline { background: transparent; border-radius: 0; }
   .underline .pf-selector-option { min-height: 60px; }
-  .underline .count { display: block; margin: 2px 0 0; }
+  .underline .count { display: block; margin-top: 2px; font: 12px var(--pf-font-mono); opacity: .8; }
   .underline .pf-selector-indicator { top: auto; height: 2px; }
   .underline .pf-selector-option[aria-checked="true"] { color: var(--pf-marble); }
   .pf-selector:has(:disabled) { opacity: .6; }
   .pf-selector-option:disabled { opacity: 1; }
-  @media (max-width: 56rem) {
+  @media (width < 896px) {
     :global(header) .count { display: none; }
   }
   @media (max-width: 33rem) {
-    .pf-selector-option { font-size: 13px; }
     :global(header) .pf-selector-option { font-size: clamp(10px, 2.85vw, 13px); }
   }
 </style>

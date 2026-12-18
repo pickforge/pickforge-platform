@@ -27,4 +27,6 @@ Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The e
 | [First setup](http://127.0.0.1:7357/?scenario=setup) | Confirm the download or dismiss the panel. |
 | [Wi-Fi loss](http://127.0.0.1:7357/?scenario=block) | Continue at 50% or cancel. |
 | [Failure](http://127.0.0.1:7357/?scenario=fail) | Retry after the simulated disconnect at 80%. |
-| [Approved](http://127.0.0.1:7357/?scenario=approved) | Try the existing two-pane example with setup, pause, recovery and portraits. |
+| [Examples](http://127.0.0.1:7357/?scenario=approved) | Try the existing two-pane example with setup, pause, recovery and portraits. |
+
+[Approved](http://127.0.0.1:7357/?view=approved) stays empty until design review.

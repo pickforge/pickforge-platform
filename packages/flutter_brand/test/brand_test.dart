@@ -404,6 +404,24 @@ void main() {
       await tester.pump();
       expect(taps, 2);
     }
+    // Apps name the busy state in their own language.
+    await tester.pumpWidget(
+      host(
+        ForgeButton(
+          label: 'Entrar',
+          onPressed: () {},
+          loading: true,
+          loadingLabel: 'Carregando',
+        ),
+        reduced: true,
+      ),
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.value == 'Carregando',
+      ),
+      findsOneWidget,
+    );
   });
   testWidgets('Stable row, progress semantics and direct retry', (
     tester,

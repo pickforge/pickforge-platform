@@ -31,6 +31,8 @@ fn preview(widget: &impl IsA<gtk::Widget>) -> gtk::Box {
 fn buttons() -> gtk::Box {
     let layout = flow();
     layout.set_halign(gtk::Align::Center);
+    layout.set_column_spacing(12);
+    layout.set_row_spacing(16);
     let status = label("", "muted");
     let count = Rc::new(Cell::new(0));
     let mut buttons = Vec::new();
@@ -42,6 +44,7 @@ fn buttons() -> gtk::Box {
         ("Approve", "approval"),
     ] {
         let b = button(if name == "Add" { "+" } else { name }, class);
+        b.set_halign(gtk::Align::Center);
         b.set_valign(gtk::Align::Center);
         b.update_property(&[gtk::accessible::Property::Label(name)]);
         let message = status.clone();

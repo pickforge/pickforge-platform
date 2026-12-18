@@ -20,6 +20,42 @@ pub fn label(text: &str, class: &str) -> gtk::Label {
     label
 }
 
+pub fn reference_line(name: &str) -> gtk::Box {
+    let line = row();
+    let reference = label(name, "reference");
+    reference.set_hexpand(true);
+    reference.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    line.append(&reference);
+    let caption = label("100 px", "measure");
+    caption.set_wrap(false);
+    line.append(&caption);
+
+    // Keep one Cairo unit per logical pixel, independent of the display scale.
+    let ruler = gtk::DrawingArea::builder()
+        .content_width(100)
+        .content_height(10)
+        .halign(gtk::Align::End)
+        .valign(gtk::Align::Center)
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    ruler.set_draw_func(|_, ctx, _, _| {
+        let (r, g, b) = Colors::MUTED.as_f64_tuple();
+        ctx.set_source_rgb(r, g, b);
+        ctx.rectangle(0., 9., 100., 1.);
+        for x in (0..100).step_by(10).chain([99]) {
+            let height = match x {
+                0 | 99 => 10.,
+                50 => 7.,
+                _ => 4.,
+            };
+            ctx.rectangle(f64::from(x), 10. - height, 1., height);
+        }
+        let _ = ctx.fill();
+    });
+    line.append(&ruler);
+    line
+}
+
 pub fn button(text: &str, class: &str) -> gtk::Button {
     let b = gtk::Button::with_label(text);
     b.add_css_class(class);
@@ -39,6 +75,7 @@ pub fn flow() -> gtk::FlowBox {
 
 pub fn choices(labels: &[&str], selected: usize, change: impl Fn(usize) + 'static) -> gtk::FlowBox {
     let group = flow();
+    group.set_halign(gtk::Align::Start);
     let change = Rc::new(change);
     let mut first = None;
     for (i, text) in labels.iter().enumerate() {
@@ -60,7 +97,7 @@ pub fn choices(labels: &[&str], selected: usize, change: impl Fn(usize) + 'stati
 
 pub fn stage(child: &impl IsA<gtk::Widget>) -> gtk::Box {
     let stage = column();
-    stage.set_height_request(140);
+    stage.set_height_request(172);
     stage.add_css_class("stage");
     child.set_valign(gtk::Align::Center);
     child.set_vexpand(true);

@@ -593,6 +593,20 @@ void main() {
       expect(find.text('Selected'), findsNothing);
     },
   );
+  testWidgets('Gallery keeps mobile button sizes and a 100 px ruler on Linux', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery());
+    for (final (name, height) in [('Primary', 48), ('Approve', 64)]) {
+      final button = find.widgetWithText(FilledButton, name);
+      expect(tester.getSize(button).height, height);
+    }
+    expect(
+      tester.getSize(find.byKey(const ValueKey('scale-ruler'))).width,
+      100,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
   testWidgets('Gallery opens the narrow picker and resets only the sample', (
     tester,
   ) async {

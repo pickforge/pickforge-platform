@@ -126,7 +126,11 @@ class _GalleryState extends State<Gallery> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Pickforge Flutter',
     debugShowCheckedModeBanner: false,
-    theme: const ForgeTheme().data,
+    // Keep the mobile reference size even on desktop browsers.
+    theme: const ForgeTheme().data.copyWith(
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    ),
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(
         disableAnimations: reduced || MediaQuery.disableAnimationsOf(context),

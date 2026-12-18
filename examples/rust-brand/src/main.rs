@@ -95,13 +95,14 @@ fn scroll(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
 }
 
 fn navigation(picker: &gtk::DropDown) -> gtk::ScrolledWindow {
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
     list.add_css_class("rail");
     let mut last = "";
     for (i, (_, group, title, _)) in ITEMS.iter().enumerate() {
         if *group != last {
             let heading = label(&group.to_uppercase(), "caption");
-            heading.set_margin_top(14);
+            heading.set_margin_top(16);
+            heading.set_margin_bottom(4);
             list.append(&heading);
             last = group;
         }
@@ -129,15 +130,15 @@ fn navigation(picker: &gtk::DropDown) -> gtk::ScrolledWindow {
         list.append(&b);
     }
     let rail = scroll(&list);
-    rail.set_width_request(220);
+    rail.set_width_request(232);
     rail
 }
 
 impl Gallery {
     fn resize(&self, width: i32) {
         let components = self.section.get() == 0;
-        self.rail.set_visible(components && width >= 720);
-        self.picker.set_visible(components && width < 720);
+        self.rail.set_visible(components && width >= 756);
+        self.picker.set_visible(components && width < 756);
     }
 
     fn render(self: &Rc<Self>) {
@@ -147,8 +148,12 @@ impl Gallery {
         match self.section.get() {
             0 => {
                 let (key, _, title, reference) = ITEMS[self.picker.selected() as usize];
-                page.append(&label(reference, "muted"));
-                page.append(&label(title, "title"));
+                page.set_margin_top(16);
+                page.set_spacing(8);
+                page.append(&reference_line(reference));
+                let heading = label(title, "title");
+                heading.set_margin_bottom(16);
+                page.append(&heading);
                 page.append(&samples::sample(key, &self.reduced));
             }
             2 => {
@@ -287,7 +292,7 @@ fn open(app: &gtk::Application, section: usize, index: usize) {
     page.append(&header);
     page.append(&gallery.picker);
     let body = row();
-    body.set_spacing(24);
+    body.set_spacing(48);
     body.append(&gallery.rail);
     gallery.content.set_hexpand(true);
     body.append(&gallery.content);

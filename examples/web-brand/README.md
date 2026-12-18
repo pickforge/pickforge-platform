@@ -16,6 +16,9 @@ Open [Components](http://127.0.0.1:7358/). Use the sidebar or All components on 
 Reset restores the current sample. Reduce motion preserves the sample state. The gallery also honors the system motion setting.
 Use the arrow keys to change a segment. Browser Back and Forward restore the selected sample.
 
+Set browser zoom to 100% to compare galleries. The ruler spans 100 logical pixels with marks every 10 pixels.
+The browser and display settings determine its physical size.
+
 | Group | Live examples |
 | --- | --- |
 | Controls | [Buttons](http://127.0.0.1:7358/?component=button), [Text field](http://127.0.0.1:7358/?component=field), [Toggle](http://127.0.0.1:7358/?component=toggle) |

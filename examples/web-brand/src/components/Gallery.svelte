@@ -80,7 +80,16 @@
     <div class="catalogue">
       {@render picker()}
       <section bind:this={preview} class="preview" aria-labelledby="sample-heading">
-        <p class="pf-mono">{item[3]}</p>
+        <div class="reference pf-mono">
+          <span>{item[3]}</span>
+          <span class="ruler">
+            100 px
+            <svg width="100" height="10" aria-hidden="true" fill="none" stroke="currentColor">
+              <path d="M.5 0v9.5h99V0 M50.5 3v6" />
+              <path d="M10.5 6v3 M20.5 6v3 M30.5 6v3 M40.5 6v3 M60.5 6v3 M70.5 6v3 M80.5 6v3 M90.5 6v3" />
+            </svg>
+          </span>
+        </div>
         <h1 id="sample-heading" aria-live="polite">{item[2]}</h1>
         {#key item[0] + replay}
           <Sample slug={item[0]} {reduced} />

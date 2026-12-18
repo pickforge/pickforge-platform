@@ -32,7 +32,10 @@ The Flutter link value `--scenario approved` opens this example. Approved stays 
 The gallery uses [native tokens](../../packages/ui_tokens) and GTK controls.
 The Forge names identify the corresponding Flutter widgets. These GTK samples are local to the example.
 Cairo draws the [Calliope images](../../packages/flutter_brand/example/assets) with simplified lighting and a fixed gaze.
-Native fonts, dialogs, focus and input follow desktop settings.
+The ruler spans 100 logical pixels. Desktop scaling changes its physical size.
+Running Cargo from this directory loads [the Flutter fonts](../../packages/flutter_brand/assets/fonts) through a local Fontconfig file.
+To run the binary directly with the same fonts, use `FONTCONFIG_FILE="$PWD/gallery-fonts.conf" target/debug/pickforge-rust-gallery`.
+Dialogs, focus and input follow desktop settings.
 
 ```sh
 cargo fmt --check

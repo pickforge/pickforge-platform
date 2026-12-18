@@ -3,6 +3,9 @@
 From this directory, run `fvm flutter run -d web-server --web-hostname 127.0.0.1 --web-port 7357`.
 Open the [component gallery](http://127.0.0.1:7357/). Use the sidebar or **All components** on small screens. Reset restores the current example. Reduce motion keeps its state.
 
+Set browser zoom to 100% to compare galleries. The ruler spans 100 logical pixels with marks every 10 pixels.
+The browser and display settings determine its physical size.
+
 | Group | Live examples |
 | --- | --- |
 | Controls | [Buttons](http://127.0.0.1:7357/?component=button), [Text field](http://127.0.0.1:7357/?component=field), [Toggle](http://127.0.0.1:7357/?component=toggle) |

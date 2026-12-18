@@ -112,7 +112,33 @@ class Catalogue extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(item.widgetName, style: ForgeTheme.code),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: ForgeSpacing.sm,
+          runSpacing: ForgeSpacing.xs,
+          children: [
+            Text(item.widgetName, style: ForgeTheme.code),
+            Wrap(
+              spacing: ForgeSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '100 px',
+                  style: ForgeTheme.code.copyWith(
+                    fontSize: 12,
+                    color: ForgeColors.muted,
+                  ),
+                ),
+                const CustomPaint(
+                  key: ValueKey('scale-ruler'),
+                  size: Size(100, 10),
+                  painter: _Ruler(),
+                ),
+              ],
+            ),
+          ],
+        ),
         const SizedBox(height: ForgeSpacing.sm),
         Text(item.label, style: Theme.of(context).textTheme.headlineLarge),
         const SizedBox(height: ForgeSpacing.xl),
@@ -154,6 +180,33 @@ class Catalogue extends StatelessWidget {
       );
     },
   );
+}
+
+class _Ruler extends CustomPainter {
+  const _Ruler();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = ForgeColors.muted
+      ..isAntiAlias = false;
+    canvas.drawRect(Rect.fromLTWH(0, 9, size.width, 1), ink);
+    for (var x = 0; x <= 100; x += 10) {
+      final height = switch (x) {
+        0 || 100 => 10.0,
+        50 => 7.0,
+        _ => 4.0,
+      };
+      final left = x == 100 ? size.width - 1 : x.toDouble();
+      canvas.drawRect(
+        Rect.fromLTWH(left, size.height - height, 1, height),
+        ink,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Ruler oldDelegate) => false;
 }
 
 class _Sidebar extends StatefulWidget {

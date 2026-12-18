@@ -753,8 +753,56 @@ void main() {
   });
 
   testWidgets(
+    'ForgeLivingStatue busts that share a relief keep painting after one leaves',
+    (tester) async {
+      addTearDown(clearSharedForgeStatueReliefs);
+      final pixels = Uint8List(40 * 48)..fillRange(8 * 40, 40 * 40, 190);
+      final surface = ForgeStatueSurface.fromGrayscale(
+        pixels: pixels,
+        srcWidth: 40,
+        srcHeight: 48,
+        targetWidth: 56,
+        targetHeight: 56,
+        eyes: const [Offset(17, 18), Offset(24, 18)],
+      );
+      Future<void> pumpBusts(List<int> keys) async {
+        await tester.pumpWidget(
+          host(
+            Column(
+              children: [
+                for (final i in keys)
+                  ForgeLivingStatue(
+                    key: ValueKey(i),
+                    surface: surface,
+                    size: const Size.square(56),
+                  ),
+              ],
+            ),
+          ),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+
+      // The first bust shades the relief and the second takes a clone.
+      // Dropping the first must not dispose the image the second paints.
+      await pumpBusts([0]);
+      await pumpBusts([0, 1]);
+      await pumpBusts([1]);
+      await pumpBusts([1, 2]);
+      clearSharedForgeStatueReliefs();
+      await pumpBusts([2]);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ForgeLivingStatue), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'ForgeLivingStatue rests at 0 fps, pauses offscreen, plays completion once, and stops under reduced motion',
     (tester) async {
+      addTearDown(clearSharedForgeStatueReliefs);
       const sw = 40;
       const sh = 48;
       final pixels = Uint8List(sw * sh);

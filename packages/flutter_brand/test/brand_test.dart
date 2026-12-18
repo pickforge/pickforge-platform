@@ -593,6 +593,90 @@ void main() {
       expect(find.text('Selected'), findsNothing);
     },
   );
+  testWidgets('Gallery cancels in place and clears progress on a new case', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery());
+    final row = find.text('Lalia Large');
+    final position = tester.getTopLeft(row);
+    final action = tester
+        .widget<ForgeModelRow>(find.byType(ForgeModelRow).first)
+        .focusNode!;
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(find.text('Downloading 15%'), findsOneWidget);
+    final toggle = find.byType(ForgeMarbleToggle);
+    Focus.of(
+      tester.element(
+        find
+            .descendant(of: toggle, matching: find.byType(AnimatedContainer))
+            .first,
+      ),
+    ).requestFocus();
+    await tester.pump();
+    expect(action.hasFocus, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(tester.widget<ForgeMarbleToggle>(toggle).value, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(action.hasFocus, isTrue);
+    expect(find.text('Start'), findsOneWidget);
+    expect(tester.getTopLeft(row), position);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.tap(find.text('Failure'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Connection lost'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Installed'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('Gallery restores focus when a Wi-Fi decision is dismissed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery(initialCase: 'block'));
+    expect(find.bySemanticsLabel('Reduce motion'), findsOneWidget);
+    await tester.tap(find.text('Reduce motion'));
+    await tester.pump();
+    expect(
+      tester.widget<ForgeMarbleToggle>(find.byType(ForgeMarbleToggle)).value,
+      isTrue,
+    );
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump();
+    expect(find.text('Continue'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Ready'), findsOneWidget);
+    expect(
+      tester
+          .widget<ForgeModelRow>(find.byType(ForgeModelRow).first)
+          .focusNode!
+          .hasFocus,
+      isTrue,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'Gallery supports narrow and wide screens, large type and setup',
     (tester) async {
@@ -602,7 +686,7 @@ void main() {
         tester.view.physicalSize = Size(width, 900);
         for (final scale in [1.0, 1.5, 2.0]) {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
-          await tester.pumpWidget(const Gallery());
+          await tester.pumpWidget(const Gallery(initialCase: 'approved'));
           await tester.pump();
           expect(tester.takeException(), isNull);
         }

@@ -18,6 +18,7 @@ class ForgeButton extends StatefulWidget {
     this.size = ForgeButtonSize.standard,
     this.icon,
     this.loading = false,
+    this.loadingLabel = 'Loading',
     this.focusNode,
     this.autofocus = false,
   }) : assert(style != ForgeButtonStyle.circle || icon != null);
@@ -27,6 +28,9 @@ class ForgeButton extends StatefulWidget {
   final ForgeButtonStyle style;
   final ForgeButtonSize size;
   final bool loading, autofocus;
+
+  /// What a screen reader hears while [loading]; apps pass their own language.
+  final String loadingLabel;
   final FocusNode? focusNode;
   @override
   State<ForgeButton> createState() => _ButtonState();
@@ -146,7 +150,7 @@ class _ButtonState extends State<ForgeButton> {
     );
     final content = Semantics(
       liveRegion: widget.loading,
-      value: widget.loading ? 'Loading' : null,
+      value: widget.loading ? widget.loadingLabel : null,
       child: ValueListenableBuilder(
         valueListenable: feedback,
         child: button,

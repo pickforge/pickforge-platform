@@ -10,7 +10,6 @@ Shared platform packages and Supabase resources for Pickforge desktop apps and d
 - [`@pickforge/edge-shared`](packages/edge-shared/README.md): Deno-compatible helpers for Pickforge Supabase Edge Functions.
 - [`@pickforge/flags`](packages/flags/README.md): UI-free feature-flag registry for release gating.
 - [`@pickforge/pickcheck`](packages/pickcheck/README.md): Cross-harness function complexity checks and completion gates.
-- [`@pickforge/review-tutor`](packages/review-tutor/README.md): Local browser companion for guided code and PR reviews.
 - [`@pickforge/sync`](packages/sync/README.md): UI-free settings sync helpers with last-writer-wins conflict handling.
 - [`@pickforge/tauri-release`](packages/tauri-release/README.md): CLI and library helpers for signed Tauri releases and updater feeds.
 - [`@pickforge/tauri-updater`](packages/tauri-updater/README.md): Update controller and `<pickforge-update-dialog>` Web Component for Tauri apps.

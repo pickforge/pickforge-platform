@@ -282,11 +282,18 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
       _setImage(key, cached);
       return;
     }
-    if (!_pending.add(key)) return;
-    final gen = _generation;
     final surface = key.$1
         ? _view.speakingSurface ?? _view.surface
         : _view.surface;
+    final sharedKey = (surface, _view.marble, _view.ember, key);
+    final shared = _SharedRelief.take(sharedKey);
+    if (shared != null) {
+      _cachePut(key, shared);
+      _setImage(key, shared);
+      return;
+    }
+    if (!_pending.add(key)) return;
+    final gen = _generation;
     final bytes = renderForgeStatueReliefRgba(
       surface: surface,
       light: light,
@@ -300,6 +307,7 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
       ui.PixelFormat.rgba8888,
       (decoded) {
         _pending.remove(key);
+        _SharedRelief.put(sharedKey, decoded);
         if (!attached || gen != _generation) {
           decoded.dispose();
           return;
@@ -461,5 +469,41 @@ class RenderLivingStatue extends RenderBox with WidgetsBindingObserver {
     _sync();
     _clearCache();
     super.dispose();
+  }
+}
+
+typedef _ReliefKey = (ForgeStatueSurface, Color, Color, (bool, int, int, int));
+
+/// Shaded relief images shared by every statue. A bust that mounts again, a
+/// row that scrolls back in, or a second bust of the same bot reuses the
+/// relief instead of shading it again on the UI thread. Each statue owns a
+/// clone, so eviction here never disposes an image on screen.
+abstract final class _SharedRelief {
+  static const _byteLimit = 24 << 20;
+  static final _images = <_ReliefKey, ui.Image>{};
+  static int _bytes = 0;
+
+  static int _sizeOf(ui.Image image) => image.width * image.height * 4;
+
+  static ui.Image? take(_ReliefKey key) {
+    final image = _images.remove(key);
+    if (image == null) return null;
+    _images[key] = image;
+    return image.clone();
+  }
+
+  static void put(_ReliefKey key, ui.Image image) {
+    final old = _images.remove(key);
+    if (old != null) {
+      _bytes -= _sizeOf(old);
+      old.dispose();
+    }
+    _images[key] = image.clone();
+    _bytes += _sizeOf(image);
+    while (_bytes > _byteLimit && _images.length > 1) {
+      final evicted = _images.remove(_images.keys.first)!;
+      _bytes -= _sizeOf(evicted);
+      evicted.dispose();
+    }
   }
 }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pickforge_brand/pickforge_brand.dart';
 
+import 'fennecs.dart';
+
 void main() => runApp(const Gallery());
 
 class Gallery extends StatefulWidget {
@@ -36,7 +38,9 @@ class _GalleryState extends State<Gallery> {
                 onChanged: (v) => setState(() => reduced = v),
               ),
               const Expanded(
-                child: ForgeTwoPane(list: _Conversations(), detail: _Models()),
+                child: bool.fromEnvironment('FENNECS')
+                    ? FennecGallery()
+                    : ForgeTwoPane(list: _Conversations(), detail: _Models()),
               ),
             ],
           ),

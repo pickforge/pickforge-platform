@@ -70,14 +70,14 @@ extension _Elastic on _Drawing {
   }
 
   void rounded(
-    double x,
-    double y,
+    Offset center,
     double w,
     double h,
     double rx,
     double ry,
     Color color,
   ) {
+    final x = center.dx, y = center.dy;
     final a = x - w / 2, b = x + w / 2, l = y - h / 2, d = y + h / 2;
     final u = rx * .447715, v = ry * .447715;
     final p = contour()
@@ -144,15 +144,13 @@ extension _Elastic on _Drawing {
     final zoom =
         1 -
         flick *
-            (id == 0
-                ? 0.23
-                : id == 7
-                ? 0.21
-                : id == 4
-                ? 0.17
-                : id == 2
-                ? 0.10
-                : .115);
+            switch (id) {
+              0 => .23,
+              7 => .21,
+              4 => .17,
+              2 => .10,
+              _ => .115,
+            };
     final yaw = id == 3
         ? 2 * m.pi * Curves.easeInOutCubic.transform(u)
         : turn * side;
@@ -184,6 +182,78 @@ extension _Elastic on _Drawing {
 extension _Signature on _Drawing {
   // The front and back halves exchange depth as the orbit folds over itself.
   double get unfold => ramp(.40, .545) * (1 - ramp(.666, .80));
+  void orbitLight(bool front, double fold, Offset Function(double) point) {
+    final a =
+        .29 +
+        1.28 * attention +
+        1.25 * sleep +
+        thought * (1.21 + 1.26 * sin(1)) +
+        .16 * listening * sin(1) +
+        gesture * m.pi * 4;
+    if (lit && flick > .01) {
+      for (int j = 1; j <= 32; j++) {
+        final v = a - j * .025, tail = 1 - j / 33;
+        if ((m.sin(v) >= 0) == front)
+          c.drawCircle(
+            point(v),
+            tail * 3.7,
+            fill(glint.withValues(alpha: tail * .8 * flick)),
+          );
+      }
+    }
+    if ((m.sin(a) >= 0) == front) {
+      if (lit) halo(point(a), 18, flare, .66);
+      final p = point(a);
+      c.drawCircle(p, 6, fill(ink));
+      c.drawCircle(p, 4, fill(glint));
+      if (fold > .03) star(p.dx, p.dy, 10 * fold, _ivory);
+    }
+  }
+
+  void strokeWire(Path wire, bool front, int i, double fold) {
+    final brush = pen(
+      (i == 0 ? glint : coat).withValues(
+        alpha: (front ? .92 : .64) - i.abs() * .19,
+      ),
+      i == 0 ? 1.6 : .88,
+    );
+    if (front && fold > 0) {
+      brush.shader = LinearGradient(
+        colors: [
+          coat,
+          coat.withValues(alpha: .8),
+          coat.withValues(alpha: .05 + .92 * unfold),
+          coat.withValues(alpha: .05 + .92 * unfold),
+          coat.withValues(alpha: .8),
+          coat,
+        ],
+        stops: const [0, .19, .35, .65, .81, 1],
+      ).createShader(const Rect.fromLTRB(-114, -90, 114, 90));
+    }
+    c.drawPath(wire, brush);
+    brush.shader = null;
+  }
+
+  void orbitWire(
+    bool front,
+    int i,
+    double fold,
+    Offset Function(double) point,
+  ) {
+    final wire = Path();
+    final start = front ? 0.0 : m.pi;
+    const segments = 64;
+    for (int j = 0; j <= segments; j++) {
+      final p = point(start + j * m.pi / segments);
+      if (j == 0) {
+        wire.moveTo(p.dx, p.dy);
+      } else {
+        wire.lineTo(p.dx, p.dy);
+      }
+    }
+    strokeWire(wire, front, i, fold);
+  }
+
   void orbit(bool front) {
     final fold = ramp(.13, .38) * (1 - ramp(.68, .91));
     final roll = ramp(.1, .56) * 2 * m.pi;
@@ -211,64 +281,10 @@ extension _Signature on _Drawing {
         );
       }
 
-      final wire = Path();
-      final start = front ? 0.0 : m.pi;
-      const segments = 64;
-      for (int j = 0; j <= segments; j++) {
-        final p = point(start + j * m.pi / segments);
-        if (j == 0) {
-          wire.moveTo(p.dx, p.dy);
-        } else {
-          wire.lineTo(p.dx, p.dy);
-        }
-      }
-      final brush = pen(
-        (i == 0 ? glint : coat).withValues(
-          alpha: (front ? .92 : .64) - i.abs() * .19,
-        ),
-        i == 0 ? 1.6 : .88,
-      );
-      if (front && fold > 0) {
-        brush.shader = LinearGradient(
-          colors: [
-            coat,
-            coat.withValues(alpha: .8),
-            coat.withValues(alpha: .05 + .92 * unfold),
-            coat.withValues(alpha: .05 + .92 * unfold),
-            coat.withValues(alpha: .8),
-            coat,
-          ],
-          stops: const [0, .19, .35, .65, .81, 1],
-        ).createShader(const Rect.fromLTRB(-114, -90, 114, 90));
-      }
-      c.drawPath(wire, brush);
-      brush.shader = null;
+      orbitWire(front, i, fold, point);
+
       if (i == 0) {
-        final a =
-            .29 +
-            1.28 * attention +
-            1.25 * sleep +
-            thought * (1.21 + 1.26 * sin(1)) +
-            .16 * listening * sin(1) +
-            gesture * m.pi * 4;
-        if (lit && flick > .01) {
-          for (int j = 1; j <= 32; j++) {
-            final v = a - j * .025, tail = 1 - j / 33;
-            if ((m.sin(v) >= 0) == front)
-              c.drawCircle(
-                point(v),
-                tail * 3.7,
-                fill(glint.withValues(alpha: tail * .8 * flick)),
-              );
-          }
-        }
-        if ((m.sin(a) >= 0) == front) {
-          if (lit) halo(point(a), 18, flare, .66);
-          final p = point(a);
-          c.drawCircle(p, 6, fill(ink));
-          c.drawCircle(p, 4, fill(glint));
-          if (fold > .03) star(p.dx, p.dy, 10 * fold, _ivory);
-        }
+        orbitLight(front, fold, point);
       }
     }
   }

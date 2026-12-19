@@ -107,7 +107,8 @@ class _Drawing {
     ..strokeWidth = w;
   void path(_Contour v, Color color) => trace(v, fill(color));
   void oval(double x, double y, double w, double h, Color color) {
-    if (lit || bend != null) return rounded(x, y, w, h, w / 2, h / 2, color);
+    if (lit || bend != null)
+      return rounded(Offset(x, y), w, h, w / 2, h / 2, color);
     c.drawOval(
       Rect.fromCenter(center: Offset(x, y), width: w, height: h),
       fill(color),
@@ -119,7 +120,7 @@ class _Drawing {
   void box(double x, double y, double w, double h, double r, Color color) {
     if (lit || bend != null) {
       final radius = m.min(r, m.min(w, h) / 2);
-      return rounded(x, y, w, h, radius, radius, color);
+      return rounded(Offset(x, y), w, h, radius, radius, color);
     }
     c.drawRRect(
       RRect.fromRectAndRadius(
@@ -133,8 +134,7 @@ class _Drawing {
   void line(double x, double y, double u, double v, double w, Color col) =>
       c.drawLine(project(x, y), project(u, v), pen(col, w));
   void arc(
-    double x,
-    double y,
+    Offset center,
     double r,
     double start,
     double length,
@@ -143,7 +143,7 @@ class _Drawing {
   ) {
     if (bend == null) {
       c.drawArc(
-        Rect.fromCircle(center: Offset(x, y), radius: r),
+        Rect.fromCircle(center: center, radius: r),
         start,
         length,
         false,
@@ -151,6 +151,7 @@ class _Drawing {
       );
       return;
     }
+    final x = center.dx, y = center.dy;
     final p = contour()..moveTo(x + r * m.cos(start), y + r * m.sin(start));
     for (int i = 1; i <= 32; i++) {
       final a = start + length * i / 32;
@@ -405,41 +406,44 @@ extension _Faces on _Drawing {
     }
   }
 
+  void echoEar(double s) {
+    final lag = s < 0 ? 0 : .16;
+    final beat =
+        (bump(.28 + lag, .12) + .6 * bump(.57 + lag, .1)) +
+        .6 * energy * (.5 + .5 * sin(4, s));
+    if (!compact && beat > .08 && flick == 0)
+      for (int i = 0; i < 2; i++) {
+        arc(
+          Offset(s * 51, 0),
+          41 + 8 * i + beat * 9,
+          (s < 0 ? m.pi : 0) - .48,
+          .96,
+          2,
+          coat.withValues(alpha: (beat * .65 / (1 + i)).clamp(0, 1)),
+        );
+      }
+    anchor(52 * s, 0, s * (.18 * beat), () {
+      for (int j = 0; j < 3; j++) {
+        oval(
+          s * (17 - j * 9 + beat * (13 - 5 * j)),
+          0,
+          25,
+          38 + j * 11 + 5 * beat,
+          j == 1 ? ink : coat,
+        );
+      }
+      line(17 * s, -7, 17 * s, 7, 4, glint);
+    });
+  }
+
   void echo() {
     final bounce =
         3 * energy * sin(4) + 8 * bump(.22, .09) - 5 * bump(.36, .08);
     anchor(0, -bounce, 0, () {
       for (final s in _sides) {
-        final lag = s < 0 ? 0 : .16;
-        final beat =
-            (bump(.28 + lag, .12) + .6 * bump(.57 + lag, .1)) +
-            .6 * energy * (.5 + .5 * sin(4, s));
-        if (!compact && beat > .08 && flick == 0)
-          for (int i = 0; i < 2; i++) {
-            arc(
-              s * 51,
-              0,
-              41 + 8 * i + beat * 9,
-              (s < 0 ? m.pi : 0) - .48,
-              .96,
-              2,
-              coat.withValues(alpha: (beat * .65 / (1 + i)).clamp(0, 1)),
-            );
-          }
-        anchor(52 * s, 0, s * (.18 * beat), () {
-          for (int j = 0; j < 3; j++) {
-            oval(
-              s * (17 - j * 9 + beat * (13 - 5 * j)),
-              0,
-              25,
-              38 + j * 11 + 5 * beat,
-              j == 1 ? ink : coat,
-            );
-          }
-          line(17 * s, -7, 17 * s, 7, 4, glint);
-        });
+        echoEar(s);
       }
-      arc(0, 0, 53, m.pi + .05, m.pi - .1, 8, coat);
+      arc(Offset.zero, 53, m.pi + .05, m.pi - .1, 8, coat);
       box(0, 0, 103, 92, 45, coat);
       box(0, 2, 86, 73, 36, ink);
       for (int j = -3; j <= 3; j++) {
@@ -457,10 +461,28 @@ extension _Faces on _Drawing {
     });
   }
 
-  void pixel() {
-    double step(double x) => (x * 6).round() / 6;
-    final kick = step(flick);
-    final q = (t * 8).floor();
+  void pixelBlock(int row, int j, int q) {
+    final lag = ((row * 13 + j * 17) % 9) * .011;
+    final dis = compact
+        ? 0.0
+        : ramp(.13 + lag, .4 + lag) * (1 - ramp(.53 + lag, .82 + lag));
+    final x = (j - 4.5) * 12, y = (row - 4) * 12.0;
+    final sc = 1 - .42 * dis;
+    final a = m.atan2(y, x) + 1.3 * dis;
+    final radius = 75 + ((row * 17 + j * 73) % 57);
+    box(
+      x * (1 - dis) + dis * radius * m.cos(a),
+      y * (1 - dis) +
+          dis * radius * .72 * m.sin(a) -
+          ((j + q) % 5 == 0 && row < 2 ? 12 * energy : 0),
+      12.2 * sc,
+      12.2 * sc,
+      .45,
+      (q + j + row) % 7 == 0 && energy > .2 ? glint : coat,
+    );
+  }
+
+  void pixelGrid(int q) {
     const columns = [
       '..X....X..',
       '.XXX..XXX.',
@@ -472,32 +494,23 @@ extension _Faces on _Drawing {
       '.XXXXXXXX.',
       '..XX..XX..',
     ];
+    for (int row = 0; row < 9; row++) {
+      for (int j = 0; j < 10; j++) {
+        if (columns[row][j] != 'X') continue;
+        pixelBlock(row, j, q);
+      }
+    }
+  }
+
+  void pixel() {
+    double step(double x) => (x * 6).round() / 6;
+    final kick = step(flick);
+    final q = (t * 8).floor();
+
     anchor(0, 4 - step(bump(.28, .1)) * 12, 0, () {
       final burst = compact ? 0.0 : ramp(.15, .4) * (1 - ramp(.57, .9));
       box(0, 4, 99 - 26 * burst, 67 - 12 * burst, 1 + 23 * burst, ink);
-      for (int row = 0; row < 9; row++) {
-        for (int j = 0; j < 10; j++) {
-          if (columns[row][j] != 'X') continue;
-          final lag = ((row * 13 + j * 17) % 9) * .011;
-          final dis = compact
-              ? 0.0
-              : ramp(.13 + lag, .4 + lag) * (1 - ramp(.53 + lag, .82 + lag));
-          final x = (j - 4.5) * 12, y = (row - 4) * 12.0;
-          final sc = 1 - .42 * dis;
-          final a = m.atan2(y, x) + 1.3 * dis;
-          final radius = 75 + ((row * 17 + j * 73) % 57);
-          box(
-            x * (1 - dis) + dis * radius * m.cos(a),
-            y * (1 - dis) +
-                dis * radius * .72 * m.sin(a) -
-                ((j + q) % 5 == 0 && row < 2 ? 12 * energy : 0),
-            12.2 * sc,
-            12.2 * sc,
-            .45,
-            (q + j + row) % 7 == 0 && energy > .2 ? glint : coat,
-          );
-        }
-      }
+      pixelGrid(q);
       for (final s in _sides) {
         final x = s * 21 + step(look / 6) * 6;
         if (kick > .5 || success > .5) {
@@ -553,7 +566,7 @@ extension _Faces on _Drawing {
       dot(x + 2, y, 8 + 4 * aperture, ink);
       dot(x - 3, y - 4, 3.4, lamp);
     }
-    if (!compact) arc(0, 0, 55, -2.8, .8, 2, glint);
+    if (!compact) arc(Offset.zero, 55, -2.8, .8, 2, glint);
   }
 
   void sprout() {
@@ -605,6 +618,48 @@ extension _Faces on _Drawing {
     }
   }
 
+  void constellationEdge(Offset last, Offset pos, int j, double unfold) {
+    line(last.dx, last.dy, pos.dx, pos.dy, compact ? 4 : 1.6, coat);
+    if (!compact && unfold > 0) {
+      final v = ramp(.09 + .125 * j, .22 + .125 * j);
+      final head = Offset.lerp(last, pos, v)!;
+      line(
+        last.dx,
+        last.dy,
+        head.dx,
+        head.dy,
+        3.3,
+        glint.withValues(alpha: unfold),
+      );
+      if (v > 0 && v < 1) star(head.dx, head.dy, 7 * unfold, glint);
+    }
+  }
+
+  void constellation(double s, double spread, double unfold) {
+    Offset? last;
+    for (int j = 0; j < 4; j++) {
+      final u = j / 3;
+      final offset =
+          sin(1, j * .9 + s) * energy * 6 + flick * 10 * m.sin(gesture * 9 - j);
+      final pos = Offset(
+        s * (53 + spread + 17 * m.sin(m.pi * u) + offset),
+        -40 + u * 90 + offset,
+      );
+      if (last != null) {
+        constellationEdge(last, pos, j, unfold);
+      }
+      if (j == 0 && !compact && unfold > 0) {
+        final v = Offset.lerp(pos, const Offset(0, -75), ramp(.17, .40))!;
+        line(pos.dx, pos.dy, v.dx, v.dy, 2, coat.withValues(alpha: unfold));
+        if (s > 0) star(v.dx, v.dy, 11 * unfold, glint);
+      }
+      final flash =
+          bump(.16 + .15 * j, .09) + energy * (.5 + .5 * sin(2, -j * 1.45 + s));
+      star(pos.dx, pos.dy, 6 + 5 * flash, glint);
+      last = pos;
+    }
+  }
+
   void orion() {
     final spread = drive * 11;
     final unfold = ramp(.09, .36) * (1 - ramp(.68, .94));
@@ -652,43 +707,7 @@ extension _Faces on _Drawing {
     eyes(15, 3, stars: true, h: 14);
     mouth(19);
     for (final s in _sides) {
-      Offset? last;
-      for (int j = 0; j < 4; j++) {
-        final u = j / 3;
-        final offset =
-            sin(1, j * .9 + s) * energy * 6 +
-            flick * 10 * m.sin(gesture * 9 - j);
-        final pos = Offset(
-          s * (53 + spread + 17 * m.sin(m.pi * u) + offset),
-          -40 + u * 90 + offset,
-        );
-        if (last != null) {
-          line(last.dx, last.dy, pos.dx, pos.dy, compact ? 4 : 1.6, coat);
-          if (!compact && unfold > 0) {
-            final v = ramp(.09 + .125 * j, .22 + .125 * j);
-            final head = Offset.lerp(last, pos, v)!;
-            line(
-              last.dx,
-              last.dy,
-              head.dx,
-              head.dy,
-              3.3,
-              glint.withValues(alpha: unfold),
-            );
-            if (v > 0 && v < 1) star(head.dx, head.dy, 7 * unfold, glint);
-          }
-        }
-        if (j == 0 && !compact && unfold > 0) {
-          final v = Offset.lerp(pos, const Offset(0, -75), ramp(.17, .40))!;
-          line(pos.dx, pos.dy, v.dx, v.dy, 2, coat.withValues(alpha: unfold));
-          if (s > 0) star(v.dx, v.dy, 11 * unfold, glint);
-        }
-        final flash =
-            bump(.16 + .15 * j, .09) +
-            energy * (.5 + .5 * sin(2, -j * 1.45 + s));
-        star(pos.dx, pos.dy, 6 + 5 * flash, glint);
-        last = pos;
-      }
+      constellation(s, spread, unfold);
     }
   }
 
@@ -941,8 +960,7 @@ extension _Faces on _Drawing {
         for (int i = 0; i < 3; i++) {
           final v = (i / 3 + t * 3) % 1;
           arc(
-            0,
-            -68,
+            const Offset(0, -68),
             12 + 18 * v,
             m.pi + .6,
             m.pi - 1.2,

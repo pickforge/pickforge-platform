@@ -22,33 +22,30 @@ extension _Trails on _Drawing {
 
   void trails(bool front) {
     if (gesture <= 0 || gesture >= 1) return;
+    if (id == 4 || id == 9) return blossom(front, id == 9);
+    if (id == 12) return touchdown(front);
+    if (front) return;
     switch (id) {
       case 0:
-        if (!front) sparks();
+        sparks();
       case 1:
-        if (!front) echoBands();
+        echoBands();
       case 2:
-        if (!front) pixelEchoes();
+        pixelEchoes();
       case 3:
-        if (!front) aperture();
-      case 4:
-        blossom(front, false);
+        aperture();
       case 5:
-        if (!front) skyMap();
+        skyMap();
       case 6:
-        if (!front) gilding();
+        gilding();
       case 7:
-        if (!front) lightning();
+        lightning();
       case 8:
-        if (!front) meteors();
-      case 9:
-        blossom(front, true);
+        meteors();
       case 10:
-        if (!front) pinwheel();
+        pinwheel();
       case 11:
-        if (!front) sweep();
-      case 12:
-        touchdown(front);
+        sweep();
     }
   }
 
@@ -73,37 +70,39 @@ extension _Trails on _Drawing {
     }
   }
 
+  void echoWave(double s, int j) {
+    final u = age(.10 + .118 * j + (s > 0 ? .09 : 0), .33), a = envelope(u);
+    if (a == 0) return;
+    Offset wave(double v) {
+      final phase = m.pi * (v * 2.5 - 3 * u + j * .37);
+      final x = 75 + 56 * u - 29 * v * v + 8 * m.sin(phase) * (1 - v.abs()) * a;
+      return Offset(x * s, v * (39 + 46 * u) - 7);
+    }
+
+    final path = Path();
+    for (int i = 0; i <= 72; i++) {
+      final v = i / 36 - 1, p = wave(v);
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+      if (i % 6 == 0 && i > 0 && i < 72) {
+        final len = (1 - v.abs()) * (4 + 7 * m.pow(m.cos(i * .28 - 8 * u), 2));
+        c.drawLine(
+          p + Offset(3 * s, 0),
+          p + Offset(s * (3 + len), 0),
+          pen(coat.withValues(alpha: .72 * a), 1.8),
+        );
+      }
+    }
+    streak(path, j.isEven ? flare : coat, 2.6 - 1.8 * u, a);
+  }
+
   void echoBands() {
     for (final s in _sides) {
       for (int j = 0; j < 4; j++) {
-        final u = age(.10 + .118 * j + (s > 0 ? .09 : 0), .33), a = envelope(u);
-        if (a == 0) continue;
-        Offset wave(double v) {
-          final phase = m.pi * (v * 2.5 - 3 * u + j * .37);
-          final x =
-              75 + 56 * u - 29 * v * v + 8 * m.sin(phase) * (1 - v.abs()) * a;
-          return Offset(x * s, v * (39 + 46 * u) - 7);
-        }
-
-        final path = Path();
-        for (int i = 0; i <= 72; i++) {
-          final v = i / 36 - 1, p = wave(v);
-          if (i == 0) {
-            path.moveTo(p.dx, p.dy);
-          } else {
-            path.lineTo(p.dx, p.dy);
-          }
-          if (i % 6 == 0 && i > 0 && i < 72) {
-            final len =
-                (1 - v.abs()) * (4 + 7 * m.pow(m.cos(i * .28 - 8 * u), 2));
-            c.drawLine(
-              p + Offset(3 * s, 0),
-              p + Offset(s * (3 + len), 0),
-              pen(coat.withValues(alpha: .72 * a), 1.8),
-            );
-          }
-        }
-        streak(path, j.isEven ? flare : coat, 2.6 - 1.8 * u, a);
+        echoWave(s, j);
       }
     }
   }
@@ -175,6 +174,24 @@ extension _Trails on _Drawing {
     }
   }
 
+  void leafShape(bool petals, int i) {
+    final leaf = Path()
+      ..moveTo(-15, 0)
+      ..quadraticBezierTo(-4, petals ? -14 : -8, 10, -2)
+      ..lineTo(petals ? 7 : 12, 0)
+      ..lineTo(10, 2)
+      ..quadraticBezierTo(-4, petals ? 13 : 9, -15, 0);
+    c.drawPath(leaf, fill(i % 3 == 0 ? flare : coat));
+    c.drawPath(
+      Path()
+        ..moveTo(-13, 0)
+        ..quadraticBezierTo(0, 11, 10, 1)
+        ..close(),
+      fill(edge.withValues(alpha: .48)),
+    );
+    c.drawLine(const Offset(-12, 0), const Offset(3, -1), pen(_ivory, 1));
+  }
+
   void blossom(bool front, bool petals) {
     for (int i = 0; i < (petals ? 20 : 14); i++) {
       final u = age(.13 + (i * 31 % 37) * .009, .44 + (i % 3) * .04);
@@ -194,21 +211,7 @@ extension _Trails on _Drawing {
       c.rotate(theta + u * m.pi);
       final k = a * (.58 + (i % 4) * .15) * (front ? 1.2 : .84);
       c.scale(k, k * (.4 + .6 * m.cos(4 * m.pi * u + i).abs()));
-      final leaf = Path()
-        ..moveTo(-15, 0)
-        ..quadraticBezierTo(-4, petals ? -14 : -8, 10, -2)
-        ..lineTo(petals ? 7 : 12, 0)
-        ..lineTo(10, 2)
-        ..quadraticBezierTo(-4, petals ? 13 : 9, -15, 0);
-      c.drawPath(leaf, fill(i % 3 == 0 ? flare : coat));
-      c.drawPath(
-        Path()
-          ..moveTo(-13, 0)
-          ..quadraticBezierTo(0, 11, 10, 1)
-          ..close(),
-        fill(edge.withValues(alpha: .48)),
-      );
-      c.drawLine(const Offset(-12, 0), const Offset(3, -1), pen(_ivory, 1));
+      leafShape(petals, i);
       c.restore();
     }
   }
@@ -267,24 +270,28 @@ extension _Trails on _Drawing {
     }
   }
 
+  void boltTrail(double s, int j) {
+    final u = age(.15 + j * .33 + (s > 0 ? 0.05 : 0), .29), a = envelope(u);
+    if (a == 0) return;
+    final p = Path()..moveTo(s * 25, -40);
+    final noise = m.Random(12 + (u * 5).floor() + j);
+    for (int k = 0; k < 10; k++) {
+      final x = 58 + k * 7 + (k.isEven ? 8 : -7) + noise.nextDouble() * 8;
+      final y = -58 + k * 13 + noise.nextDouble() * 11;
+      p.lineTo(x * s, y);
+      if (k % 4 == 2)
+        p
+          ..lineTo((x + 16) * s, y - 17)
+          ..lineTo(x * s, y);
+    }
+    streak(p, coat, 4 * a, a);
+    streak(p, _ivory, 1.3, .92 * a);
+  }
+
   void lightning() {
     for (final s in _sides) {
       for (int j = 0; j < 2; j++) {
-        final u = age(.15 + j * .33 + (s > 0 ? 0.05 : 0), .29), a = envelope(u);
-        if (a == 0) continue;
-        final p = Path()..moveTo(s * 25, -40);
-        final noise = m.Random(12 + (u * 5).floor() + j);
-        for (int k = 0; k < 10; k++) {
-          final x = 58 + k * 7 + (k.isEven ? 8 : -7) + noise.nextDouble() * 8;
-          final y = -58 + k * 13 + noise.nextDouble() * 11;
-          p.lineTo(x * s, y);
-          if (k % 4 == 2)
-            p
-              ..lineTo((x + 16) * s, y - 17)
-              ..lineTo(x * s, y);
-        }
-        streak(p, coat, 4 * a, a);
-        streak(p, _ivory, 1.3, .92 * a);
+        boltTrail(s, j);
       }
     }
   }
@@ -351,79 +358,87 @@ extension _Trails on _Drawing {
     streak(Path()..lineTo(97 * m.cos(theta), 97 * m.sin(theta)), flare, 2, a);
   }
 
+  void landingDust(double s, double u, double a) {
+    // Two separate contacts. The loose pigment travels farther than
+    // the dense puff and falls back under its own weight.
+    for (int i = 0; i < 11; i++) {
+      final delay = (i * 17 % 7) * .033;
+      final v = ((u - delay) / (1 - delay)).clamp(0.0, 1.0);
+      if (v <= 0) continue;
+      final r = envelope(v);
+      final x = s * (30 + (65 + (i * 23 % 41)) * v);
+      final y = 76 - (45 + (i * 31 % 106)) * v * (1 - v);
+      final drop = Offset(x, y);
+      if (i % 3 == 0) {
+        c.drawCircle(drop, 2.9 * r, fill(flare.withValues(alpha: r)));
+      } else {
+        c.drawLine(
+          drop,
+          drop - Offset(s * 11, 11 * (v - .5)) * r,
+          pen((i.isEven ? glint : flare).withValues(alpha: r), 2 * r),
+        );
+      }
+    }
+    c.save();
+    c.translate(s * (40 + 50 * (1 - (1 - u) * (1 - u))), 75 - 14 * a);
+    c.scale(s * a, a);
+    final curl = Path()
+      ..moveTo(-40, 6)
+      ..quadraticBezierTo(-27, 1, -20, -1)
+      ..cubicTo(-17, -17, -3, -16, 1, -12)
+      ..cubicTo(0, -27, 22, -28, 24, -15)
+      ..quadraticBezierTo(39, -14, 34, -4)
+      ..cubicTo(31, 5, 3, 7, -40, 6);
+    c.drawPath(curl, fill(edge.withValues(alpha: .26 * a)));
+    c.drawPath(
+      Path()
+        ..moveTo(-32, 5)
+        ..cubicTo(-6, 5, 16, 2, 23, -6)
+        ..quadraticBezierTo(24, 1, 10, 4)
+        ..close(),
+      fill(flare.withValues(alpha: .8 * a)),
+    );
+    c.drawPath(
+      Path()
+        ..moveTo(1, -12)
+        ..cubicTo(1, -25, 21, -29, 24, -15),
+      pen(glint.withValues(alpha: .66 * a), 1.6),
+    );
+    c.restore();
+  }
+
+  void pawPrint(double s, double u, double a) {
+    c.save();
+    c.translate(s * (70 + 43 * u), 47 - 64 * a + 9 * u);
+    c.rotate(s * (.07 + u * .7));
+    c.scale(a);
+    halo(Offset.zero, 21, flare, .32);
+    path(
+      contour()
+        ..moveTo(-9, 6)
+        ..quadraticBezierTo(-9, 0, -3, -2)
+        ..quadraticBezierTo(0, -5, 3, -2)
+        ..quadraticBezierTo(12, 3, 8, 9)
+        ..quadraticBezierTo(6, 11, 0, 9)
+        ..quadraticBezierTo(-11, 13, -9, 6),
+      flare,
+    );
+    for (int i = 0; i < 4; i++) {
+      final x = i - 1.5;
+      oval(x * 6.5, -9 + 3 * x * x, 5, 7.6, glint);
+    }
+    c.restore();
+  }
+
   void touchdown(bool front) {
     for (final s in _sides) {
       final u = age(s < 0 ? 0.565 : .603, s < 0 ? 0.368 : .366),
           a = envelope(u);
       if (a <= 0) continue;
       if (!front) {
-        // Two separate contacts. The loose pigment travels farther than
-        // the dense puff and falls back under its own weight.
-        for (int i = 0; i < 11; i++) {
-          final delay = (i * 17 % 7) * .033;
-          final v = ((u - delay) / (1 - delay)).clamp(0.0, 1.0);
-          if (v <= 0) continue;
-          final r = envelope(v);
-          final x = s * (30 + (65 + (i * 23 % 41)) * v);
-          final y = 76 - (45 + (i * 31 % 106)) * v * (1 - v);
-          final drop = Offset(x, y);
-          if (i % 3 == 0) {
-            c.drawCircle(drop, 2.9 * r, fill(flare.withValues(alpha: r)));
-          } else {
-            c.drawLine(
-              drop,
-              drop - Offset(s * 11, 11 * (v - .5)) * r,
-              pen((i.isEven ? glint : flare).withValues(alpha: r), 2 * r),
-            );
-          }
-        }
-        c.save();
-        c.translate(s * (40 + 50 * (1 - (1 - u) * (1 - u))), 75 - 14 * a);
-        c.scale(s * a, a);
-        final curl = Path()
-          ..moveTo(-40, 6)
-          ..quadraticBezierTo(-27, 1, -20, -1)
-          ..cubicTo(-17, -17, -3, -16, 1, -12)
-          ..cubicTo(0, -27, 22, -28, 24, -15)
-          ..quadraticBezierTo(39, -14, 34, -4)
-          ..cubicTo(31, 5, 3, 7, -40, 6);
-        c.drawPath(curl, fill(edge.withValues(alpha: .26 * a)));
-        c.drawPath(
-          Path()
-            ..moveTo(-32, 5)
-            ..cubicTo(-6, 5, 16, 2, 23, -6)
-            ..quadraticBezierTo(24, 1, 10, 4)
-            ..close(),
-          fill(flare.withValues(alpha: .8 * a)),
-        );
-        c.drawPath(
-          Path()
-            ..moveTo(1, -12)
-            ..cubicTo(1, -25, 21, -29, 24, -15),
-          pen(glint.withValues(alpha: .66 * a), 1.6),
-        );
-        c.restore();
+        landingDust(s, u, a);
       } else {
-        c.save();
-        c.translate(s * (70 + 43 * u), 47 - 64 * a + 9 * u);
-        c.rotate(s * (.07 + u * .7));
-        c.scale(a);
-        halo(Offset.zero, 21, flare, .32);
-        path(
-          contour()
-            ..moveTo(-9, 6)
-            ..quadraticBezierTo(-9, 0, -3, -2)
-            ..quadraticBezierTo(0, -5, 3, -2)
-            ..quadraticBezierTo(12, 3, 8, 9)
-            ..quadraticBezierTo(6, 11, 0, 9)
-            ..quadraticBezierTo(-11, 13, -9, 6),
-          flare,
-        );
-        for (int i = 0; i < 4; i++) {
-          final x = i - 1.5;
-          oval(x * 6.5, -9 + 3 * x * x, 5, 7.6, glint);
-        }
-        c.restore();
+        pawPrint(s, u, a);
       }
     }
   }

@@ -45,6 +45,47 @@ extension _Light on _Drawing {
     );
   }
 
+  void facets(Path path, Rect b, bool mask) {
+    c.save();
+    c.clipPath(path, doAntiAlias: true);
+    c.translate(b.left, b.top);
+    c.scale(b.width / 100, b.height / 100);
+    final dx = 26 * yaw;
+    final plane = Path()
+      ..moveTo(-3, 82)
+      ..lineTo(24 + dx, 74)
+      ..lineTo(17 + dx, 79)
+      ..lineTo(53 + dx, 65)
+      ..lineTo(49 + dx, 69)
+      ..lineTo(97, 32 + pitch * 18)
+      ..lineTo(105, 90)
+      ..lineTo(99, 105)
+      ..lineTo(0, 104)
+      ..close();
+    c.drawPath(plane, fill(twilight.withValues(alpha: mask ? 0.18 : .32)));
+    final bevel = Path()
+      ..moveTo(-1, 40)
+      ..lineTo(1, 5)
+      ..lineTo(80 + dx, -6)
+      ..lineTo(34 + dx, 13)
+      ..lineTo(43 + dx, 8)
+      ..lineTo(13 + dx, 25)
+      ..lineTo(21 + dx, 18)
+      ..close();
+    c.drawPath(bevel, fill(sun.withValues(alpha: mask ? 0.08 : .30)));
+    // A narrow streak of reflected light sweeps across turning surfaces.
+    final x = 37 + 65 * yaw;
+    final reflection = Path()
+      ..moveTo(x, -3)
+      ..lineTo(x + 13, -3)
+      ..lineTo(x - 12, 20)
+      ..lineTo(x - 5, 12)
+      ..lineTo(x - 28, 26)
+      ..close();
+    c.drawPath(reflection, fill(sun.withValues(alpha: mask ? 0.09 : .36)));
+    c.restore();
+  }
+
   void pigment(Path path, Color color) {
     final b = path.getBounds();
     final w = b.width, h = b.height;
@@ -80,44 +121,7 @@ extension _Light on _Drawing {
       ).createShader(b);
     c.drawPath(path, surface);
     if (w < 17 || h < 14) return;
-    c.save();
-    c.clipPath(path, doAntiAlias: true);
-    c.translate(b.left, b.top);
-    c.scale(w / 100, h / 100);
-    final dx = 26 * yaw;
-    final plane = Path()
-      ..moveTo(-3, 82)
-      ..lineTo(24 + dx, 74)
-      ..lineTo(17 + dx, 79)
-      ..lineTo(53 + dx, 65)
-      ..lineTo(49 + dx, 69)
-      ..lineTo(97, 32 + pitch * 18)
-      ..lineTo(105, 90)
-      ..lineTo(99, 105)
-      ..lineTo(0, 104)
-      ..close();
-    c.drawPath(plane, fill(twilight.withValues(alpha: mask ? 0.18 : .32)));
-    final bevel = Path()
-      ..moveTo(-1, 40)
-      ..lineTo(1, 5)
-      ..lineTo(80 + dx, -6)
-      ..lineTo(34 + dx, 13)
-      ..lineTo(43 + dx, 8)
-      ..lineTo(13 + dx, 25)
-      ..lineTo(21 + dx, 18)
-      ..close();
-    c.drawPath(bevel, fill(sun.withValues(alpha: mask ? 0.08 : .30)));
-    // A narrow streak of reflected light sweeps across turning surfaces.
-    final x = 37 + 65 * yaw;
-    final reflection = Path()
-      ..moveTo(x, -3)
-      ..lineTo(x + 13, -3)
-      ..lineTo(x - 12, 20)
-      ..lineTo(x - 5, 12)
-      ..lineTo(x - 28, 26)
-      ..close();
-    c.drawPath(reflection, fill(sun.withValues(alpha: mask ? 0.09 : .36)));
-    c.restore();
+    facets(path, b, mask);
     final edgePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round

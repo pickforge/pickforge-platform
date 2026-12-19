@@ -173,10 +173,9 @@ class _ForgeFennecState extends State<ForgeFennec>
 
   void _schedule() {
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (!_enabled ||
-        !widget.animate ||
-        !_visible ||
-        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
+    final foreground =
+        lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    if (!_enabled || !widget.animate || !_visible || !foreground) {
       _ticker.stop();
       return;
     }

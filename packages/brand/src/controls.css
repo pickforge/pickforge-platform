@@ -14,13 +14,33 @@
   min-width: 48px;
   padding-inline: var(--pf-control-gap);
   font-size: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .pf-controls .pf-selector {
   width: 100%;
   --pf-space-xs: 0px;
 }
 .pf-controls .pf-selector-indicator {
-  transition: transform var(--pf-dur-state) var(--pf-spring);
+  /* Independent insets let the leading edge stretch out while the tail catches up.
+     Native transitions retarget both edges from their current painted positions. */
+  --pf-step: calc(100% / var(--pf-selector-count, 2));
+  --pf-lead: cubic-bezier(.18, .78, .28, 1);
+  --pf-tail: cubic-bezier(.65, 0, .35, 1);
+  width: auto;
+  transform: none;
+  left: calc(var(--pf-selector-index, 0) * var(--pf-step));
+  right: calc(100% - (var(--pf-selector-index, 0) + 1) * var(--pf-step));
+  transition: left var(--pf-dur-state) var(--pf-tail), right var(--pf-dur-state) var(--pf-lead);
+}
+.pf-controls .pf-selector[data-direction="backward"] .pf-selector-indicator {
+  transition-timing-function: var(--pf-lead), var(--pf-tail);
+}
+/* Invert each glyph against the moving fill, even when it cuts through a word. */
+.pf-controls .pf-selector[role="radiogroup"] .pf-selector-option[aria-checked] {
+  color: var(--pf-marble);
+  mix-blend-mode: difference;
+  transition: none;
 }
 .pf-controls [role="tablist"] {
   background: transparent;
@@ -39,20 +59,27 @@
   opacity: 1;
   cursor: progress;
 }
-.pf-controls :is(.pf-btn, .pf-selector-option, .pf-switch) {
+.pf-controls :is(.pf-btn, .pf-switch) {
   transition: transform var(--pf-dur-state) var(--pf-spring),
     color var(--pf-dur-press), background-color var(--pf-dur-press);
 }
-.pf-controls :is(.pf-btn, .pf-selector-option, .pf-switch):hover:not(:disabled, [aria-disabled="true"]) {
+.pf-controls :is(.pf-btn, .pf-switch):hover:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(-2px);
 }
-.pf-controls :is(.pf-btn, .pf-selector-option, .pf-switch):active:not(:disabled, [aria-disabled="true"]) {
+.pf-controls :is(.pf-btn, .pf-switch):active:not(:disabled, [aria-disabled="true"]) {
   transform: scale(.95);
   transition: transform var(--pf-dur-micro) var(--pf-ease-forge);
 }
 .pf-controls :is(button, input):focus-visible {
   outline: var(--pf-focus-width) solid var(--pf-marble);
   outline-offset: 2px;
+}
+
+.pf-controls .pf-selector .pf-selector-option:focus-visible {
+  outline-color: var(--pf-text-hi);
+}
+.pf-controls .pf-selector[role="tablist"] .pf-selector-option:focus-visible {
+  border-radius: var(--pf-radius-sm);
 }
 
 /* A single wrapping label, input first, then its floating caption. */
@@ -170,7 +197,7 @@
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
-.pf-controls[data-reduced] :is(.pf-btn, .pf-selector-option, .pf-switch) {
+.pf-controls[data-reduced] :is(.pf-btn, .pf-switch) {
   transform: none !important;
 }
 .pf-controls[data-reduced] *, .pf-controls[data-reduced] *::before, .pf-controls[data-reduced] *::after {
@@ -178,6 +205,6 @@
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pf-controls :is(.pf-btn, .pf-selector-option, .pf-switch) { transform: none !important; }
+  .pf-controls :is(.pf-btn, .pf-switch) { transform: none !important; }
   .pf-controls *, .pf-controls *::before, .pf-controls *::after { animation: none !important; transition: none !important; }
 }

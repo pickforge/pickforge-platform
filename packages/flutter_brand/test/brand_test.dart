@@ -726,6 +726,199 @@ void main() {
     },
   );
   testWidgets(
+    'Character gallery resets the selection and keeps reduced motion',
+    (tester) async {
+      await tester.pumpWidget(const Gallery(initialView: 'fennecs'));
+      await tester.tap(find.byTooltip('Radar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radar'), findsOneWidget);
+      await tester.tap(find.text('Reduce motion'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text(ForgeFennecCharacter.caliope.label), findsOneWidget);
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.byType(ForgeFennec).first),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets('Gallery keeps mobile button sizes and a 100 px ruler on Linux', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery());
+    await tester.tap(find.text('Approved'));
+    await tester.pumpAndSettle();
+    expect(find.text('No components approved yet.'), findsOneWidget);
+    await tester.tap(find.text('Examples'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgeTwoPane), findsOneWidget);
+    await tester.tap(find.text('Components'));
+    await tester.pumpAndSettle();
+    for (final (name, height) in [('Primary', 48), ('Approve', 64)]) {
+      final button = find.widgetWithText(FilledButton, name);
+      expect(tester.getSize(button).height, height);
+    }
+    expect(
+      tester.getSize(find.byKey(const ValueKey('scale-ruler'))).width,
+      100,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  testWidgets('Gallery opens the narrow picker and resets only the sample', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 780);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const Gallery());
+    expect(find.text('ForgeButton'), findsOneWidget);
+    await tester.tap(find.text('All components'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ListTile), findsNWidgets(17));
+    await tester.ensureVisible(find.text('Expandable row'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Expandable row'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Notes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Review the title'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ForgeExpandableRow), findsOneWidget);
+    expect(find.textContaining('Review the title'), findsNothing);
+  });
+
+  testWidgets(
+    'Gallery reveals a deep link and keeps motion settings across components',
+    (tester) async {
+      await tester.pumpWidget(const Gallery(initialComponent: 'lasca'));
+      await tester.pump();
+      expect(find.text('Lasca').hitTestable(), findsNWidgets(2));
+      await tester.tap(find.text('Reduce motion'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Text field'));
+      await tester.pump();
+      await tester.tap(find.text('Text field'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ForgeMarbleToggle>(find.byType(ForgeMarbleToggle)).value,
+        isTrue,
+      );
+      await tester.tap(find.text('Validate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a title'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Meeting notes');
+      await tester.pumpAndSettle();
+      expect(find.text('Valid title'), findsOneWidget);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final (width, scale) in [
+        (390.0, 1.0),
+        (1000.0, 1.0),
+        (1000.0, 2.0),
+      ]) {
+        tester.view.physicalSize = Size(width, 800);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpAndSettle();
+        expect(find.text('Meeting notes'), findsOneWidget);
+        expect(find.text('Valid title'), findsOneWidget);
+      }
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Meeting notes'), findsNothing);
+    },
+  );
+
+  testWidgets('Gallery cancels in place and clears progress on a new case', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery(initialCase: 'normal'));
+    final row = find.text('Lalia Large');
+    final position = tester.getTopLeft(row);
+    final action = tester
+        .widget<ForgeModelRow>(find.byType(ForgeModelRow).first)
+        .focusNode!;
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(find.text('Downloading 15%'), findsOneWidget);
+    final toggle = find.byType(ForgeMarbleToggle);
+    Focus.of(
+      tester.element(
+        find
+            .descendant(of: toggle, matching: find.byType(AnimatedContainer))
+            .first,
+      ),
+    ).requestFocus();
+    await tester.pump();
+    expect(action.hasFocus, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(tester.widget<ForgeMarbleToggle>(toggle).value, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(action.hasFocus, isTrue);
+    expect(find.text('Start'), findsOneWidget);
+    expect(tester.getTopLeft(row), position);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.tap(find.text('Failure'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Connection lost'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Installed'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('Gallery restores focus when a Wi-Fi decision is dismissed', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const Gallery(initialCase: 'block'));
+    expect(find.bySemanticsLabel('Reduce motion'), findsOneWidget);
+    await tester.tap(find.text('Reduce motion'));
+    await tester.pump();
+    expect(
+      tester.widget<ForgeMarbleToggle>(find.byType(ForgeMarbleToggle)).value,
+      isTrue,
+    );
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump();
+    expect(find.text('Continue'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Ready'), findsOneWidget);
+    expect(
+      tester
+          .widget<ForgeModelRow>(find.byType(ForgeModelRow).first)
+          .focusNode!
+          .hasFocus,
+      isTrue,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
     'Gallery supports narrow and wide screens, large type and setup',
     (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -734,7 +927,7 @@ void main() {
         tester.view.physicalSize = Size(width, 900);
         for (final scale in [1.0, 1.5, 2.0]) {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
-          await tester.pumpWidget(const Gallery());
+          await tester.pumpWidget(const Gallery(initialCase: 'approved'));
           await tester.pump();
           expect(tester.takeException(), isNull);
         }

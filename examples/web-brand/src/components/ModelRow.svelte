@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
+
   // Lalia Small model download from CATALOGUE.md: progress stays inside the
   // row, neighbours do not move, and failure recovers in place.
   type Phase = "idle" | "downloading" | "done" | "failed";
@@ -13,6 +15,8 @@
     clearInterval(timer);
     timer = undefined;
   }
+
+  onDestroy(stopTimer);
 
   function download() {
     stopTimer();

@@ -1,0 +1,62 @@
+window { background: @pf_ground; color: @pf_ink; font: 15px "Pickforge Geist", "Geist", sans-serif; }
+headerbar { background: @pf_ground; color: @pf_ink; box-shadow: none; }
+.page { padding: 18px; }
+separator.vertical { min-width: 1px; background: alpha(@pf_ink, 0.1); }
+.rail { padding: 0 8px 16px 0; }
+.caption { color: @pf_muted; font-size: 11px; letter-spacing: 0.88px; font-weight: 500; }
+.rail .caption { padding-left: 12px; }
+.reference, .measure { font: 13px "Pickforge IBM Plex Mono", "IBM Plex Mono", monospace; color: @pf_muted; }
+.measure { font-size: 12px; }
+.title { font: 28px "Pickforge GFS Didot", "GFS Didot", serif; }
+.subhead { font-size: 20px; font-weight: bold; }
+.muted { color: @pf_muted; }
+.error { color: @pf_error; }
+.stage { background: @pf_black; padding: 16px; border-radius: $card; }
+flowboxchild { padding: 0; background: none; }
+button, entry, switch, progressbar trough, progressbar progress {
+  background: @pf_surface; color: @pf_ink; border: none; box-shadow: none;
+  border-radius: 999px; text-shadow: none; transition: background-color $press ease-out;
+}
+button { padding: 0 16px; min-height: 48px; font-size: 14px; font-weight: 600; }
+button:checked, button.primary, button.approval, switch:checked, progressbar progress {
+  background: @pf_marble; color: @pf_on_marble;
+}
+button.ember, progressbar.ember progress { background: @pf_ember; color: @pf_on_ember; }
+button.approval { min-height: 64px; }
+.large button:not(.circle) { min-height: 44px; }
+.compact button:not(.circle) { min-height: 40px; }
+.compact button.secondary { min-height: 38px; }
+button.circle { min-width: 48px; padding: 0; font-size: 24px; }
+@keyframes loading {
+  from { background-position: 16% 92%; }
+  to { background-position: 84% 92%; }
+}
+button.loading:disabled {
+  background-color: @pf_surface; color: @pf_muted; opacity: 1;
+  background-image: linear-gradient(@pf_marble, @pf_marble);
+  background-size: 32% 2px; background-repeat: no-repeat; background-position: 50% 92%;
+  animation: loading 900ms ease-in-out infinite alternate;
+}
+.reduced button.loading:disabled { animation: none; }
+button:hover { filter: brightness(1.13); }
+button:active { filter: brightness(0.84); }
+button:disabled, switch:disabled { opacity: 0.5; }
+button:focus-visible, entry:focus-within, switch:focus-visible { outline: 2px solid @pf_ember; outline-offset: 2px; }
+button.nav { border-radius: 14px; padding: 0 12px; min-height: 48px; font-size: 16px; font-weight: 400; background: transparent; }
+button.nav:hover, button.nav:checked { background: @pf_selection; color: @pf_ink; }
+.segments { background: @pf_surface; border-radius: 999px; }
+.segments button { padding: 0 8px; font-size: 13px; font-weight: 500; color: @pf_muted; background: transparent; }
+.segments button:checked { background: @pf_marble; color: @pf_on_marble; }
+.segments button:focus-visible { outline-offset: -3px; }
+.tabs button { background: transparent; color: @pf_muted; border-radius: 0; padding: 8px 14px; border-bottom: 2px solid transparent; }
+.tabs button:checked { border-color: @pf_marble; color: @pf_ink; }
+entry { background: @pf_field; padding: 0 16px; min-height: 48px; border-radius: 14px; }
+entry placeholder { color: @pf_muted; }
+switch { padding: 3px; min-height: 20px; min-width: 38px; margin: 0 2px; }
+switch:not(:checked) { background: @pf_group; }
+switch slider { background: @pf_muted; border: none; min-width: 20px; min-height: 20px; }
+switch:checked slider { background: @pf_ground; }
+switch image { opacity: 0; }
+progressbar trough, progressbar progress { min-height: 8px; min-width: 2px; margin: 0; }
+progressbar.blocked progress { background: @pf_error; }
+.reduced * { transition: none; animation: none; }

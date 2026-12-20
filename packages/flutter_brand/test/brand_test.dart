@@ -628,6 +628,76 @@ void main() {
   }
 
   setUpVisibility();
+  testWidgets('Next moves focus and Done submits the second value once', (
+    tester,
+  ) async {
+    final submissions = <String>[];
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: [
+            const ForgeField(
+              label: 'Spelling',
+              scale: ForgeControlScale.original,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+            ),
+            ForgeField(
+              label: 'Pronunciation',
+              textInputAction: TextInputAction.done,
+              onSubmitted: submissions.add,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final keyboard = tester.testTextInput;
+    expect(
+      keyboard.setClientArgs!['textCapitalization'],
+      'TextCapitalization.sentences',
+    );
+    expect(keyboard.setClientArgs!['inputAction'], 'TextInputAction.next');
+    keyboard.enterText('Aurora');
+    await keyboard.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    expect(keyboard.setClientArgs!['inputAction'], 'TextInputAction.done');
+    keyboard.enterText('Aurore');
+    await keyboard.receiveAction(TextInputAction.done);
+    expect(submissions, ['Aurore']);
+  });
+
+  testWidgets('Switch icon and subtitle share one accessible action', (
+    tester,
+  ) async {
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: ForgeSwitchRow(
+            label: 'Sound',
+            subtitle: 'Play a sound on completion',
+            leading: const Icon(Icons.music_note, semanticLabel: 'Decorative'),
+            value: false,
+            onChanged: changes.add,
+          ),
+        ),
+        scale: 2,
+        reduced: true,
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp('Decorative')), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Sound\s+Play a sound on completion')),
+      findsOneWidget,
+    );
+    await tester.tapAt(tester.getCenter(find.byIcon(Icons.music_note)));
+    await tester.tap(find.text('Play a sound on completion'));
+    expect(changes, [true, true]);
+  });
+
   testWidgets('Validation and recovery are readable and actionable', (
     tester,
   ) async {

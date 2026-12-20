@@ -117,11 +117,7 @@ class _ButtonState extends State<ForgeButton> {
       disabledBackgroundColor: theme.surface2,
       minimumSize: _minimumSize(circle, compact, soft),
       visualDensity: compact ? VisualDensity.standard : null,
-      tapTargetSize: soft != null
-          ? MaterialTapTargetSize.padded
-          : compact
-          ? MaterialTapTargetSize.shrinkWrap
-          : null,
+      tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
       textStyle: compact
           ? ForgeTheme.label.copyWith(
               fontSize: soft?.fontSize ?? 14,
@@ -236,11 +232,13 @@ class _ButtonState extends State<ForgeButton> {
         },
       ),
     );
-    return circle ||
-            widget.size == ForgeButtonSize.standard ||
-            widget.scale != null
-        ? content
-        : _TapTarget(child: content);
+    if (circle ||
+        (widget.size == ForgeButtonSize.standard && widget.scale == null)) {
+      return content;
+    }
+    // Keep focus and loading aligned to the paint, but expose the entire target.
+    final target = _TapTarget(child: content);
+    return widget.scale == null ? target : MergeSemantics(child: target);
   }
 }
 

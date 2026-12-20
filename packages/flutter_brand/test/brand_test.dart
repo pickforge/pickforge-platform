@@ -438,9 +438,30 @@ void main() {
   ) async {
     for (final scale in ForgeControlScale.values) {
       await tester.pumpWidget(
-        host(ForgeButton(label: 'Save', scale: scale, onPressed: () {})),
+        host(
+          ForgeButton(
+            label: 'Save',
+            scale: scale,
+            autofocus: true,
+            onPressed: () {},
+          ),
+        ),
       );
+      await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      final button = find.byType(ForgeButton);
+      final paint = find.descendant(
+        of: button,
+        matching: find.byType(Material),
+      );
+      final ring = find.descendant(
+        of: button,
+        matching: find.byType(DecoratedBox),
+      );
+      expect(
+        tester.getRect(ring.last),
+        tester.getRect(paint).inflate(ForgeFocus.width + ForgeFocus.offset),
+      );
     }
   });
 

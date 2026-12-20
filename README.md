@@ -18,6 +18,14 @@ Shared database migrations and platform Edge Functions live in [`supabase/`](sup
 
 Desktop apps update from signed Tauri artifacts and signed `latest.json` feeds. Stable releases are tag-driven; nightly builds publish to a separate opt-in feed.
 
+## Compare approved controls
+
+Open Approved in the [Flutter](packages/flutter_brand/example/README.md), [Web](examples/web-brand/README.md) or [Rust/GTK](examples/rust-brand/README.md) gallery. Each gallery runs locally with sample data.
+
+In General, edit the name and switch on notifications. Try Compact, then return to Original. Save the changes, edit again and cancel. The form should restore the saved values. Watch the active button for the result.
+
+In Downloads, start Lalia Small. Switch tabs and return while the transfer runs. Press Escape to cancel. Run it again to see the ring turn into a check. Try the same steps with Reduce motion on.
+
 ## Releasing
 
 Release steps and common pitfalls for every Tauri app and PickCheck live in [`RELEASING.md`](RELEASING.md).

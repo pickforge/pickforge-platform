@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/brand",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Pickforge CSS tokens, fonts, reset, components, and portrait controller.",
   "license": "MIT",
   "repository": {
@@ -25,6 +25,11 @@
     "./primitives.css": "./src/primitives.css",
     "./chrome.css": "./src/chrome.css",
     "./components.css": "./src/components.css",
+    "./controls.css": "./src/controls.css",
+    "./controls": {
+      "types": "./dist/controls.d.ts",
+      "import": "./dist/controls.js"
+    },
     "./compat-unprefixed.css": "./src/compat-unprefixed.css",
     "./portrait": {
       "types": "./dist/portrait.d.ts",
@@ -33,7 +38,7 @@
     "./tokens.json": "./tokens/design-tokens.v3.json"
   },
   "scripts": {
-    "build": "node scripts/check-tokens.mjs && tsup src/portrait.ts --format esm --dts --clean --splitting false --out-dir dist",
+    "build": "node scripts/check-tokens.mjs && tsup src/portrait.ts src/controls.ts --format esm --dts --clean --splitting false --out-dir dist",
     "test": "node scripts/check-tokens.mjs && cd ../.. && vitest run packages/brand/test",
     "check:tokens": "node scripts/check-tokens.mjs",
     "sync:tokens": "node scripts/check-tokens.mjs --sync"

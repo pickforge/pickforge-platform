@@ -491,6 +491,8 @@ void main() {
       expect(tester.getSize(paint).height, height);
       expect(tester.getSize(find.byType(FilledButton)).height, height);
       expect(tester.getSize(button).height, 48);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tapAt(tester.getTopLeft(button) + const Offset(30, 1));
     }
     expect(taps, 3);
@@ -660,6 +662,42 @@ void main() {
   }
 
   setUpVisibility();
+  testWidgets(
+    'Specialized fields keep native input settings across scale changes',
+    (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      var completions = 0;
+      for (final scale in ForgeControlScale.values) {
+        await tester.pumpWidget(
+          host(
+            ForgeField(
+              scale: scale,
+              controller: controller,
+              label: 'Passcode',
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.password],
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              onEditingComplete: () => completions++,
+            ),
+          ),
+        );
+        final field = find.byType(TextField);
+        final input = tester.widget<EditableText>(find.byType(EditableText));
+        expect(input.obscureText, isTrue);
+        expect(input.keyboardType, TextInputType.number);
+        expect(input.autofillHints, [AutofillHints.password]);
+        expect(input.autocorrect, isFalse);
+        expect(input.enableSuggestions, isFalse);
+        await tester.enterText(field, '1234');
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+      }
+      expect(completions, 2);
+    },
+  );
+
   testWidgets('Next moves focus and Done submits the second value once', (
     tester,
   ) async {

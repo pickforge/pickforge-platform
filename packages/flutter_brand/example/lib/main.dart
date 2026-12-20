@@ -5,13 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:pickforge_brand/pickforge_brand.dart';
 
 import 'catalogue.dart';
+import 'fennecs.dart';
 
 void main() {
   final query = Uri.base.queryParameters;
   runApp(
     Gallery(
       initialCase: query['scenario'],
-      initialView: query['view'],
+      initialView:
+          query['view'] ??
+          (const bool.fromEnvironment('FENNECS') ? 'fennecs' : null),
       initialComponent: query['component'],
     ),
   );
@@ -57,6 +60,11 @@ class _GalleryState extends State<Gallery> {
     orElse: () => _Scenario.normal,
   );
   int replay = 0;
+
+  bool get showFennecs =>
+      widget.initialCase == null &&
+      widget.initialComponent == null &&
+      widget.initialView == 'fennecs';
 
   Widget toolbar(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -109,6 +117,7 @@ class _GalleryState extends State<Gallery> {
         ),
       ],
     );
+    if (showFennecs) return controls;
     return LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= 860 &&
@@ -160,36 +169,41 @@ class _GalleryState extends State<Gallery> {
                   Builder(builder: toolbar),
                   const SizedBox(height: ForgeSpacing.lg),
                   Expanded(
-                    child: switch (section) {
-                      0 => Catalogue(
-                        item: item,
-                        replay: replay,
-                        select: (next) => setState(() => item = next),
-                      ),
-                      1 => _Models(
-                        key: ValueKey(replay),
-                        scenario: scenario,
-                        onScenario: (value) => setState(() => scenario = value),
-                      ),
-                      2 => ListView(
-                        padding: const EdgeInsets.all(ForgeSpacing.sm),
-                        children: [
-                          Builder(
-                            builder: (context) => Text(
-                              'Approved',
-                              style: Theme.of(context).textTheme.headlineLarge,
+                    child: showFennecs
+                        ? FennecGallery(key: ValueKey(replay))
+                        : switch (section) {
+                            0 => Catalogue(
+                              item: item,
+                              replay: replay,
+                              select: (next) => setState(() => item = next),
                             ),
-                          ),
-                          const SizedBox(height: ForgeSpacing.xl),
-                          const Text('No components approved yet.'),
-                        ],
-                      ),
-                      _ => ForgeTwoPane(
-                        key: ValueKey(replay),
-                        list: const _Conversations(),
-                        detail: const _Models(),
-                      ),
-                    },
+                            1 => _Models(
+                              key: ValueKey(replay),
+                              scenario: scenario,
+                              onScenario: (value) =>
+                                  setState(() => scenario = value),
+                            ),
+                            2 => ListView(
+                              padding: const EdgeInsets.all(ForgeSpacing.sm),
+                              children: [
+                                Builder(
+                                  builder: (context) => Text(
+                                    'Approved',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineLarge,
+                                  ),
+                                ),
+                                const SizedBox(height: ForgeSpacing.xl),
+                                const Text('No components approved yet.'),
+                              ],
+                            ),
+                            _ => ForgeTwoPane(
+                              key: ValueKey(replay),
+                              list: const _Conversations(),
+                              detail: const _Models(),
+                            ),
+                          },
                   ),
                 ],
               ),

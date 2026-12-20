@@ -34,6 +34,138 @@ void main() {
       await loader.load();
     }
   });
+  testWidgets(
+    'Fennec state changes settle and reduced motion stops the active clock',
+    (tester) async {
+      Widget scene(
+        ForgeFennecState state, {
+        bool reduced = false,
+        bool animate = true,
+      }) => host(
+        ForgeFennec(
+          character: ForgeFennecCharacter.caliope,
+          state: state,
+          animate: animate,
+        ),
+        reduced: reduced,
+      );
+      await tester.pumpWidget(scene(ForgeFennecState.idle));
+      await tester.pumpAndSettle();
+      expect(tester.binding.transientCallbackCount, 0);
+      await tester.pumpWidget(scene(ForgeFennecState.listening));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(scene(ForgeFennecState.thinking));
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      await tester.pumpWidget(scene(ForgeFennecState.thinking, reduced: true));
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, 0);
+      await tester.pumpWidget(scene(ForgeFennecState.speaking, animate: false));
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, 0);
+      await tester.pumpWidget(scene(ForgeFennecState.speaking));
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, 0);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(tester.binding.transientCallbackCount, greaterThan(0));
+      await tester.pumpWidget(scene(ForgeFennecState.success));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 100),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 4),
+      );
+      expect(tester.binding.transientCallbackCount, 0);
+    },
+  );
+
+  testWidgets('Scrolling offscreen and hiding a Fennec pause its clock', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget scene(bool hidden) => host(
+      Offstage(
+        offstage: hidden,
+        child: SizedBox(
+          height: 160,
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: const Column(
+              children: [
+                ForgeFennec(
+                  character: ForgeFennecCharacter.radar,
+                  state: ForgeFennecState.writing,
+                ),
+                SizedBox(height: 420),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(scene(false));
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    scroll.jumpTo(200);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, 0);
+    scroll.jumpTo(0);
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    await tester.pumpWidget(scene(true));
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, 0);
+    await tester.pumpWidget(scene(false));
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+  });
+
+  testWidgets(
+    'Every Fennec paints in compact and illustrated form during a gesture',
+    (tester) async {
+      for (final character in ForgeFennecCharacter.values) {
+        await tester.pumpWidget(
+          host(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ForgeFennec(
+                  character: character,
+                  compact: true,
+                  size: const Size.square(24),
+                  animate: false,
+                ),
+                ForgeFennec(
+                  character: character,
+                  state: ForgeFennecState.attention,
+                  primary: Colors.white,
+                  secondary: Colors.white,
+                ),
+              ],
+            ),
+          ),
+        );
+        for (final ms in [0, 320, 370, 510, 580]) {
+          await tester.pump(Duration(milliseconds: ms));
+          expect(tester.takeException(), isNull, reason: character.label);
+        }
+      }
+      expect(
+        tester.getSize(find.byType(ForgeFennec).first),
+        const Size.square(24),
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(tester.binding.transientCallbackCount, 0);
+    },
+  );
+
   test(
     'Generated tokens match the pinned snapshot and theme uses explicit colors',
     () {
@@ -593,6 +725,27 @@ void main() {
       expect(find.text('Selected'), findsNothing);
     },
   );
+  testWidgets(
+    'Character gallery resets the selection and keeps reduced motion',
+    (tester) async {
+      await tester.pumpWidget(const Gallery(initialView: 'fennecs'));
+      await tester.tap(find.byTooltip('Radar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Radar'), findsOneWidget);
+      await tester.tap(find.text('Reduce motion'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text(ForgeFennecCharacter.caliope.label), findsOneWidget);
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.byType(ForgeFennec).first),
+        ),
+        isTrue,
+      );
+    },
+  );
+
   testWidgets('Gallery keeps mobile button sizes and a 100 px ruler on Linux', (
     tester,
   ) async {

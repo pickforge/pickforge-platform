@@ -65,6 +65,27 @@ describe("hook installation", () => {
     expect(installed.hooks.Stop[0]).toEqual(existing.hooks.Stop[0]);
   });
 
+  it.skipIf(process.platform === "win32")("runs the selected plugin installers and reports a failed install", async () => {
+    const home = await mkdtemp(join(tmpdir(), "pickcheck-plugins-"));
+    roots.push(home);
+    for (const name of ["pi", "omp", "opencode"]) {
+      const script = `#!/bin/sh\nprintf '%s\\n' "$@" > "$0.args"\nexit ${name === "opencode" ? 7 : 0}\n`;
+      await writeFile(join(home, name), script, { mode: 0o755 });
+    }
+    const path = process.env.PATH;
+    try {
+      process.env.PATH = home;
+      await expect(install(["--harness", "pi,omp,opencode", "--home", home])).rejects.toThrow("opencode plugin exited 7");
+    } finally {
+      if (path === undefined) delete process.env.PATH;
+      else process.env.PATH = path;
+    }
+    const args = (name: string) => readFile(join(home, `${name}.args`), "utf8");
+    expect(await args("pi")).toBe("install\nnpm:@pickforge/pickcheck\n");
+    expect(await args("omp")).toBe("plugin\ninstall\nnpm:@pickforge/pickcheck\n");
+    expect(await args("opencode")).toBe("plugin\n@pickforge/pickcheck\n--global\n");
+  });
+
   it("runs pi.cmd through cmd.exe on Windows", async () => {
     const spawn = vi.fn();
     spawnPi("pi.cmd", "win32", spawn as never);

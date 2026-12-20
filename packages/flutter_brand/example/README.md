@@ -17,6 +17,11 @@ The browser and display settings determine its physical size.
 
 The portrait and statue use the [Calliope images](https://github.com/pickforge/branding-visual/tree/6a1b1f78161ec9b8e6fb75db146ade498c5565ce/assets/v3/busts/sm) bundled with this example. They work offline.
 
+## Fennecs
+
+Open the [Flutter character gallery](http://127.0.0.1:7357/?view=fennecs) to try all 13 characters and nine states. Reset restores Calíope at rest.
+For native builds, run `fvm flutter run --dart-define=FENNECS=true`. Explicit component and scenario links still open their samples.
+
 ## Simulated download
 
 Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The example uses the local brand package. Timers simulate the download. No model or account is needed.

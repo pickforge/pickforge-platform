@@ -27,7 +27,10 @@ Reduce motion keeps drafts and selections. Use Tab to move focus and Space or En
 In testing simulates Lalia downloads in memory. Escape cancels an active download.
 Choose `normal` for daily use, `setup` for confirmation, `block` for Wi-Fi loss at 50% or `fail` to retry at 80%.
 Examples combines the four cases with pause, resume and two conversation drafts.
-The Flutter link value `--scenario approved` opens this example. Approved stays empty until design review.
+The Flutter link value `--scenario approved` opens this example. Select Approved in the header to try Controls. Original and Compact keep the same minimum target of 48 logical pixels.
+Save stores the name and notification setting in memory. Cancel restores the last save.
+Downloads simulates a 466 MB transfer. Press Escape to cancel or Replay to repeat it.
+Reset restores the initial form and density and keeps the motion preference.
 
 The gallery uses [native tokens](../../packages/ui_tokens) and GTK controls.
 The Forge names identify the corresponding Flutter widgets. These GTK samples are local to the example.

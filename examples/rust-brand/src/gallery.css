@@ -60,3 +60,4 @@ switch image { opacity: 0; }
 progressbar trough, progressbar progress { min-height: 8px; min-width: 2px; margin: 0; }
 progressbar.blocked progress { background: @pf_error; }
 .reduced * { transition: none; animation: none; }
+.control-host { font-size: 11.25pt; }

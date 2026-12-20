@@ -1,3 +1,4 @@
+mod approved;
 mod artwork;
 mod download;
 mod samples;
@@ -168,8 +169,9 @@ impl Gallery {
                 page.append(&samples::sample(key, &self.reduced));
             }
             2 => {
-                page.append(&label("Approved", "title"));
-                page.append(&label("No components approved yet.", "muted"));
+                let (controls, action) = approved::demo();
+                self.cancel.set(Some(&action));
+                page.append(&controls);
             }
             section => {
                 let full = section == 3;

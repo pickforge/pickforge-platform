@@ -148,10 +148,12 @@ class _ButtonState extends State<ForgeButton> {
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: const EdgeInsets.only(left: 14, right: 14, bottom: 4),
-            child: LinearProgressIndicator(
-              value: reduced ? 0.5 : null,
-              color: ForgeColors.marble,
-              minHeight: 2,
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: reduced ? 0.5 : null,
+                color: ForgeColors.marble,
+                minHeight: 2,
+              ),
             ),
           ),
         ),
@@ -238,7 +240,7 @@ class _ButtonState extends State<ForgeButton> {
     }
     // Keep focus and loading aligned to the paint, but expose the entire target.
     final target = _TapTarget(child: content);
-    return widget.scale == null ? target : MergeSemantics(child: target);
+    return MergeSemantics(child: target);
   }
 }
 
@@ -308,6 +310,13 @@ class ForgeField extends StatelessWidget {
     this.onChanged,
     this.autofocus = false,
     this.textCapitalization = TextCapitalization.none,
+    this.keyboardType,
+    this.obscureText = false,
+    this.autocorrect,
+    this.enableSuggestions = true,
+    this.autofillHints = const <String>[],
+    this.readOnly = false,
+    this.onEditingComplete,
     this.textInputAction,
     this.onSubmitted,
   });
@@ -322,6 +331,13 @@ class ForgeField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool autofocus;
   final TextCapitalization textCapitalization;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final bool? autocorrect;
+  final bool enableSuggestions;
+  final Iterable<String>? autofillHints;
+  final bool readOnly;
+  final VoidCallback? onEditingComplete;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   @override
@@ -351,6 +367,13 @@ class ForgeField extends StatelessWidget {
       onChanged: onChanged,
       autofocus: autofocus,
       textCapitalization: textCapitalization,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      autocorrect: autocorrect,
+      enableSuggestions: enableSuggestions,
+      autofillHints: autofillHints,
+      readOnly: readOnly,
+      onEditingComplete: onEditingComplete,
       textInputAction: textInputAction,
       onSubmitted: onSubmitted,
       decoration: scale == null

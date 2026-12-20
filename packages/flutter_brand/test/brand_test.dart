@@ -491,6 +491,8 @@ void main() {
       expect(tester.getSize(paint).height, height);
       expect(tester.getSize(find.byType(FilledButton)).height, height);
       expect(tester.getSize(button).height, 48);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tapAt(tester.getTopLeft(button) + const Offset(30, 1));
     }
     expect(taps, 3);
@@ -573,6 +575,7 @@ void main() {
       host(
         ForgeButton(
           label: 'Entrar',
+          size: ForgeButtonSize.stage,
           onPressed: () {},
           loading: true,
           loadingLabel: 'Carregando',
@@ -580,12 +583,10 @@ void main() {
         reduced: true,
       ),
     );
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.value == 'Carregando',
-      ),
-      findsOneWidget,
-    );
+    final node = tester.getSemantics(find.byType(ForgeButton));
+    expect(node.value, 'Carregando');
+    expect(find.bySemanticsLabel('Entrar'), findsOneWidget);
+    expect(node.getSemanticsData().maxValue, isNull);
   });
   testWidgets('Stable row, progress semantics and direct retry', (
     tester,
@@ -660,6 +661,42 @@ void main() {
   }
 
   setUpVisibility();
+  testWidgets(
+    'Fields keep native defaults and forward explicit input options',
+    (tester) async {
+      await tester.pumpWidget(host(const ForgeField(label: 'Name')));
+      final field = find.byType(TextField);
+      final plain = tester.widget<TextField>(field);
+      expect(plain.autofillHints, isEmpty);
+      expect(plain.autocorrect, isNull);
+
+      var completions = 0;
+      await tester.pumpWidget(
+        host(
+          ForgeField(
+            scale: ForgeControlScale.compact,
+            label: 'Passcode',
+            keyboardType: TextInputType.number,
+            autofillHints: const [AutofillHints.password],
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            onEditingComplete: () => completions++,
+          ),
+        ),
+      );
+      final input = tester.widget<EditableText>(find.byType(EditableText));
+      expect(input.obscureText, isTrue);
+      expect(input.keyboardType, TextInputType.number);
+      expect(input.autofillHints, [AutofillHints.password]);
+      expect(input.autocorrect, isFalse);
+      expect(input.enableSuggestions, isFalse);
+      await tester.enterText(field, '1234');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      expect(completions, 1);
+    },
+  );
+
   testWidgets('Next moves focus and Done submits the second value once', (
     tester,
   ) async {

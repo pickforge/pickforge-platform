@@ -15,3 +15,6 @@ paths:
 
 - Check the painted button and its semantic target separately. Keep the focus outline and loading indicator relative to the painted surface. Check the 48 px minimum with `androidTapTargetGuideline` on both scales.
   _QA · 2026-12-20_ _Enforced:_ test
+
+- Match the native constructor defaults when forwarding optional text input settings. An empty hint list allows autofill, while null disables it. Let the platform infer autocorrection unless the caller overrides it.
+  _Enforced:_ test

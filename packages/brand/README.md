@@ -29,7 +29,7 @@ Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines t
 
 Load `@pickforge/brand/controls.css` after `components.css` and wrap controls in `.pf-controls`. Set `data-density="compact"` for 15 px text and 12 px gaps. The default uses 16 px for both. Use `--pf-control-gap` for layout. Targets stay at least 48 px tall. The presence of `data-reduced` also disables motion.
 
-Use `.pf-selector` with `role="tablist"` and `aria-selected` tabs for an underline. Import `selectionIndex(key, index, count, tabs)` from `@pickforge/brand/controls` to move selection and focus. It returns `undefined` for unhandled keys. Pass `true` for horizontal tabs.
+Use `.pf-selector` with `role="tablist"` and `aria-selected` tabs for an underline. For both tabs and radio groups, set `data-direction="backward"` on the selector when the index decreases. Remove it when the index increases. Import `selectionIndex(key, index, count, tabs)` from `@pickforge/brand/controls` to move selection and focus. It returns `undefined` for unhandled keys. Pass `true` for horizontal tabs.
 
 Wrap a required or optional `.pf-field-input` with a blank placeholder and a following caption span in a `label.pf-floating`. For a switch, use a `button.pf-switch` with `role="switch"`, `aria-checked`, text and an empty span. Call `switchOrigin(event)` from the same module before toggling. Set `--pf-progress` from 0 to 1 on `.pf-ring`. Its inner span holds the mark or an SVG check with `pathLength="1"`. See [Controls](../../examples/web-brand/src/components/Approved.svelte) for markup and button feedback.
 

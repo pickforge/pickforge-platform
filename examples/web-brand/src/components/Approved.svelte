@@ -22,6 +22,12 @@
     clearInterval(download);
   });
 
+  function clearFeedback() {
+    if (busy) return;
+    clearTimeout(feedback);
+    operation = undefined;
+  }
+
   function act(action: "save" | "cancel") {
     if (busy) return;
     clearTimeout(feedback);
@@ -63,11 +69,11 @@
   <div id="general" role="tabpanel" aria-labelledby="general-tab" hidden={tab !== 0}>
     <form onsubmit={(e) => { e.preventDefault(); act("save"); }}>
       <label class="pf-floating">
-        <input class="pf-field-input" placeholder=" " required pattern=".*\S.*" bind:value={name} readonly={busy} />
+        <input class="pf-field-input" placeholder=" " required pattern=".*\S.*" bind:value={name} readonly={busy} oninput={clearFeedback} />
         <span>Name</span>
       </label>
       <button class="pf-switch" type="button" role="switch" aria-checked={notifications} disabled={busy}
-        onclick={(event) => { switchOrigin(event); notifications = !notifications; }}>
+        onclick={(event) => { clearFeedback(); switchOrigin(event); notifications = !notifications; }}>
         Notifications <span aria-hidden="true"></span>
       </button>
       <div class="actions">
@@ -116,22 +122,27 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--pf-control-gap);
   }
-  .pf-controls { max-width: 520px; margin: auto; }
-  h1 { margin-bottom: 0; }
+  .pf-controls { max-width: 520px; margin: auto; container-type: inline-size; }
+  /* Keep the density picker anchored when it changes its own surroundings. */
+  h1 { margin-bottom: calc(var(--pf-space-lg) - var(--pf-control-gap)); }
+  .pf-controls :global(.pf-selector[role="radiogroup"]) { font-size: var(--pf-size-title-lg); }
   .actions, .model {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--pf-control-gap);
     align-items: center;
   }
-  .model { grid-template-columns: auto 1fr auto; }
+  .model { grid-template-columns: auto minmax(0, 1fr) auto; overflow-wrap: anywhere; }
   .model button { min-width: 7.5em; }
   .amount {
     color: var(--pf-text-low);
     font: var(--pf-size-mono)/1.5 var(--pf-font-mono);
   }
-  @media (width < 420px) {
-    .model { grid-template-columns: auto 1fr; }
-    .model button { grid-column: 1 / -1; }
+  @container (width < 23em) {
+    .model { grid-template-columns: auto minmax(0, 1fr); }
+    .model button { grid-column: 1 / -1; min-width: 48px; }
+  }
+  @container (width < 17em) {
+    .actions { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

@@ -140,10 +140,23 @@ class _ApprovedControlsState extends State<ApprovedControls> {
                 result = null;
               }),
       ),
-      Wrap(
-        spacing: scale.gap,
-        runSpacing: ForgeSpacing.sm,
-        children: [button(true), button(false)],
+      LayoutBuilder(
+        builder: (context, box) {
+          final half = (box.maxWidth - scale.gap) / 2;
+          // Reserve space for “Cancelling…” before either action starts.
+          final font = MediaQuery.textScalerOf(context).scale(scale.fontSize);
+          final width = half >= 6.5 * font + 2 * scale.gap
+              ? half
+              : box.maxWidth;
+          return Wrap(
+            spacing: scale.gap,
+            runSpacing: ForgeSpacing.sm,
+            children: [
+              for (final save in [true, false])
+                SizedBox(width: width, child: button(save)),
+            ],
+          );
+        },
       ),
     ],
   );
@@ -151,10 +164,8 @@ class _ApprovedControlsState extends State<ApprovedControls> {
   Widget downloads() {
     final active = transfer != null;
     final done = percent == 100;
-    final status = active
-        ? '$percent% · ${466 * percent ~/ 100} of 466 MB'
-        : done
-        ? 'Downloaded · 466 MB'
+    final status = active || done
+        ? '$percent% · ${466 * percent ~/ 100} / 466 MB'
         : '466 MB';
     return LayoutBuilder(
       builder: (context, box) {
@@ -226,27 +237,14 @@ class _ApprovedControlsState extends State<ApprovedControls> {
               onChanged: (i) =>
                   setState(() => scale = ForgeControlScale.values[i]),
             ),
-            Material(
-              color: ForgeColors.brandBlack,
-              borderRadius: BorderRadius.circular(ForgeRadii.card),
-              child: Padding(
-                padding: EdgeInsets.all(scale.gap),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: scale.gap,
-                  children: [
-                    ForgeElasticSelector(
-                      labels: const ['General', 'Downloads'],
-                      selectedIndex: tab,
-                      underline: true,
-                      scale: scale,
-                      onChanged: (i) => setState(() => tab = i),
-                    ),
-                    if (tab == 0) general() else downloads(),
-                  ],
-                ),
-              ),
+            ForgeElasticSelector(
+              labels: const ['General', 'Downloads'],
+              selectedIndex: tab,
+              underline: true,
+              scale: scale,
+              onChanged: (i) => setState(() => tab = i),
             ),
+            if (tab == 0) general() else downloads(),
           ],
         ),
       ),

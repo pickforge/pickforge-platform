@@ -419,7 +419,7 @@ class _ReliefState extends State<_Relief> {
                 ? theme.surface1
                 : hovered
                 ? theme.surface2
-                : theme.ground,
+                : ForgeColors.brandBlack,
             borderRadius: BorderRadius.circular(ForgeRadii.command),
             border: Border.all(
               width: ForgeFocus.width,

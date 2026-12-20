@@ -62,6 +62,22 @@ fn selector(names: [&str; 2], tabs: bool, change: impl Fn(bool) + 'static) -> gt
     if !tabs {
         layer.add_css_class("density");
     }
+    let [a, b] = names.map(gtk::ToggleButton::with_label);
+    b.set_group(Some(&a));
+    a.set_active(true);
+    for button in [&a, &b] {
+        button.set_cursor_from_name(Some("pointer"));
+        strip.append(button);
+    }
+    // Keep native sizing, focus and accessible names. Clip the same glyphs to
+    // the moving pill so a partially covered word has contrast on both sides.
+    let captions = [&a, &b].map(|button| {
+        let label = button.child().unwrap().downcast::<gtk::Label>().unwrap();
+        if !tabs {
+            label.set_opacity(0.);
+        }
+        label
+    });
     let bounds = Rc::new(Cell::new(Indicator::at(0)));
     let visible = bounds.clone();
     area.set_draw_func(move |_, ctx, w, h| {
@@ -76,19 +92,37 @@ fn selector(names: [&str; 2], tabs: bool, change: impl Fn(bool) + 'static) -> gt
         if tabs {
             ctx.rectangle(x + 4., h - 3., end - x - 8., 3.);
         } else {
+            let draw_captions = |ink: Rgb| {
+                let [r, g, b] = ink.as_f32_array();
+                let ink = gtk::gdk::RGBA::new(r, g, b, 1.);
+                for (i, caption) in captions.iter().enumerate() {
+                    let layout = caption.layout();
+                    let (width, height) = layout.pixel_size();
+                    let snapshot = gtk::Snapshot::new();
+                    snapshot.append_layout(&layout, &ink);
+                    if let Some(node) = snapshot.to_node() {
+                        let _ = ctx.save();
+                        ctx.translate(
+                            (unit * (i as f64 + 0.5) - f64::from(width) / 2.).round(),
+                            ((h - f64::from(height)) / 2.).round(),
+                        );
+                        node.draw(ctx);
+                        let _ = ctx.restore();
+                    }
+                }
+            };
+            draw_captions(Colors::MUTED);
             let r = h / 2.;
             ctx.arc(end - r, r, r, -FRAC_PI_2, FRAC_PI_2);
             ctx.arc(x + r, r, r, FRAC_PI_2, 3. * FRAC_PI_2);
+            ctx.clip();
+            color(ctx, Colors::MARBLE);
+            let _ = ctx.paint();
+            draw_captions(Colors::ON_MARBLE);
+            return;
         }
         let _ = ctx.fill();
     });
-    let [a, b] = names.map(gtk::ToggleButton::with_label);
-    b.set_group(Some(&a));
-    a.set_active(true);
-    for button in [&a, &b] {
-        button.set_cursor_from_name(Some("pointer"));
-        strip.append(button);
-    }
     let glide = animate(&area, DurationsMs::PANEL);
     b.connect_toggled(move |b| {
         let second = b.is_active();
@@ -100,6 +134,14 @@ fn selector(names: [&str; 2], tabs: bool, change: impl Fn(bool) + 'static) -> gt
         change(second);
     });
     layer
+}
+
+#[derive(Default)]
+struct SwitchPaint {
+    base: bool,
+    // Preserve partially filled discs only until the newest one covers the row.
+    waves: Vec<(bool, (f64, f64), f32)>,
+    thumb: f64,
 }
 
 fn notifications() -> gtk::ToggleButton {
@@ -122,10 +164,11 @@ fn notifications() -> gtk::ToggleButton {
     tap.connect_pressed(move |_, _, x, y| origin.set(Some((x, y))));
     toggle.add_controller(tap);
     let wave = animate(&area, DurationsMs::STATE);
-    let state = Rc::new(Cell::new((false, (0., 0.), 1_f32)));
+    let state = Rc::new(RefCell::new(SwitchPaint::default()));
     let paint = state.clone();
     area.set_draw_func(move |_, ctx, w, h| {
-        let (on, at, t) = paint.get();
+        let paint = paint.borrow();
+        let on = paint.waves.last().map_or(paint.base, |wave| wave.0);
         let (w, h) = (f64::from(w), f64::from(h));
         let fill = |on| {
             if on {
@@ -134,11 +177,13 @@ fn notifications() -> gtk::ToggleButton {
                 Colors::GROUND
             }
         };
-        color(ctx, fill(!on));
+        color(ctx, fill(paint.base));
         let _ = ctx.paint();
-        color(ctx, fill(on));
-        ctx.arc(at.0, at.1, reveal_radius((w, h), at, t), 0., TAU);
-        let _ = ctx.fill();
+        for &(active, at, t) in &paint.waves {
+            color(ctx, fill(active));
+            ctx.arc(at.0, at.1, reveal_radius((w, h), at, t), 0., TAU);
+            let _ = ctx.fill();
+        }
         let x = w - 46.;
         let y = h / 2.;
         color(ctx, if on { Colors::MARBLE } else { Colors::GROUP });
@@ -147,9 +192,8 @@ fn notifications() -> gtk::ToggleButton {
         ctx.move_to(x, y);
         ctx.line_to(x + 18., y);
         let _ = ctx.stroke();
-        let pos = f64::from(pickforge_ui_tokens::ease_forge(t));
         color(ctx, if on { Colors::GROUND } else { Colors::MUTED });
-        ctx.arc(x + 18. * if on { pos } else { 1. - pos }, y, 9., 0., TAU);
+        ctx.arc(x + 18. * paint.thumb, y, 9., 0., TAU);
         let _ = ctx.fill();
     });
     toggle.connect_toggled(move |b| {
@@ -158,7 +202,19 @@ fn notifications() -> gtk::ToggleButton {
             .take()
             .unwrap_or((f64::from(b.width()) / 2., f64::from(b.height()) / 2.));
         let state = state.clone();
-        wave(Box::new(move |t| state.set((on, at, t))));
+        let from = state.borrow().thumb;
+        state.borrow_mut().waves.push((on, at, 0.));
+        wave(Box::new(move |t| {
+            let mut paint = state.borrow_mut();
+            paint.thumb =
+                from + (f64::from(on) - from) * f64::from(pickforge_ui_tokens::ease_forge(t));
+            if t >= 1. {
+                paint.base = on;
+                paint.waves.clear();
+            } else if let Some(last) = paint.waves.last_mut() {
+                last.2 = t;
+            }
+        }));
     });
     toggle
 }
@@ -312,7 +368,10 @@ fn downloads() -> (gtk::Box, gtk::Button) {
             ctx.arc(23., 23., 8., 0., TAU);
             let _ = ctx.fill();
             color(ctx, Colors::GROUND);
-            ctx.arc(29., 29., 4., 0., TAU);
+            ctx.arc(29., 29., 4.5, 0., TAU);
+            let _ = ctx.fill();
+            color(ctx, Colors::EMBER);
+            ctx.arc(29., 29., 2.8, 0., TAU);
             let _ = ctx.fill();
         } else {
             let [a, b] = p.check;
@@ -338,11 +397,13 @@ fn downloads() -> (gtk::Box, gtk::Button) {
             ring.queue_draw();
             if button.has_css_class("running") {
                 button.remove_css_class("running");
+                button.add_css_class("primary");
                 button.set_label("Download");
                 status.set_text("466 MB");
                 return;
             }
             button.add_css_class("running");
+            button.remove_css_class("primary");
             button.set_label("Cancel");
             let start = Instant::now();
             let timer = glib::timeout_add_local(
@@ -377,6 +438,7 @@ fn downloads() -> (gtk::Box, gtk::Button) {
                         ));
                         if frame.percent == 100 {
                             button.remove_css_class("running");
+                            button.add_css_class("primary");
                             button.set_label("Replay");
                             if frame.check[1] >= 1. {
                                 job.take();

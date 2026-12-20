@@ -102,7 +102,7 @@
   cursor: pointer;
   transition: color var(--pf-dur-state) var(--pf-ease-forge);
 }
-.pf-selector-option:hover:not(:disabled) {
+.pf-selector-option:hover:not(:disabled, [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"]) {
   color: var(--pf-text-hi);
 }
 .pf-selector-option[aria-pressed="true"],
@@ -227,6 +227,10 @@ textarea.pf-field-input {
   flex: none;
   min-height: 40px;
   padding: 0 var(--pf-space-lg);
+}
+.pf-command-copy[data-state="failed"] {
+  background: var(--pf-error);
+  color: var(--pf-brand-black);
 }
 .pf-command-copy[data-state="copied"] {
   background: var(--pf-ember);

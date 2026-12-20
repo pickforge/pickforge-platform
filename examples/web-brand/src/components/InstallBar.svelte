@@ -40,7 +40,7 @@
 <div class="pf-command">
   <code class="pf-command-text">{platforms[selected]!.command}</code>
   <button class="pf-btn pf-btn--primary pf-command-copy" type="button" data-state={copyState} onclick={copy}>
-    {copyState === "copied" ? "Copied" : "Copy"}
+    {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
   </button>
 </div>
 <p class="sr-only" role="status" aria-live="polite">{status}</p>

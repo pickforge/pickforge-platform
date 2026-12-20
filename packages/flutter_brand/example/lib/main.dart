@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pickforge_brand/pickforge_brand.dart';
 
+import 'approved.dart';
 import 'catalogue.dart';
 import 'fennecs.dart';
 
@@ -183,21 +184,7 @@ class _GalleryState extends State<Gallery> {
                               onScenario: (value) =>
                                   setState(() => scenario = value),
                             ),
-                            2 => ListView(
-                              padding: const EdgeInsets.all(ForgeSpacing.sm),
-                              children: [
-                                Builder(
-                                  builder: (context) => Text(
-                                    'Approved',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineLarge,
-                                  ),
-                                ),
-                                const SizedBox(height: ForgeSpacing.xl),
-                                const Text('No components approved yet.'),
-                              ],
-                            ),
+                            2 => ApprovedControls(key: ValueKey(replay)),
                             _ => ForgeTwoPane(
                               key: ValueKey(replay),
                               list: const _Conversations(),

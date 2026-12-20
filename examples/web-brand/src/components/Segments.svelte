@@ -1,5 +1,8 @@
 <script lang="ts">
-  let { label, labels, counts = [], selected, choose, disabled = false, underline = false }: {
+  import { selectionIndex } from "@pickforge/brand/controls";
+
+  let { panels, label, labels, counts = [], selected, choose, disabled = false, underline = false }: {
+    panels?: string[];
     label: string;
     labels: string[];
     counts?: number[];
@@ -10,26 +13,34 @@
   } = $props();
 
   const options: HTMLButtonElement[] = [];
-  function move(event: KeyboardEvent) {
-    const next = {
-      ArrowRight: selected + 1, ArrowDown: selected + 1,
-      ArrowLeft: selected - 1, ArrowUp: selected - 1,
-      Home: 0, End: labels.length - 1,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    const index = (next + labels.length) % labels.length;
+  let backward = $state(false);
+  function select(index: number) {
+    if (index !== selected) backward = index < selected;
     choose(index);
+  }
+
+  function tabId(index: number) {
+    return panels ? panels[index] + "-tab" : undefined;
+  }
+
+  function move(event: KeyboardEvent) {
+    const index = selectionIndex(event.key, selected, labels.length, !!panels);
+    if (index === undefined) return;
+    event.preventDefault();
+    select(index);
     options[index]?.focus();
   }
 </script>
 
-<div class="pf-selector" class:underline role="radiogroup" aria-label={label}
+<div class="pf-selector" class:underline data-direction={backward ? "backward" : "forward"}
+  role={panels ? "tablist" : "radiogroup"} aria-label={label}
   style:--pf-selector-count={labels.length} style:--pf-selector-index={selected}>
   <span class="pf-selector-indicator"></span>
   {#each labels as text, i}
-    <button bind:this={options[i]} class="pf-selector-option" role="radio" aria-checked={i === selected}
-      tabindex={selected === i ? 0 : -1} {disabled} onkeydown={move} onclick={() => choose(i)}>
+    <button bind:this={options[i]} class="pf-selector-option" role={panels ? "tab" : "radio"}
+      id={tabId(i)} aria-controls={panels?.[i]}
+      aria-selected={panels ? i === selected : undefined} aria-checked={panels ? undefined : i === selected}
+      tabindex={selected === i ? 0 : -1} {disabled} onkeydown={move} onclick={() => select(i)}>
       {text}
       {#if counts[i] !== undefined}
         <span class="count">{counts[i]}{underline ? " notes" : ""}</span>
@@ -57,6 +68,10 @@
     :global(header) .count { display: none; }
   }
   @media (max-width: 33rem) {
-    :global(header) .pf-selector-option { font-size: clamp(10px, 2.85vw, 13px); }
+    :global(header) .pf-selector-option {
+      font-size: clamp(10px, 2.85vw, 13px);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 </style>

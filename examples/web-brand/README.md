@@ -51,4 +51,4 @@ Try setup, pause, Wi-Fi loss and recovery alongside two conversation drafts.
 Expand Web examples for the install command and the manual Drop the connection switch.
 Copy places a command on the clipboard. The gallery never runs it.
 
-[Approved](http://127.0.0.1:7358/?view=approved) remains empty until review.
+[Approved](http://127.0.0.1:7358/?view=approved) shows Controls. Switch density, save a name, undo edits with Cancel, or replay a 466 MB simulated download.

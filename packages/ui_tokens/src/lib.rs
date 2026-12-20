@@ -1,3 +1,4 @@
+pub mod controls;
 pub mod motion;
 pub mod takeover;
 pub mod tokens;

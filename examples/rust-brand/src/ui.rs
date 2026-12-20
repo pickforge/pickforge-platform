@@ -161,6 +161,7 @@ pub fn style() {
         ("ink", Colors::INK),
         ("muted", Colors::MUTED),
         ("surface", Colors::SURFACE_2),
+        ("raised", Colors::SURFACE_1),
         ("group", Colors::GROUP),
         ("selection", Colors::SELECTION),
         ("field", Colors::FIELD),
@@ -181,6 +182,7 @@ pub fn style() {
             .replace("$press", &format!("{}ms", DurationsMs::PRESS))
             .replace("$card", &format!("{}px", Radii::CARD)),
     );
+    source.push_str(&pickforge_ui_tokens::controls::gtk_css());
     css.load_from_string(&source);
     gtk::style_context_add_provider_for_display(
         &gtk::gdk::Display::default().unwrap(),

@@ -5,6 +5,7 @@
   import Choices from "./Choices.svelte";
   import Sample from "./Sample.svelte";
   import Download from "./Download.svelte";
+  import Approved from "./Approved.svelte";
   import Examples from "./Examples.svelte";
 
   const groups = [...new Set(items.map(([, group]) => group))];
@@ -108,8 +109,9 @@
     </section>
   {:else if section === 2}
     <section class="page">
-      <h1>Approved</h1>
-      <p>No components approved yet.</p>
+      {#key replay}
+        <Approved {reduced} />
+      {/key}
     </section>
   {:else}
     {#key replay}

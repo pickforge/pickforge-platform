@@ -1,0 +1,53 @@
+.pf-controls { font-size: $original; color: @pf_ink; }
+.pf-controls.dense { font-size: $compact; }
+.pf-controls button, .pf-controls entry {
+  font-size: 1em; color: @pf_ink; border: none; border-radius: $radius;
+  box-shadow: none; text-shadow: none;
+}
+.pf-controls button {
+  background: @pf_surface; font-weight: 600; min-height: $target;
+  padding: 0 10px;
+  transition: filter $press ease-out, background-color $state ease-out, color $press ease-out;
+}
+.pf-controls button label { transition: transform $state cubic-bezier(.28,.76,.24,1); }
+.pf-controls button:hover label { transform: scale(1.04); }
+.pf-controls button:active label { transform: scale(.94); transition-duration: 95ms; }
+.pf-controls button.primary { background: @pf_marble; color: @pf_on_marble; }
+.pf-controls button:hover { filter: brightness(1.1); }
+.pf-controls button:active { filter: brightness(.86); }
+.pf-controls button:disabled { opacity: .5; }
+.pf-controls button:focus-visible, .pf-controls entry:focus-within { outline: 2px solid @pf_ember; outline-offset: -3px; }
+.pf-controls button.primary:focus-visible, .pf-controls .density button:checked:focus-visible {
+  outline: 2px solid @pf_on_marble; outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px @pf_ember;
+}
+.pf-controls .density { background: @pf_surface; border-radius: 999px; }
+.pf-controls .options button { background: transparent; color: @pf_muted; }
+.pf-controls .options button:checked { color: @pf_ink; }
+.pf-controls .density button:checked { color: @pf_on_marble; }
+.pf-controls .density button { border-radius: 999px; }
+.pf-controls .options button:hover:not(:checked) { background: alpha(@pf_ink,.08); }
+.pf-controls .muted { font-size: .84em; font-feature-settings: "tnum"; }
+.pf-controls button.notify { background: transparent; padding: 0; font-weight: 400; }
+.pf-controls button.notify:checked { color: @pf_ink; }
+.pf-controls button.notify:hover label, .pf-controls button.notify:active label,
+.pf-controls .options button:hover label, .pf-controls .options button:active label { transform: none; }
+.pf-controls entry {
+  transition: background-color $press ease-out;
+  min-height: $field; padding: 1.2em 1em .25em; caret-color: @pf_ember;
+  background: @pf_ground; box-shadow: inset 0 2px 4px alpha(@pf_black,.5), 0 1px alpha(@pf_ink,.13);
+}
+.pf-controls.dense entry { min-height: $tight; }
+.pf-controls button.feedback:disabled { opacity: 1; }
+.pf-controls entry:hover { background: @pf_surface; }
+.pf-controls entry:focus-within { background: @pf_raised; outline-offset: -2px; }
+.pf-controls .floating {
+  margin: .3em 1.2em 0; color: @pf_muted; font-size: .84em;
+  transition: transform $press ease-out, color $press ease-out, font-size $press ease-out;
+}
+.pf-controls entry:not(:focus-within) + .empty { transform: translateY(.82em); font-size: 1em; }
+.pf-controls entry:focus-within + .floating { color: @pf_ember; }
+.pf-controls entry.invalid { outline: 2px solid @pf_error; outline-offset: -2px; }
+.pf-controls entry.invalid + .floating { color: @pf_error; }
+.reduced .pf-controls entry, .reduced .pf-controls button, .reduced .pf-controls button label, .reduced .pf-controls .floating { transition: none; }
+.reduced .pf-controls button:hover label, .reduced .pf-controls button:active label { transform: none; }

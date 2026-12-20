@@ -746,13 +746,135 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Approved preserves edits across scale, width and tabs and restores the saved values',
+    (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1100, 850);
+      await tester.pumpWidget(const Gallery(initialView: 'approved'));
+      final field = find.byType(TextField);
+      final save = find.widgetWithText(ForgeButton, 'Save');
+      final cancel = find.widgetWithText(ForgeButton, 'Cancel');
+      void checkActions(double width) {
+        for (final action in [save, cancel]) {
+          expect(tester.getSize(action), Size(width, 48));
+        }
+        expect(tester.getTopLeft(save).dy, tester.getTopLeft(cancel).dy);
+      }
+
+      checkActions(252);
+      expect(find.text('Calíope'), findsOneWidget);
+      await tester.enterText(field, ' ');
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name is required'), findsOneWidget);
+      await tester.enterText(field, 'Luna');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Compact'));
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(find.bySemanticsLabel('Original'));
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tap(find.bySemanticsLabel('Compact'));
+      await tester.pumpAndSettle();
+      checkActions(254);
+      tester.view.physicalSize = const Size(360, 900);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Downloads'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('General'));
+      await tester.pumpAndSettle();
+      expect(find.text('Luna'), findsOneWidget);
+      expect(
+        tester.widget<ForgeSwitchRow>(find.byType(ForgeSwitchRow)).value,
+        isTrue,
+      );
+      expect(
+        tester.getTopLeft(cancel).dy,
+        greaterThan(tester.getBottomLeft(save).dy),
+      );
+      for (final action in [save, cancel]) {
+        expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
+      }
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      expect(find.text('Saving…'), findsOneWidget);
+      expect(
+        tester
+            .widget<ForgeButton>(find.widgetWithText(ForgeButton, 'Cancel'))
+            .onPressed,
+        isNull,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.enterText(field, 'Draft');
+      await tester.tap(find.text('Notifications'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<ForgeSwitchRow>(find.byType(ForgeSwitchRow)).value,
+        isFalse,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      expect(find.text('Cancelling…'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Luna'), findsOneWidget);
+      expect(
+        tester.widget<ForgeSwitchRow>(find.byType(ForgeSwitchRow)).value,
+        isTrue,
+      );
+      await tester.pump(const Duration(seconds: 2));
+    },
+  );
+
+  testWidgets(
+    'Approved download cancels, finishes, replays and resets with reduced motion',
+    (tester) async {
+      await tester.pumpWidget(const Gallery(initialView: 'approved'));
+      await tester.tap(find.text('Reduce motion'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Downloads'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Download'));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('50% · 233 / 466 MB'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await tester.tap(find.text('Download'));
+      await tester.pump(const Duration(seconds: 4));
+      expect(
+        tester.widget<ForgeProgressRing>(find.byType(ForgeProgressRing)).value,
+        1,
+      );
+      expect(find.text('100% · 466 / 466 MB'), findsOneWidget);
+      await tester.tap(find.text('Replay'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Cancel'));
+      await tester.pump();
+      expect(find.text('Download'), findsOneWidget);
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(find.text('Calíope'), findsOneWidget);
+      expect(
+        MediaQuery.disableAnimationsOf(tester.element(find.byType(ForgeField))),
+        isTrue,
+      );
+    },
+  );
   testWidgets('Gallery keeps mobile button sizes and a 100 px ruler on Linux', (
     tester,
   ) async {
     await tester.pumpWidget(const Gallery());
     await tester.tap(find.text('Approved'));
     await tester.pumpAndSettle();
-    expect(find.text('No components approved yet.'), findsOneWidget);
+    expect(find.text('Controls'), findsOneWidget);
     await tester.tap(find.text('Examples'));
     await tester.pumpAndSettle();
     expect(find.byType(ForgeTwoPane), findsOneWidget);

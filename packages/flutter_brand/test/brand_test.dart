@@ -756,6 +756,16 @@ void main() {
       tester.view.physicalSize = const Size(1100, 850);
       await tester.pumpWidget(const Gallery(initialView: 'approved'));
       final field = find.byType(TextField);
+      final save = find.widgetWithText(ForgeButton, 'Save');
+      final cancel = find.widgetWithText(ForgeButton, 'Cancel');
+      void checkActions(double width) {
+        for (final action in [save, cancel]) {
+          expect(tester.getSize(action), Size(width, 48));
+        }
+        expect(tester.getTopLeft(save).dy, tester.getTopLeft(cancel).dy);
+      }
+
+      checkActions(252);
       expect(find.text('Calíope'), findsOneWidget);
       await tester.enterText(field, ' ');
       await tester.tap(find.text('Save'));
@@ -772,6 +782,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 80));
       await tester.tap(find.bySemanticsLabel('Compact'));
       await tester.pumpAndSettle();
+      checkActions(254);
       tester.view.physicalSize = const Size(360, 900);
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       await tester.pumpAndSettle();
@@ -785,9 +796,12 @@ void main() {
         isTrue,
       );
       expect(
-        tester.getSize(find.widgetWithText(ForgeButton, 'Save')).height,
-        greaterThanOrEqualTo(48),
+        tester.getTopLeft(cancel).dy,
+        greaterThan(tester.getBottomLeft(save).dy),
       );
+      for (final action in [save, cancel]) {
+        expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
+      }
       await tester.tap(find.text('Save'));
       await tester.pump();
       expect(find.text('Saving…'), findsOneWidget);
@@ -830,12 +844,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Download'));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('50% · 233 of 466 MB'), findsOneWidget);
+      expect(find.text('50% · 233 / 466 MB'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       await tester.tap(find.text('Download'));
       await tester.pump(const Duration(seconds: 4));
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.text('100% · 466 / 466 MB'), findsOneWidget);
       await tester.tap(find.text('Replay'));
       await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Cancel'));

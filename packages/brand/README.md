@@ -27,6 +27,12 @@ Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines t
 
 `components.css` holds `.pf-btn` (`--primary`, `--secondary`, `--ember`), `.pf-selector`, `.pf-row`, `.pf-field` with `.pf-field-error`, `.pf-command`, `.pf-progress`, `.pf-error-inline` and `.pf-panel`. It uses only tokens. Markup, copy and app logic stay in each app. See `examples/web-brand` in this repository for an Astro and Svelte page that uses them.
 
+Load `@pickforge/brand/controls.css` after `components.css` and wrap controls in `.pf-controls`. Set `data-density="compact"` for 15 px text and 12 px gaps. The default uses 16 px for both. Use `--pf-control-gap` for layout. Targets stay at least 48 px tall. The presence of `data-reduced` also disables motion.
+
+Use `.pf-selector` with `role="tablist"` and `aria-selected` tabs for an underline. Import `selectionIndex(key, index, count, tabs)` from `@pickforge/brand/controls` to move selection and focus. It returns `undefined` for unhandled keys. Pass `true` for horizontal tabs.
+
+Wrap a required or optional `.pf-field-input` with a blank placeholder and a following caption span in a `label.pf-floating`. For a switch, use a `button.pf-switch` with `role="switch"`, `aria-checked`, text and an empty span. Call `switchOrigin(event)` from the same module before toggling. Set `--pf-progress` from 0 to 1 on `.pf-ring`. Its inner span holds the mark or an SVG check with `pathLength="1"`. See [Controls](../../examples/web-brand/src/components/Approved.svelte) for markup and button feedback.
+
 `@pickforge/brand/portrait` exports `createPortraitController`. It draws a painter's luminance field as a Bayer 4x4 dither at 8 fps. It keeps a pre-dithered still until the first frame, stops offscreen, and draws one static frame under reduced motion, again on each scroll-in. `createLascaPainter` draws the Lasca mark. Bust painters come from each app.
 
 ```ts

@@ -39,3 +39,7 @@ Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The e
 Open [Controls](http://127.0.0.1:7357/?view=approved). Save keeps the name and notifications in memory. Cancel restores the last saved values. Downloads simulates a 466 MB transfer. Press Escape to cancel or Replay to start again.
 
 Pass a `ForgeControlScale` to `ForgeButton.scale` and `ForgeField.scale` to opt in. Use the same scale for `ForgeSwitchRow` and `ForgeElasticSelector`. Set `underline: true` for tabs. `ForgeProgressRing` accepts a fraction from 0 to 1 and an optional center widget. At 1 it shows a check.
+
+For multi-field forms, `ForgeField` forwards `autofocus`, `textCapitalization`, `textInputAction` and `onSubmitted` to Flutter. Use `TextInputAction.next` to move to the next field and `TextInputAction.done` on the field that submits the form.
+
+Use `ForgeSwitchRow.subtitle` for context and `leading` for a decorative icon. Both areas toggle the same switch. Keep separate actions outside the row.

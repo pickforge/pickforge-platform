@@ -433,6 +433,38 @@ void main() {
     expect(theme.data.colorScheme.surface, ForgeBrasaEditorial.ground);
   });
 
+  testWidgets('Scaled buttons expose the whole tap target to accessibility', (
+    tester,
+  ) async {
+    for (final scale in ForgeControlScale.values) {
+      await tester.pumpWidget(
+        host(
+          ForgeButton(
+            label: 'Save',
+            scale: scale,
+            autofocus: true,
+            onPressed: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      final button = find.byType(ForgeButton);
+      final paint = find.descendant(
+        of: button,
+        matching: find.byType(Material),
+      );
+      final ring = find.descendant(
+        of: button,
+        matching: find.byType(DecoratedBox),
+      );
+      expect(
+        tester.getRect(ring.last),
+        tester.getRect(paint).inflate(ForgeFocus.width + ForgeFocus.offset),
+      );
+    }
+  });
+
   testWidgets('Compact paint keeps the outer 48 dp tappable', (tester) async {
     var taps = 0;
     for (final (size, style, height) in [
@@ -628,6 +660,83 @@ void main() {
   }
 
   setUpVisibility();
+  testWidgets('Next moves focus and Done submits the second value once', (
+    tester,
+  ) async {
+    final submissions = <String>[];
+    await tester.pumpWidget(
+      host(
+        Column(
+          children: [
+            const ForgeField(
+              label: 'Spelling',
+              scale: ForgeControlScale.original,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+            ),
+            ForgeField(
+              label: 'Pronunciation',
+              textInputAction: TextInputAction.done,
+              onSubmitted: submissions.add,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final keyboard = tester.testTextInput;
+    expect(
+      keyboard.setClientArgs!['textCapitalization'],
+      'TextCapitalization.sentences',
+    );
+    expect(keyboard.setClientArgs!['inputAction'], 'TextInputAction.next');
+    keyboard.enterText('Aurora');
+    await keyboard.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+    expect(keyboard.setClientArgs!['inputAction'], 'TextInputAction.done');
+    keyboard.enterText('Aurore');
+    await keyboard.receiveAction(TextInputAction.done);
+    expect(submissions, ['Aurore']);
+  });
+
+  testWidgets('Switch icon and subtitle share one accessible action', (
+    tester,
+  ) async {
+    final changes = <bool>[];
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: ForgeSwitchRow(
+            label: 'Sound',
+            scale: ForgeControlScale.compact,
+            subtitle: 'Play a sound on completion',
+            leading: const Icon(Icons.music_note, semanticLabel: 'Decorative'),
+            value: false,
+            onChanged: changes.add,
+          ),
+        ),
+        scale: 2,
+        reduced: true,
+      ),
+    );
+    final row = tester.getRect(find.byType(ForgeSwitchRow));
+    final subtitle = find.text('Play a sound on completion');
+    expect(
+      row.bottom - tester.getBottomLeft(subtitle).dy,
+      greaterThanOrEqualTo(ForgeSpacing.xs),
+    );
+    expect(find.bySemanticsLabel(RegExp('Decorative')), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp(r'Sound\s+Play a sound on completion')),
+      findsOneWidget,
+    );
+    await tester.tapAt(tester.getCenter(find.byIcon(Icons.music_note)));
+    await tester.tap(subtitle);
+    expect(changes, [true, true]);
+  });
+
   testWidgets('Validation and recovery are readable and actionable', (
     tester,
   ) async {

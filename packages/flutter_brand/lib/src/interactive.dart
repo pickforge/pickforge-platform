@@ -82,6 +82,7 @@ class ForgeElasticSelector extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           borderRadius: radius,
           hoverColor: ForgeColors.hairline,
           focusColor: Colors.transparent,
@@ -210,9 +211,15 @@ class ForgeSwitchRow extends StatefulWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.leading,
+    this.subtitle,
     this.scale = ForgeControlScale.original,
   });
   final String label;
+
+  /// A decorative icon. The row handles all input and accessibility.
+  final Widget? leading;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
   final ForgeControlScale scale;
@@ -239,6 +246,29 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
     }
   }
 
+  Widget _label() {
+    final title = Text(
+      widget.label,
+      style: TextStyle(fontSize: widget.scale.fontSize),
+    );
+    final subtitle = widget.subtitle;
+    if (subtitle == null) return title;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        title,
+        Text(
+          subtitle,
+          style: ForgeTheme.label.copyWith(
+            fontWeight: FontWeight.w400,
+            color: ForgeColors.muted,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _contents() => Padding(
     padding: EdgeInsets.symmetric(
       horizontal: widget.scale.gap,
@@ -246,10 +276,18 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
     ),
     child: Row(
       children: [
+        if (widget.leading case final icon?) ...[
+          ExcludeFocus(
+            child: ExcludeSemantics(child: IgnorePointer(child: icon)),
+          ),
+          const SizedBox(width: ForgeSpacing.sm),
+        ],
         Expanded(
-          child: Text(
-            widget.label,
-            style: TextStyle(fontSize: widget.scale.fontSize),
+          child: Padding(
+            padding: widget.scale == ForgeControlScale.compact
+                ? const EdgeInsets.symmetric(vertical: ForgeSpacing.xs)
+                : EdgeInsets.zero,
+            child: _label(),
           ),
         ),
         const SizedBox(width: ForgeSpacing.sm),
@@ -271,6 +309,7 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
   Widget _interaction(bool enabled) => Material(
     type: MaterialType.transparency,
     child: InkWell(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       onTapDown: (details) => point = details.localPosition,
       onTapCancel: () => point = null,
       onTap: enabled ? () => widget.onChanged!(!widget.value) : null,

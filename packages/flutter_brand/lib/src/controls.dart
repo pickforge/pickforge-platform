@@ -232,10 +232,13 @@ class _ButtonState extends State<ForgeButton> {
         },
       ),
     );
-    return circle ||
-            (widget.size == ForgeButtonSize.standard && widget.scale == null)
-        ? content
-        : _TapTarget(child: content);
+    if (circle ||
+        (widget.size == ForgeButtonSize.standard && widget.scale == null)) {
+      return content;
+    }
+    // Keep focus and loading aligned to the paint, but expose the entire target.
+    final target = _TapTarget(child: content);
+    return widget.scale == null ? target : MergeSemantics(child: target);
   }
 }
 
@@ -303,6 +306,10 @@ class ForgeField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.onChanged,
+    this.autofocus = false,
+    this.textCapitalization = TextCapitalization.none,
+    this.textInputAction,
+    this.onSubmitted,
   });
   final String label;
 
@@ -313,6 +320,10 @@ class ForgeField extends StatelessWidget {
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
+  final bool autofocus;
+  final TextCapitalization textCapitalization;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
   @override
   Widget build(BuildContext context) {
     final border = OutlineInputBorder(
@@ -338,6 +349,10 @@ class ForgeField extends StatelessWidget {
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
+      autofocus: autofocus,
+      textCapitalization: textCapitalization,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
       decoration: scale == null
           ? InputDecoration(
               labelText: label,
@@ -354,7 +369,14 @@ class ForgeField extends StatelessWidget {
             )
           : InputDecoration(
               labelText: label,
+              // The outer surface owns the fill and focus outline in every state.
+              filled: false,
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
               labelStyle: const TextStyle(color: ForgeColors.muted),
               floatingLabelStyle: WidgetStateTextStyle.resolveWith(
                 (states) => TextStyle(

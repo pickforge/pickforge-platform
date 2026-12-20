@@ -12,3 +12,6 @@ paths:
 
 - Reverse an interrupted switch fill from the painted radius and origin. Changing the background and origin together can flash the entire row. Tap opposite ends before the first animation finishes and compare the frames immediately before and after the second tap.
   _QA · 2026-12-20_ _Enforced:_ review
+
+- Check the painted button and its semantic target separately. Keep the focus outline and loading indicator relative to the painted surface. Check the 48 px minimum with `androidTapTargetGuideline` on both scales.
+  _QA · 2026-12-20_ _Enforced:_ test

@@ -433,6 +433,17 @@ void main() {
     expect(theme.data.colorScheme.surface, ForgeBrasaEditorial.ground);
   });
 
+  testWidgets('Scaled buttons expose the whole tap target to accessibility', (
+    tester,
+  ) async {
+    for (final scale in ForgeControlScale.values) {
+      await tester.pumpWidget(
+        host(ForgeButton(label: 'Save', scale: scale, onPressed: () {})),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    }
+  });
+
   testWidgets('Compact paint keeps the outer 48 dp tappable', (tester) async {
     var taps = 0;
     for (final (size, style, height) in [
@@ -678,6 +689,7 @@ void main() {
           width: 320,
           child: ForgeSwitchRow(
             label: 'Sound',
+            scale: ForgeControlScale.compact,
             subtitle: 'Play a sound on completion',
             leading: const Icon(Icons.music_note, semanticLabel: 'Decorative'),
             value: false,
@@ -688,13 +700,19 @@ void main() {
         reduced: true,
       ),
     );
+    final row = tester.getRect(find.byType(ForgeSwitchRow));
+    final subtitle = find.text('Play a sound on completion');
+    expect(
+      row.bottom - tester.getBottomLeft(subtitle).dy,
+      greaterThanOrEqualTo(ForgeSpacing.xs),
+    );
     expect(find.bySemanticsLabel(RegExp('Decorative')), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r'Sound\s+Play a sound on completion')),
       findsOneWidget,
     );
     await tester.tapAt(tester.getCenter(find.byIcon(Icons.music_note)));
-    await tester.tap(find.text('Play a sound on completion'));
+    await tester.tap(subtitle);
     expect(changes, [true, true]);
   });
 

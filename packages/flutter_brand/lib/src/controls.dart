@@ -117,7 +117,11 @@ class _ButtonState extends State<ForgeButton> {
       disabledBackgroundColor: theme.surface2,
       minimumSize: _minimumSize(circle, compact, soft),
       visualDensity: compact ? VisualDensity.standard : null,
-      tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
+      tapTargetSize: soft != null
+          ? MaterialTapTargetSize.padded
+          : compact
+          ? MaterialTapTargetSize.shrinkWrap
+          : null,
       textStyle: compact
           ? ForgeTheme.label.copyWith(
               fontSize: soft?.fontSize ?? 14,
@@ -233,7 +237,8 @@ class _ButtonState extends State<ForgeButton> {
       ),
     );
     return circle ||
-            (widget.size == ForgeButtonSize.standard && widget.scale == null)
+            widget.size == ForgeButtonSize.standard ||
+            widget.scale != null
         ? content
         : _TapTarget(child: content);
   }
@@ -366,7 +371,14 @@ class ForgeField extends StatelessWidget {
             )
           : InputDecoration(
               labelText: label,
+              // The outer surface owns the fill and focus outline in every state.
+              filled: false,
               border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
               labelStyle: const TextStyle(color: ForgeColors.muted),
               floatingLabelStyle: WidgetStateTextStyle.resolveWith(
                 (states) => TextStyle(

@@ -82,6 +82,7 @@ class ForgeElasticSelector extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           borderRadius: radius,
           hoverColor: ForgeColors.hairline,
           focusColor: Colors.transparent,
@@ -281,7 +282,14 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
           ),
           const SizedBox(width: ForgeSpacing.sm),
         ],
-        Expanded(child: _label()),
+        Expanded(
+          child: Padding(
+            padding: widget.scale == ForgeControlScale.compact
+                ? const EdgeInsets.symmetric(vertical: ForgeSpacing.xs)
+                : EdgeInsets.zero,
+            child: _label(),
+          ),
+        ),
         const SizedBox(width: ForgeSpacing.sm),
         ExcludeFocus(
           child: ExcludeSemantics(
@@ -301,6 +309,7 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
   Widget _interaction(bool enabled) => Material(
     type: MaterialType.transparency,
     child: InkWell(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       onTapDown: (details) => point = details.localPosition,
       onTapCancel: () => point = null,
       onTap: enabled ? () => widget.onChanged!(!widget.value) : null,

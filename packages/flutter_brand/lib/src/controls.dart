@@ -148,10 +148,12 @@ class _ButtonState extends State<ForgeButton> {
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: const EdgeInsets.only(left: 14, right: 14, bottom: 4),
-            child: LinearProgressIndicator(
-              value: reduced ? 0.5 : null,
-              color: ForgeColors.marble,
-              minHeight: 2,
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: reduced ? 0.5 : null,
+                color: ForgeColors.marble,
+                minHeight: 2,
+              ),
             ),
           ),
         ),
@@ -310,9 +312,9 @@ class ForgeField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.keyboardType,
     this.obscureText = false,
-    this.autocorrect = true,
+    this.autocorrect,
     this.enableSuggestions = true,
-    this.autofillHints,
+    this.autofillHints = const <String>[],
     this.readOnly = false,
     this.onEditingComplete,
     this.textInputAction,
@@ -331,7 +333,7 @@ class ForgeField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final TextInputType? keyboardType;
   final bool obscureText;
-  final bool autocorrect;
+  final bool? autocorrect;
   final bool enableSuggestions;
   final Iterable<String>? autofillHints;
   final bool readOnly;

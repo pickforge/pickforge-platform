@@ -106,7 +106,7 @@ class _ApprovedControlsState extends State<ApprovedControls> {
       liveRegion: true,
       child: ForgeButton(
         label: label,
-        softCorners: scale,
+        scale: scale,
         style: save ? ForgeButtonStyle.primary : ForgeButtonStyle.secondary,
         onPressed: saving == null ? () => submit(save) : null,
       ),
@@ -122,7 +122,7 @@ class _ApprovedControlsState extends State<ApprovedControls> {
         controller: name,
         focusNode: focus,
         error: error,
-        relief: scale,
+        scale: scale,
         enabled: saving == null,
         onChanged: (_) => setState(() {
           error = null;
@@ -207,7 +207,7 @@ class _ApprovedControlsState extends State<ApprovedControls> {
                   : done
                   ? 'Replay'
                   : 'Download',
-              softCorners: scale,
+              scale: scale,
               style: active
                   ? ForgeButtonStyle.secondary
                   : ForgeButtonStyle.primary,

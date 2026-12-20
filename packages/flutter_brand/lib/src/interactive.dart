@@ -228,11 +228,18 @@ class ForgeSwitchRow extends StatefulWidget {
 class _SwitchRowState extends State<ForgeSwitchRow> {
   Offset? point;
   Offset? origin;
+  bool? waveTarget;
+
   @override
   void didUpdateWidget(ForgeSwitchRow old) {
     super.didUpdateWidget(old);
     if (old.value != widget.value) {
-      origin = point;
+      // Reverse the visible disc in place if another tap interrupts it.
+      // Swapping the paint colors mid-wave would flash the whole row.
+      if (waveTarget == null) {
+        origin = point;
+        waveTarget = widget.value;
+      }
       point = null;
     }
   }
@@ -242,6 +249,7 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
     final theme = ForgeTheme.of(context);
     final enabled = widget.onChanged != null;
     final reduced = forgeReducedMotion(context);
+    if (reduced) waveTarget = null;
     return Semantics(
       toggled: widget.value,
       enabled: enabled,
@@ -255,13 +263,14 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
                 duration: forgeDuration(context, theme.state),
                 curve: ForgeMotion.easeForge,
                 tween: Tween(end: widget.value ? 1.0 : 0.0),
+                onEnd: () => waveTarget = null,
                 builder: (context, t, _) => CustomPaint(
                   painter: _Wave(
                     origin,
                     theme.ground,
                     theme.surface1,
                     t,
-                    widget.value,
+                    waveTarget ?? widget.value,
                   ),
                 ),
               ),
@@ -380,26 +389,44 @@ class ForgeProgressRing extends StatelessWidget {
               tween: Tween(begin: reduced ? 1.0 : 0.0, end: 1.0),
               duration: forgeDuration(context, ForgeMotion.panel),
               curve: Curves.easeOutCubic,
-              builder: (_, t, _) => SizedBox.square(
-                dimension: 28,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: ClipRect(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: t,
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: ForgeColors.marble,
-                        size: 28,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              builder: (_, t, _) =>
+                  CustomPaint(size: const Size.square(28), painter: _Check(t)),
             ),
         ],
       ),
     );
   }
+}
+
+// The package does not require hosts to bundle Material Icons.
+class _Check extends CustomPainter {
+  const _Check(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t == 0) return;
+    const start = Offset(5, 14);
+    const corner = Offset(11, 20);
+    const end = Offset(23, 8);
+    final stroke = Paint()
+      ..color = ForgeColors.marble
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      start,
+      Offset.lerp(start, corner, math.min(1.0, 3 * t))!,
+      stroke,
+    );
+    if (t > 1 / 3) {
+      canvas.drawLine(
+        corner,
+        Offset.lerp(corner, end, (3 * t - 1) / 2)!,
+        stroke,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Check old) => old.t != t;
 }

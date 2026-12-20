@@ -27,7 +27,7 @@ Canonical custom properties use the `--pf-*` prefix. `tokens.css` also defines t
 
 `components.css` holds `.pf-btn` (`--primary`, `--secondary`, `--ember`), `.pf-selector`, `.pf-row`, `.pf-field` with `.pf-field-error`, `.pf-command`, `.pf-progress`, `.pf-error-inline` and `.pf-panel`. It uses only tokens. Markup, copy and app logic stay in each app. See `examples/web-brand` in this repository for an Astro and Svelte page that uses them.
 
-Load `@pickforge/brand/controls.css` after `components.css` and wrap controls in `.pf-controls`. Set `data-density="compact"` for 15 px text and 12 px gaps. The default uses 16 px for both. Use `--pf-control-gap` for layout. Targets stay at least 48 px tall. The presence of `data-reduced` also disables motion.
+Load `@pickforge/brand/controls.css` after `components.css` and wrap controls in `.pf-controls`. Set `data-density="compact"` for 0.9375 rem text and 12 px gaps. Original uses 1 rem text and 16 px gaps. Both follow the root font size. Use `--pf-control-gap` for layout. Targets stay at least 48 px tall. The presence of `data-reduced` also disables motion.
 
 Use `.pf-selector` with `role="tablist"` and `aria-selected` tabs for an underline. For both tabs and radio groups, set `data-direction="backward"` on the selector when the index decreases. Remove it when the index increases. Import `selectionIndex(key, index, count, tabs)` from `@pickforge/brand/controls` to move selection and focus. It returns `undefined` for unhandled keys. Pass `true` for horizontal tabs.
 

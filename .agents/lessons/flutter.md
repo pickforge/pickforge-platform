@@ -9,3 +9,6 @@ paths:
 
 - Keep the stateful subtree mounted when changing layout at a breakpoint. Enter a draft, cross the width and text-scale thresholds, and verify that the draft survives. Swapping a parent Row for a Column can discard state even when the child keeps its local key.
   _QA · 2026-12-18_ _Enforced:_ review
+
+- Reverse an interrupted switch fill from the painted radius and origin. Changing the background and origin together can flash the entire row. Tap opposite ends before the first animation finishes and compare the frames immediately before and after the second tap.
+  _QA · 2026-12-20_ _Enforced:_ review

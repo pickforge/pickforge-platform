@@ -849,7 +849,11 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Download'));
       await tester.pump(const Duration(seconds: 4));
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.text('100% · 466 / 466 MB'), findsOneWidget);
+      expect(
+        tester.widget<ForgeProgressRing>(find.byType(ForgeProgressRing)).value,
+        1,
+      );
       expect(find.text('100% · 466 / 466 MB'), findsOneWidget);
       await tester.tap(find.text('Replay'));
       await tester.pump(const Duration(seconds: 1));

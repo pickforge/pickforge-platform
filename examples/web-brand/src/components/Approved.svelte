@@ -124,8 +124,8 @@
   }
   .pf-controls { max-width: 520px; margin: auto; container-type: inline-size; }
   /* Keep the density picker anchored when it changes its own surroundings. */
-  h1 { margin-bottom: calc(var(--pf-space-lg) - var(--pf-control-gap)); }
-  .pf-controls :global(.pf-selector[role="radiogroup"]) { font-size: var(--pf-size-title-lg); }
+  h1 { font-size: 1.75rem; margin-bottom: calc(var(--pf-space-lg) - var(--pf-control-gap)); }
+  .pf-controls :global(.pf-selector[role="radiogroup"]) { font-size: 1rem; }
   .actions, .model {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -136,7 +136,8 @@
   .model button { min-width: 7.5em; }
   .amount {
     color: var(--pf-text-low);
-    font: var(--pf-size-mono)/1.5 var(--pf-font-mono);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
   }
   @container (width < 23em) {
     .model { grid-template-columns: auto minmax(0, 1fr); }

@@ -149,6 +149,9 @@ fn notifications() -> gtk::ToggleButton {
         .accessible_role(gtk::AccessibleRole::Switch)
         .build();
     toggle.add_css_class("notify");
+    toggle.update_state(&[gtk::accessible::State::Checked(
+        gtk::AccessibleTristate::False,
+    )]);
     toggle.set_overflow(gtk::Overflow::Hidden);
     toggle.set_cursor_from_name(Some("pointer"));
     let area = gtk::DrawingArea::new();
@@ -162,6 +165,15 @@ fn notifications() -> gtk::ToggleButton {
     tap.set_propagation_phase(gtk::PropagationPhase::Capture);
     let origin = point.clone();
     tap.connect_pressed(move |_, _, x, y| origin.set(Some((x, y))));
+    let cancelled = point.clone();
+    tap.connect_cancel(move |_, _| cancelled.set(None));
+    let released = point.clone();
+    tap.connect_released(move |_, _, _, _| {
+        // Capture precedes the button's own release handler. Clear any
+        // unconsumed press after it has had a chance to toggle.
+        let released = released.clone();
+        glib::idle_add_local_once(move || released.set(None));
+    });
     toggle.add_controller(tap);
     let wave = animate(&area, DurationsMs::STATE);
     let state = Rc::new(RefCell::new(SwitchPaint::default()));
@@ -198,6 +210,11 @@ fn notifications() -> gtk::ToggleButton {
     });
     toggle.connect_toggled(move |b| {
         let on = b.is_active();
+        b.update_state(&[gtk::accessible::State::Checked(if on {
+            gtk::AccessibleTristate::True
+        } else {
+            gtk::AccessibleTristate::False
+        })]);
         let at = point
             .take()
             .unwrap_or((f64::from(b.width()) / 2., f64::from(b.height()) / 2.));
@@ -230,7 +247,7 @@ fn general() -> gtk::Box {
     caption.set_can_target(false);
     caption.set_valign(gtk::Align::Start);
     field.add_overlay(&caption);
-    let error = label("Enter a name", "error");
+    let error = label("Name is required", "error");
     error.set_visible(false);
     let toggle = notifications();
     let actions = row();

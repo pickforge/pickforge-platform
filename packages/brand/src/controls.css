@@ -1,13 +1,13 @@
 /* Load after components.css. Density changes visual metrics, never target size. */
 .pf-controls {
   --pf-control-gap: var(--pf-space-lg);
-  --pf-control-size: var(--pf-size-title-lg);
+  --pf-control-size: 1rem;
   --pf-spring: cubic-bezier(.22, 1.32, .36, 1);
   font: var(--pf-control-size)/1.4 var(--pf-font-sans);
 }
 .pf-controls[data-density="compact"] {
   --pf-control-gap: var(--pf-space-md);
-  --pf-control-size: var(--pf-size-body-lg);
+  --pf-control-size: .9375rem;
 }
 .pf-controls :is(.pf-selector-option, .pf-btn, .pf-switch) {
   min-height: max(48px, var(--pf-control-min-h));
@@ -52,7 +52,7 @@
 .pf-controls [role="tab"][aria-selected="true"] {
   color: var(--pf-marble);
 }
-.pf-controls .pf-btn, .pf-switch {
+.pf-controls :is(.pf-btn, .pf-switch) {
   border-radius: var(--pf-radius-command);
 }
 .pf-controls .pf-btn[aria-busy="true"] {
@@ -88,7 +88,7 @@
   display: block;
 }
 .pf-floating .pf-field-input {
-  min-height: calc(32px + 2 * var(--pf-control-gap));
+  min-height: max(3.5em, 32px + 2 * var(--pf-control-gap));
   padding: 1.2em var(--pf-control-gap) 0;
   font: inherit;
   background: var(--pf-surface-3);
@@ -98,6 +98,10 @@
   transition: background-color var(--pf-dur-press), border-color var(--pf-dur-press);
 }
 .pf-floating input:hover { background: var(--pf-surface-2); }
+.pf-controls .pf-floating input:focus-visible {
+  outline: 2px solid var(--pf-ember);
+  outline-offset: -2px;
+}
 .pf-floating input:focus {
   background: var(--pf-surface-1);
   border-color: var(--pf-ember);
@@ -112,7 +116,7 @@
   transition: transform var(--pf-dur-press) var(--pf-ease-forge), font-size var(--pf-dur-press);
 }
 .pf-floating input:is(:focus, :not(:placeholder-shown)) + span {
-  font-size: var(--pf-size-label-md);
+  font-size: .75rem;
   transform: translateY(-120%);
 }
 .pf-floating input:focus + span { color: var(--pf-ember-soft); }

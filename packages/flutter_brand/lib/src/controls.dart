@@ -18,7 +18,7 @@ class ForgeButton extends StatefulWidget {
     this.size = ForgeButtonSize.standard,
     this.icon,
     this.loading = false,
-    this.softCorners,
+    this.scale,
     this.loadingLabel = 'Loading',
     this.focusNode,
     this.autofocus = false,
@@ -27,8 +27,9 @@ class ForgeButton extends StatefulWidget {
   final Widget? icon;
   final VoidCallback? onPressed;
 
-  /// Opt in to the soft action shape and its visual scale.
-  final ForgeControlScale? softCorners;
+  /// Opt in to soft corners, scaled type, padding and hover feedback.
+  /// Leave null to keep the existing button style and sizing.
+  final ForgeControlScale? scale;
   final ForgeButtonStyle style;
   final ForgeButtonSize size;
   final bool loading, autofocus;
@@ -81,7 +82,7 @@ class _ButtonState extends State<ForgeButton> {
   };
 
   ButtonStyle _buttonStyle(BuildContext context, bool circle) {
-    final soft = circle ? null : widget.softCorners;
+    final soft = circle ? null : widget.scale;
     final compact =
         !circle && (widget.size != ForgeButtonSize.standard || soft != null);
     final height = circle
@@ -195,16 +196,16 @@ class _ButtonState extends State<ForgeButton> {
                 scale: down
                     ? 0.94
                     : !reduced &&
-                          widget.softCorners != null &&
+                          widget.scale != null &&
                           value.contains(WidgetState.hovered)
                     ? 1.04
                     : 1,
                 duration: reduced
                     ? Duration.zero
-                    : widget.softCorners != null && !down
+                    : widget.scale != null && !down
                     ? ForgeMotion.state
                     : ForgeMotion.press,
-                curve: widget.softCorners != null && !down
+                curve: widget.scale != null && !down
                     ? Curves.easeOutBack
                     : ForgeMotion.easeForge,
                 child: child,
@@ -234,8 +235,7 @@ class _ButtonState extends State<ForgeButton> {
       ),
     );
     return circle ||
-            (widget.size == ForgeButtonSize.standard &&
-                widget.softCorners == null)
+            (widget.size == ForgeButtonSize.standard && widget.scale == null)
         ? content
         : _TapTarget(child: content);
   }
@@ -300,7 +300,7 @@ class ForgeField extends StatelessWidget {
     super.key,
     required this.label,
     this.error,
-    this.relief,
+    this.scale,
     this.enabled = true,
     this.controller,
     this.focusNode,
@@ -308,8 +308,8 @@ class ForgeField extends StatelessWidget {
   });
   final String label;
 
-  /// Opt in to the recessed field with an accent focus outline.
-  final ForgeControlScale? relief;
+  /// Opt in to the recessed field, scaled padding and accent focus outline.
+  final ForgeControlScale? scale;
   final bool enabled;
   final String? error;
   final TextEditingController? controller;
@@ -322,7 +322,7 @@ class ForgeField extends StatelessWidget {
       borderSide: BorderSide.none,
     );
     final theme = ForgeTheme.of(context);
-    final scale = relief;
+    final scale = this.scale;
     final message = error == null
         ? null
         : Semantics(

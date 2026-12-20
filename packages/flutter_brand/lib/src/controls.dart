@@ -81,17 +81,28 @@ class _ButtonState extends State<ForgeButton> {
           : ForgeBrasaEditorial.primaryHeight,
   };
 
+  Size _minimumSize(bool circle, bool compact, ForgeControlScale? soft) {
+    const target = ForgeSpacing.touchTargetMin;
+    if (circle) return const Size.square(target);
+    if (soft == null) return Size(compact ? target : _height, _height);
+    final height = soft == ForgeControlScale.compact
+        ? ForgeDensity.compact.controlHeight
+        : ForgeBrasaEditorial.primaryHeight;
+    return Size(2 * target, height);
+  }
+
+  OutlinedBorder _shape(bool circle, ForgeControlScale? soft) {
+    if (circle) return const CircleBorder();
+    if (soft == null) return const StadiumBorder();
+    return RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ForgeRadii.command),
+    );
+  }
+
   ButtonStyle _buttonStyle(BuildContext context, bool circle) {
     final soft = circle ? null : widget.scale;
     final compact =
         !circle && (widget.size != ForgeButtonSize.standard || soft != null);
-    final height = circle
-        ? ForgeSpacing.touchTargetMin
-        : soft == null
-        ? _height
-        : soft == ForgeControlScale.compact
-        ? ForgeDensity.compact.controlHeight
-        : ForgeBrasaEditorial.primaryHeight;
     final theme = ForgeTheme.of(context);
     final (bg, fg) = switch (widget.style) {
       ForgeButtonStyle.ember => (ForgeColors.ember, ForgeColors.onEmber),
@@ -104,14 +115,7 @@ class _ButtonState extends State<ForgeButton> {
       foregroundColor: fg,
       disabledForegroundColor: ForgeColors.muted,
       disabledBackgroundColor: theme.surface2,
-      minimumSize: Size(
-        soft != null
-            ? 2 * ForgeSpacing.touchTargetMin
-            : compact
-            ? ForgeSpacing.touchTargetMin
-            : height,
-        height,
-      ),
+      minimumSize: _minimumSize(circle, compact, soft),
       visualDensity: compact ? VisualDensity.standard : null,
       tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
       textStyle: compact
@@ -126,13 +130,7 @@ class _ButtonState extends State<ForgeButton> {
               horizontal: soft?.gap ?? ForgeSpacing.lg,
               vertical: compact ? ForgeSpacing.xs : ForgeSpacing.sm,
             ),
-      shape: circle
-          ? const CircleBorder()
-          : soft == null
-          ? const StadiumBorder()
-          : RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(ForgeRadii.command),
-            ),
+      shape: _shape(circle, soft),
       animationDuration: soft == null
           ? forgeDuration(context, theme.state)
           : Duration.zero,

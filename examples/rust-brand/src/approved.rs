@@ -236,9 +236,7 @@ fn notifications() -> gtk::ToggleButton {
     toggle
 }
 
-fn general() -> gtk::Box {
-    let form = column();
-
+fn name_field() -> (gtk::Overlay, gtk::Entry, gtk::Label) {
     let name = gtk::Entry::builder().text("Calíope").build();
     let field = gtk::Overlay::new();
     field.set_child(Some(&name));
@@ -249,18 +247,6 @@ fn general() -> gtk::Box {
     field.add_overlay(&caption);
     let error = label("Name is required", "error");
     error.set_visible(false);
-    let toggle = notifications();
-    let actions = row();
-    actions.set_homogeneous(true);
-    let save = button("Save", "primary");
-    let cancel = button("Cancel", "secondary");
-    actions.append(&save);
-    actions.append(&cancel);
-    form.append(&field);
-    form.append(&error);
-    form.append(&toggle);
-    form.append(&actions);
-    let saved = Rc::new(RefCell::new((name.text(), false)));
     name.connect_changed(glib::clone!(
         #[weak]
         error,
@@ -276,6 +262,25 @@ fn general() -> gtk::Box {
             }
         }
     ));
+    (field, name, error)
+}
+
+fn general() -> gtk::Box {
+    let form = column();
+
+    let (field, name, error) = name_field();
+    let toggle = notifications();
+    let actions = row();
+    actions.set_homogeneous(true);
+    let save = button("Save", "primary");
+    let cancel = button("Cancel", "secondary");
+    actions.append(&save);
+    actions.append(&cancel);
+    form.append(&field);
+    form.append(&error);
+    form.append(&toggle);
+    form.append(&actions);
+    let saved = Rc::new(RefCell::new((name.text(), false)));
     name.connect_activate(glib::clone!(
         #[weak]
         save,
@@ -346,6 +351,37 @@ fn general() -> gtk::Box {
     form
 }
 
+fn draw_ring(ctx: &Context, p: ProgressRing) {
+    ctx.set_line_width(3.);
+    ctx.set_line_cap(gtk::cairo::LineCap::Round);
+    color(ctx, Colors::GROUP);
+    ctx.arc(23., 23., 21., 0., TAU);
+    let _ = ctx.stroke();
+    color(ctx, Colors::MARBLE);
+    if p.sweep_radians > 0. {
+        ctx.arc(23., 23., 21., -FRAC_PI_2, p.sweep_radians - FRAC_PI_2);
+        let _ = ctx.stroke();
+    }
+    if p.percent < 100 {
+        ctx.arc(23., 23., 8., 0., TAU);
+        let _ = ctx.fill();
+        color(ctx, Colors::GROUND);
+        ctx.arc(29., 29., 4.5, 0., TAU);
+        let _ = ctx.fill();
+        color(ctx, Colors::EMBER);
+        ctx.arc(29., 29., 2.8, 0., TAU);
+        let _ = ctx.fill();
+    } else {
+        let [a, b] = p.check;
+        ctx.move_to(14., 23.);
+        ctx.line_to(14. + 6. * a, 23. + 6. * a);
+        if b > 0. {
+            ctx.line_to(20. + 12. * b, 29. - 13. * b);
+        }
+        let _ = ctx.stroke();
+    }
+}
+
 fn downloads() -> (gtk::Box, gtk::Button) {
     let panel = row();
     panel.set_spacing(Density::Original.gap() as i32);
@@ -370,35 +406,7 @@ fn downloads() -> (gtk::Box, gtk::Button) {
     let progress = Rc::new(Cell::new(ProgressRing::new(0., 0., false)));
     let frame = progress.clone();
     ring.set_draw_func(move |_, ctx, _, _| {
-        let p = frame.get();
-        ctx.set_line_width(3.);
-        ctx.set_line_cap(gtk::cairo::LineCap::Round);
-        color(ctx, Colors::GROUP);
-        ctx.arc(23., 23., 21., 0., TAU);
-        let _ = ctx.stroke();
-        color(ctx, Colors::MARBLE);
-        if p.sweep_radians > 0. {
-            ctx.arc(23., 23., 21., -FRAC_PI_2, p.sweep_radians - FRAC_PI_2);
-            let _ = ctx.stroke();
-        }
-        if p.percent < 100 {
-            ctx.arc(23., 23., 8., 0., TAU);
-            let _ = ctx.fill();
-            color(ctx, Colors::GROUND);
-            ctx.arc(29., 29., 4.5, 0., TAU);
-            let _ = ctx.fill();
-            color(ctx, Colors::EMBER);
-            ctx.arc(29., 29., 2.8, 0., TAU);
-            let _ = ctx.fill();
-        } else {
-            let [a, b] = p.check;
-            ctx.move_to(14., 23.);
-            ctx.line_to(14. + 6. * a, 23. + 6. * a);
-            if b > 0. {
-                ctx.line_to(20. + 12. * b, 29. - 13. * b);
-            }
-            let _ = ctx.stroke();
-        }
+        draw_ring(ctx, frame.get());
     });
     let job = Rc::new(Cell::new(None::<glib::SourceId>));
     action.connect_clicked(glib::clone!(

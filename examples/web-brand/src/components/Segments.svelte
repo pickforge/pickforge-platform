@@ -19,6 +19,10 @@
     choose(index);
   }
 
+  function tabId(index: number) {
+    return panels ? panels[index] + "-tab" : undefined;
+  }
+
   function move(event: KeyboardEvent) {
     const index = selectionIndex(event.key, selected, labels.length, !!panels);
     if (index === undefined) return;
@@ -34,7 +38,7 @@
   <span class="pf-selector-indicator"></span>
   {#each labels as text, i}
     <button bind:this={options[i]} class="pf-selector-option" role={panels ? "tab" : "radio"}
-      id={panels ? panels[i] + "-tab" : undefined} aria-controls={panels?.[i]}
+      id={tabId(i)} aria-controls={panels?.[i]}
       aria-selected={panels ? i === selected : undefined} aria-checked={panels ? undefined : i === selected}
       tabindex={selected === i ? 0 : -1} {disabled} onkeydown={move} onclick={() => select(i)}>
       {text}

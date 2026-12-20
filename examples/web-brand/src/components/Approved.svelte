@@ -28,6 +28,15 @@
     operation = undefined;
   }
 
+  function actionLabel(action: "save" | "cancel") {
+    if (action === "save") {
+      if (operation !== action) return "Save";
+      return busy ? "Saving…" : "Saved";
+    }
+    if (operation !== action) return "Cancel";
+    return busy ? "Cancelling…" : "Cancelled";
+  }
+
   function act(action: "save" | "cancel") {
     if (busy) return;
     clearTimeout(feedback);
@@ -79,11 +88,11 @@
       <div class="actions">
         <button class="pf-btn pf-btn--primary" type="submit" aria-disabled={busy}
           aria-busy={busy && operation === "save"} aria-live="polite">
-          {operation === "save" ? busy ? "Saving…" : "Saved" : "Save"}
+          {actionLabel("save")}
         </button>
         <button class="pf-btn pf-btn--secondary" type="button" aria-disabled={busy}
           aria-busy={busy && operation === "cancel"} aria-live="polite" onclick={() => act("cancel")}>
-          {operation === "cancel" ? busy ? "Cancelling…" : "Cancelled" : "Cancel"}
+          {actionLabel("cancel")}
         </button>
       </div>
     </form>

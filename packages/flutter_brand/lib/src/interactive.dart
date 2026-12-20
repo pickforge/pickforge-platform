@@ -26,15 +26,12 @@ class ForgeElasticSelector extends StatelessWidget {
   final bool underline;
   final ForgeControlScale scale;
 
-  @override
-  Widget build(BuildContext context) {
-    assert(selectedIndex >= 0 && selectedIndex < labels.length);
-    final reduced = forgeReducedMotion(context);
+  BorderRadius get _radius => underline ? _corners : _pill;
+
+  // Let long translations and large system text wrap without shrinking hits.
+  Widget _labels(Color color) {
     final style = ForgeTheme.label.copyWith(fontSize: scale.fontSize - 1);
-    final count = labels.length;
-    final radius = underline ? _corners : _pill;
-    // Let long translations and large system text wrap without shrinking hits.
-    Widget row(Color color) => Row(
+    return Row(
       children: [
         for (final label in labels)
           Expanded(
@@ -53,92 +50,90 @@ class ForgeElasticSelector extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Widget _indicator(BuildContext context) {
+    final count = labels.length;
+    final reduced = forgeReducedMotion(context);
     final target = Rect.fromLTWH(selectedIndex / count, 0, 1 / count, 1);
+    return TweenAnimationBuilder<Rect>(
+      key: ValueKey((count, reduced)),
+      tween: _Stretch(target),
+      duration: forgeDuration(context, ForgeMotion.state),
+      builder: (context, rect, child) => ClipRRect(
+        clipper: _Selection(rect, Directionality.of(context), underline),
+        child: child,
+      ),
+      child: ColoredBox(
+        color: ForgeColors.marble,
+        child: underline
+            ? null
+            : ExcludeSemantics(child: _labels(ForgeColors.onMarble)),
+      ),
+    );
+  }
+
+  Widget _option(int i, String label) {
+    final radius = _radius;
+    return Semantics(
+      button: true,
+      label: label,
+      selected: i == selectedIndex,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          hoverColor: ForgeColors.hairline,
+          focusColor: Colors.transparent,
+          overlayColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.pressed)
+                ? ForgeColors.muted.withValues(alpha: .3)
+                : null,
+          ),
+          onTap: onChanged == null ? null : () => onChanged!(i),
+          child: _FocusOutline(
+            radius: radius,
+            dark: !underline && i == selectedIndex,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _track(BuildContext context) => Material(
+    color: underline ? Colors.transparent : ForgeTheme.of(context).surface2,
+    borderRadius: _radius,
+    child: Stack(
+      children: [
+        ExcludeSemantics(
+          child: _labels(underline ? ForgeColors.ink : ForgeColors.muted),
+        ),
+        Positioned.fill(child: _indicator(context)),
+        Positioned.fill(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, label) in labels.indexed)
+                Expanded(child: _option(i, label)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    assert(selectedIndex >= 0 && selectedIndex < labels.length);
     return LayoutBuilder(
       builder: (context, box) {
         final width = math.max(
           box.hasBoundedWidth ? box.maxWidth : 0.0,
-          count * ForgeSpacing.touchTargetMin,
+          labels.length * ForgeSpacing.touchTargetMin,
         );
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: width,
-            child: Material(
-              color: underline
-                  ? Colors.transparent
-                  : ForgeTheme.of(context).surface2,
-              borderRadius: radius,
-              child: Stack(
-                children: [
-                  ExcludeSemantics(
-                    child: row(underline ? ForgeColors.ink : ForgeColors.muted),
-                  ),
-                  Positioned.fill(
-                    child: TweenAnimationBuilder<Rect>(
-                      key: ValueKey((count, reduced)),
-                      tween: _Stretch(target),
-                      duration: forgeDuration(context, ForgeMotion.state),
-                      builder: (context, rect, child) => ClipRRect(
-                        clipper: _Selection(
-                          rect,
-                          Directionality.of(context),
-                          underline,
-                        ),
-                        child: child,
-                      ),
-                      child: ColoredBox(
-                        color: ForgeColors.marble,
-                        child: underline
-                            ? null
-                            : ExcludeSemantics(
-                                child: row(ForgeColors.onMarble),
-                              ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, label) in labels.indexed)
-                          Expanded(
-                            child: Semantics(
-                              button: true,
-                              label: label,
-                              selected: i == selectedIndex,
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: InkWell(
-                                  borderRadius: radius,
-                                  hoverColor: ForgeColors.hairline,
-                                  focusColor: Colors.transparent,
-                                  overlayColor: WidgetStateProperty.resolveWith(
-                                    (states) =>
-                                        states.contains(WidgetState.pressed)
-                                        ? ForgeColors.muted.withValues(
-                                            alpha: .3,
-                                          )
-                                        : null,
-                                  ),
-                                  onTap: onChanged == null
-                                      ? null
-                                      : () => onChanged!(i),
-                                  child: _FocusOutline(
-                                    radius: radius,
-                                    dark: !underline && i == selectedIndex,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          child: SizedBox(width: width, child: _track(context)),
         );
       },
     );
@@ -244,6 +239,54 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
     }
   }
 
+  Widget _contents() => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: widget.scale.gap,
+      vertical: widget.scale.gap - ForgeSpacing.md,
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.label,
+            style: TextStyle(fontSize: widget.scale.fontSize),
+          ),
+        ),
+        const SizedBox(width: ForgeSpacing.sm),
+        ExcludeFocus(
+          child: ExcludeSemantics(
+            child: IgnorePointer(
+              child: ForgeMarbleToggle(
+                label: widget.label,
+                value: widget.value,
+                onChanged: widget.onChanged,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _interaction(bool enabled) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTapDown: (details) => point = details.localPosition,
+      onTapCancel: () => point = null,
+      onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
+      focusColor: Colors.transparent,
+      hoverColor: ForgeColors.hairline,
+      child: Stack(
+        children: [
+          _contents(),
+          const Positioned.fill(
+            child: IgnorePointer(child: _FocusOutline(radius: _corners)),
+          ),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = ForgeTheme.of(context);
@@ -275,53 +318,7 @@ class _SwitchRowState extends State<ForgeSwitchRow> {
                 ),
               ),
             ),
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTapDown: (details) => point = details.localPosition,
-                onTapCancel: () => point = null,
-                onTap: enabled ? () => widget.onChanged!(!widget.value) : null,
-                focusColor: Colors.transparent,
-                hoverColor: ForgeColors.hairline,
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: widget.scale.gap,
-                        vertical: widget.scale.gap - ForgeSpacing.md,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              widget.label,
-                              style: TextStyle(fontSize: widget.scale.fontSize),
-                            ),
-                          ),
-                          const SizedBox(width: ForgeSpacing.sm),
-                          ExcludeFocus(
-                            child: ExcludeSemantics(
-                              child: IgnorePointer(
-                                child: ForgeMarbleToggle(
-                                  label: widget.label,
-                                  value: widget.value,
-                                  onChanged: widget.onChanged,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Positioned.fill(
-                      child: IgnorePointer(
-                        child: _FocusOutline(radius: _corners),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _interaction(enabled),
           ],
         ),
       ),
@@ -352,11 +349,8 @@ class _Wave extends CustomPainter {
 
   @override
   bool shouldRepaint(_Wave old) =>
-      old.t != t ||
-      old.point != point ||
-      old.forward != forward ||
-      old.on != on ||
-      old.off != off;
+      (old.t, old.point, old.forward, old.on, old.off) !=
+      (t, point, forward, on, off);
 }
 
 /// Determinate progress. A completed transfer draws a check over the center.

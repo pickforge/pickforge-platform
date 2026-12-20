@@ -42,6 +42,9 @@
   mix-blend-mode: difference;
   transition: none;
 }
+.pf-controls .pf-selector[role="radiogroup"] .pf-selector-option[aria-checked="false"]:enabled:hover {
+  background: var(--pf-hairline);
+}
 .pf-controls [role="tablist"] {
   background: transparent;
 }

@@ -115,3 +115,12 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
     );
   }
 }
+
+/// Visual metrics only. Leaves the platform text scaler and hit targets intact.
+enum ForgeControlScale {
+  original(ForgeSpacing.lg, 16),
+  compact(ForgeSpacing.md, 15);
+
+  const ForgeControlScale(this.gap, this.fontSize);
+  final double gap, fontSize;
+}

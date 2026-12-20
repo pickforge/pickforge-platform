@@ -7,3 +7,4 @@ export 'src/statue.dart';
 export 'src/living_statue.dart';
 export 'src/decision.dart';
 export 'src/fennec.dart';
+export 'src/interactive.dart';

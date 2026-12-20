@@ -18,6 +18,7 @@ class ForgeButton extends StatefulWidget {
     this.size = ForgeButtonSize.standard,
     this.icon,
     this.loading = false,
+    this.softCorners,
     this.loadingLabel = 'Loading',
     this.focusNode,
     this.autofocus = false,
@@ -25,6 +26,9 @@ class ForgeButton extends StatefulWidget {
   final String label;
   final Widget? icon;
   final VoidCallback? onPressed;
+
+  /// Opt in to the soft action shape and its visual scale.
+  final ForgeControlScale? softCorners;
   final ForgeButtonStyle style;
   final ForgeButtonSize size;
   final bool loading, autofocus;
@@ -77,8 +81,16 @@ class _ButtonState extends State<ForgeButton> {
   };
 
   ButtonStyle _buttonStyle(BuildContext context, bool circle) {
-    final compact = !circle && widget.size != ForgeButtonSize.standard;
-    final height = circle ? ForgeSpacing.touchTargetMin : _height;
+    final soft = circle ? null : widget.softCorners;
+    final compact =
+        !circle && (widget.size != ForgeButtonSize.standard || soft != null);
+    final height = circle
+        ? ForgeSpacing.touchTargetMin
+        : soft == null
+        ? _height
+        : soft == ForgeControlScale.compact
+        ? ForgeDensity.compact.controlHeight
+        : ForgeBrasaEditorial.primaryHeight;
     final theme = ForgeTheme.of(context);
     final (bg, fg) = switch (widget.style) {
       ForgeButtonStyle.ember => (ForgeColors.ember, ForgeColors.onEmber),
@@ -91,20 +103,38 @@ class _ButtonState extends State<ForgeButton> {
       foregroundColor: fg,
       disabledForegroundColor: ForgeColors.muted,
       disabledBackgroundColor: theme.surface2,
-      minimumSize: Size(compact ? ForgeSpacing.touchTargetMin : height, height),
+      minimumSize: Size(
+        soft != null
+            ? 2 * ForgeSpacing.touchTargetMin
+            : compact
+            ? ForgeSpacing.touchTargetMin
+            : height,
+        height,
+      ),
       visualDensity: compact ? VisualDensity.standard : null,
       tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
       textStyle: compact
-          ? ForgeTheme.label.copyWith(fontSize: 14, fontWeight: FontWeight.w600)
+          ? ForgeTheme.label.copyWith(
+              fontSize: soft?.fontSize ?? 14,
+              fontWeight: FontWeight.w600,
+            )
           : null,
       padding: circle
           ? EdgeInsets.zero
           : EdgeInsets.symmetric(
-              horizontal: ForgeSpacing.lg,
+              horizontal: soft?.gap ?? ForgeSpacing.lg,
               vertical: compact ? ForgeSpacing.xs : ForgeSpacing.sm,
             ),
-      shape: circle ? const CircleBorder() : const StadiumBorder(),
-      animationDuration: forgeDuration(context, theme.state),
+      shape: circle
+          ? const CircleBorder()
+          : soft == null
+          ? const StadiumBorder()
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(ForgeRadii.command),
+            ),
+      animationDuration: soft == null
+          ? forgeDuration(context, theme.state)
+          : Duration.zero,
       overlayColor: Colors.transparent,
       // The button draws its own focus ring; ignore an app theme's side.
       side: BorderSide.none,
@@ -162,9 +192,21 @@ class _ButtonState extends State<ForgeButton> {
             clipBehavior: Clip.none,
             children: [
               AnimatedScale(
-                scale: down ? 0.94 : 1,
-                duration: reduced ? Duration.zero : ForgeMotion.press,
-                curve: ForgeMotion.easeForge,
+                scale: down
+                    ? 0.94
+                    : !reduced &&
+                          widget.softCorners != null &&
+                          value.contains(WidgetState.hovered)
+                    ? 1.04
+                    : 1,
+                duration: reduced
+                    ? Duration.zero
+                    : widget.softCorners != null && !down
+                    ? ForgeMotion.state
+                    : ForgeMotion.press,
+                curve: widget.softCorners != null && !down
+                    ? Curves.easeOutBack
+                    : ForgeMotion.easeForge,
                 child: child,
               ),
               if (value.contains(WidgetState.focused))
@@ -191,7 +233,9 @@ class _ButtonState extends State<ForgeButton> {
         },
       ),
     );
-    return circle || widget.size == ForgeButtonSize.standard
+    return circle ||
+            (widget.size == ForgeButtonSize.standard &&
+                widget.softCorners == null)
         ? content
         : _TapTarget(child: content);
   }
@@ -256,11 +300,17 @@ class ForgeField extends StatelessWidget {
     super.key,
     required this.label,
     this.error,
+    this.relief,
+    this.enabled = true,
     this.controller,
     this.focusNode,
     this.onChanged,
   });
   final String label;
+
+  /// Opt in to the recessed field with an accent focus outline.
+  final ForgeControlScale? relief;
+  final bool enabled;
   final String? error;
   final TextEditingController? controller;
   final FocusNode? focusNode;
@@ -271,30 +321,117 @@ class ForgeField extends StatelessWidget {
       borderRadius: BorderRadius.circular(ForgeRadii.command),
       borderSide: BorderSide.none,
     );
-    return TextField(
+    final theme = ForgeTheme.of(context);
+    final scale = relief;
+    final message = error == null
+        ? null
+        : Semantics(
+            liveRegion: true,
+            child: Text(
+              error!,
+              style: const TextStyle(color: ForgeColors.ember),
+            ),
+          );
+    final input = TextField(
+      enabled: enabled,
+      style: scale == null
+          ? null
+          : TextStyle(fontSize: scale.fontSize, color: ForgeColors.ink),
       controller: controller,
       focusNode: focusNode,
       onChanged: onChanged,
-      decoration: InputDecoration(
-        labelText: label,
-        filled: true,
-        fillColor: ForgeTheme.of(context).field,
-        border: border,
-        focusedBorder: border.copyWith(
-          borderSide: const BorderSide(
-            width: ForgeFocus.width,
-            color: ForgeColors.marble,
-          ),
-        ),
-        error: error == null
-            ? null
-            : Semantics(
-                liveRegion: true,
-                child: Text(
-                  error!,
-                  style: const TextStyle(color: ForgeColors.ember),
+      decoration: scale == null
+          ? InputDecoration(
+              labelText: label,
+              filled: true,
+              fillColor: theme.field,
+              border: border,
+              focusedBorder: border.copyWith(
+                borderSide: const BorderSide(
+                  width: ForgeFocus.width,
+                  color: ForgeColors.marble,
                 ),
               ),
+              error: message,
+            )
+          : InputDecoration(
+              labelText: label,
+              border: InputBorder.none,
+              labelStyle: const TextStyle(color: ForgeColors.muted),
+              floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+                (states) => TextStyle(
+                  color: error != null
+                      ? ForgeColors.error
+                      : states.contains(WidgetState.focused)
+                      ? theme.accent
+                      : ForgeColors.muted,
+                ),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: scale.gap,
+                vertical: scale.gap - ForgeSpacing.xs,
+              ),
+            ),
+    );
+    if (scale == null) return input;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Relief(error: error != null, child: input),
+        if (message != null)
+          Padding(
+            padding: const EdgeInsets.only(top: ForgeSpacing.xs),
+            child: message,
+          ),
+      ],
+    );
+  }
+}
+
+class _Relief extends StatefulWidget {
+  const _Relief({required this.error, required this.child});
+  final bool error;
+  final Widget child;
+  @override
+  State<_Relief> createState() => _ReliefState();
+}
+
+class _ReliefState extends State<_Relief> {
+  bool focused = false, hovered = false;
+  @override
+  Widget build(BuildContext context) {
+    final theme = ForgeTheme.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.text,
+      onEnter: (_) => setState(() => hovered = true),
+      onExit: (_) => setState(() => hovered = false),
+      child: Focus(
+        canRequestFocus: false,
+        onFocusChange: (value) => setState(() => focused = value),
+        child: AnimatedContainer(
+          duration: forgeDuration(context, theme.state),
+          curve: ForgeMotion.easeForge,
+          constraints: const BoxConstraints(
+            minHeight: ForgeSpacing.touchTargetMin,
+          ),
+          decoration: BoxDecoration(
+            color: focused
+                ? theme.surface1
+                : hovered
+                ? theme.surface2
+                : theme.ground,
+            borderRadius: BorderRadius.circular(ForgeRadii.command),
+            border: Border.all(
+              width: ForgeFocus.width,
+              color: widget.error
+                  ? ForgeColors.error
+                  : focused
+                  ? theme.accent
+                  : Colors.transparent,
+            ),
+          ),
+          child: widget.child,
+        ),
       ),
     );
   }

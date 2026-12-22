@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'controls.dart';
 import 'theme.dart';
@@ -155,4 +158,79 @@ class _TwoPaneState extends State<ForgeTwoPane> {
       );
     },
   );
+}
+
+/// Lays out [child] wider than its slot by [amount] on each side, so a tappable
+/// with that much horizontal padding keeps its content aligned with the page
+/// while its highlight clears the content. The slot still bounds taps.
+class ForgeBleed extends SingleChildRenderObjectWidget {
+  const ForgeBleed({super.key, this.amount = ForgeSpacing.sm, super.child});
+  final double amount;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBleed(amount);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderBleed).amount = amount;
+}
+
+class _RenderBleed extends RenderShiftedBox {
+  _RenderBleed(this._amount) : super(null);
+
+  double _amount;
+  set amount(double value) {
+    if (value == _amount) return;
+    _amount = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _widen(BoxConstraints constraints) => constraints.copyWith(
+    minWidth: constraints.minWidth + 2 * _amount,
+    maxWidth: constraints.maxWidth + 2 * _amount,
+  );
+
+  Size _narrow(BoxConstraints constraints, Size child) =>
+      constraints.constrain(Size(child.width - 2 * _amount, child.height));
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      max(0, super.computeMinIntrinsicWidth(height) - 2 * _amount);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      max(0, super.computeMaxIntrinsicWidth(height) - 2 * _amount);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(width + 2 * _amount);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(width + 2 * _amount);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return _narrow(constraints, child.getDryLayout(_widen(constraints)));
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => child?.getDryBaseline(_widen(constraints), baseline);
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(_widen(constraints), parentUsesSize: true);
+    size = _narrow(constraints, child.size);
+    (child.parentData! as BoxParentData).offset = Offset(-_amount, 0);
+  }
 }

@@ -3,6 +3,7 @@ import 'dart:math' show max, min, pi;
 import 'package:flutter/material.dart';
 
 import 'controls.dart';
+import 'layout.dart';
 import 'theme.dart';
 import 'tokens.g.dart';
 
@@ -669,12 +670,23 @@ class _ForgeRowState extends State<ForgeRow> {
     // At large text the value moves under the title so no word breaks.
     final stackValue = MediaQuery.textScalerOf(context).scale(15) >= 15 * 1.6;
     final value = widget.value;
+    final group = ForgeRowInset.maybeOf(context);
+    final inset = widget.onTap == null ? 0.0 : group?.inset ?? ForgeSpacing.sm;
+    final radius =
+        group?.radius ??
+        const BorderRadius.all(Radius.circular(ForgeRadii.focus));
     final row = AnimatedContainer(
       duration: forgeDuration(context, ForgeMotion.press),
       curve: ForgeMotion.easeForge,
       constraints: const BoxConstraints(minHeight: 52),
-      color: pressed ? ForgeTheme.of(context).selection : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: ForgeSpacing.xs),
+      decoration: BoxDecoration(
+        color: pressed ? ForgeTheme.of(context).selection : Colors.transparent,
+        borderRadius: radius,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: inset,
+        vertical: ForgeSpacing.xs,
+      ),
       child: Row(
         spacing: ForgeSpacing.sm,
         children: [
@@ -723,14 +735,37 @@ class _ForgeRowState extends State<ForgeRow> {
     if (widget.onTap == null) return row;
     return Semantics(
       button: true,
-      child: _RingInkWell(
-        onTap: widget.onTap,
-        radius: const BorderRadius.all(Radius.circular(ForgeRadii.focus)),
-        onHighlightChanged: (down) => setState(() => pressed = down),
-        child: row,
+      child: ForgeBleed(
+        amount: inset,
+        child: _RingInkWell(
+          onTap: widget.onTap,
+          radius: radius,
+          onHighlightChanged: (down) => setState(() => pressed = down),
+          child: row,
+        ),
       ),
     );
   }
+}
+
+/// Fits row highlights to a card that pads its rows by [inset]. Without it a
+/// tappable [ForgeRow] paints its highlight 8 dp past its content.
+class ForgeRowInset extends InheritedWidget {
+  const ForgeRowInset({
+    super.key,
+    required this.inset,
+    this.radius = BorderRadius.zero,
+    required super.child,
+  });
+  final double inset;
+  final BorderRadius radius;
+
+  static ForgeRowInset? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ForgeRowInset>();
+
+  @override
+  bool updateShouldNotify(ForgeRowInset old) =>
+      inset != old.inset || radius != old.radius;
 }
 
 // Draw the 1.7 dp stroke without requiring a Material icon font in the host.
@@ -805,6 +840,8 @@ class ForgeExpandableRow extends StatelessWidget {
         ),
         if (t > 0)
           ClipRect(
+            // Rows in an open body paint their highlight past its sides.
+            clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
             child: Align(
               alignment: AlignmentDirectional.topStart,
               heightFactor: t,

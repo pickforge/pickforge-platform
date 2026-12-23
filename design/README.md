@@ -14,3 +14,7 @@
 2. Run `node scripts/sync-design-tokens.mjs --write` to update this folder.
 3. Update the packages in the same PR: `packages/brand/src/tokens.css`, `fvm dart run tool/sync_tokens.dart --write` in `packages/flutter_brand`, and the Rust constants in `packages/cli_ui` and `packages/ui_tokens`. Their checks fail while a value or version is out of date.
 4. Bump each package that changed.
+
+## License
+
+The Lasca and the Calliope portraits in `catalogue/assets/` are Pickforge brand artwork under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Everything else here follows the repository [license](../LICENSE).

@@ -13,7 +13,7 @@
     "test:supabase": "supabase test db supabase/tests/database --local && bun run supabase/tests/welcome-credits-concurrency.ts && bun test packages/billing/test/checkout-lifecycle.contract.test.ts && bun test packages/sync/test/lww.contract.test.ts && bun test packages/edge-shared/test/router-attempt.contract.test.ts",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint packages vitest.config.ts",
+    "lint": "eslint packages vitest.config.ts && node scripts/sync-design-tokens.mjs --check",
     "check": "bun run typecheck && bun run lint && bun run test && bun run test:coverage && bun run build"
   },
   "devDependencies": {

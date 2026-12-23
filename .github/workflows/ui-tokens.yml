@@ -4,13 +4,11 @@ on:
   pull_request:
     paths:
       - "packages/ui_tokens/**"
-      - "packages/brand/tokens/**"
       - ".github/workflows/ui-tokens.yml"
   push:
     branches: [main]
     paths:
       - "packages/ui_tokens/**"
-      - "packages/brand/tokens/**"
       - ".github/workflows/ui-tokens.yml"
 
 jobs:

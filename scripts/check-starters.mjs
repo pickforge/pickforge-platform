@@ -3,11 +3,9 @@
 // Needs no network and no sibling checkout.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
 import { STARTERS_DIR, TARGETS, scaffold } from "./scaffold-starter.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GUIDE = "https://github.com/pickforge/pickforge-platform/blob/main/";
 const GUIDE_FILES = [
   "design/CATALOGUE.md",
@@ -26,7 +24,7 @@ const PINS = {
   "rust-native": ["Cargo.toml.tmpl", [`pickforge-ui-tokens = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
 };
 // Local links that would break once the starter is a standalone repository.
-const LOCAL_LINK = /(^|[\s"'`(=])\.\.\/|file:|link:|workspace:|branding-visual\/(?!blob\/)|pickforge-platform\/packages/m;
+const LOCAL_LINK = /(^|[\s"'`(=])\.\.\/|file:|link:|workspace:|branding-visual|pickforge-platform\/packages/m;
 
 const errors = [];
 const fail = (message) => errors.push(message);
@@ -67,7 +65,7 @@ function checkPins(target) {
 
 // Source files may import their own siblings; instructions and manifests may not leave the repository.
 const STRICT_FILE = /(^|\/)(AGENTS|CLAUDE|README)\.md$|package\.json$|Cargo\.toml(\.tmpl)?$|pubspec\.yaml$/;
-const ESCAPING_IMPORT = /\.\.\/\.\.\/|file:|branding-visual\/(?!blob\/)|pickforge-platform\/packages/;
+const ESCAPING_IMPORT = /\.\.\/\.\.\/|file:|branding-visual|pickforge-platform\/packages/;
 
 function checkLocalPaths(target) {
   const dir = join(STARTERS_DIR, target);

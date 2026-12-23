@@ -20,7 +20,7 @@ node scripts/scaffold-starter.mjs --targets web,rust-cli \
   --name "Pickforge Example" --slug example --symbol "E" --portrait Example --platforms linux,macos --out ~/Projects/example
 ```
 
-One target lands at the root of `--out`. Several targets land in `--out/<target>/`, with a root `AGENTS.md` that states the reuse rule once and names each package. Placeholders are `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{SYMBOL}}`, `{{PORTRAIT}}` and `{{PLATFORMS}}`. `{{PRODUCT_SNAKE}}` comes from the slug for Dart package names. Each generated folder is standalone. Its `AGENTS.md` links only to the public branding-visual guide and never to a sibling checkout.
+One target lands at the root of `--out`. Several targets land in `--out/<target>/`, with a root `AGENTS.md` that states the reuse rule once and names each package. Placeholders are `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{SYMBOL}}`, `{{PORTRAIT}}` and `{{PLATFORMS}}`. `{{PRODUCT_SNAKE}}` comes from the slug for Dart package names. Each generated folder is standalone. Its `AGENTS.md` links only to the public [design guide](../design/README.md) and never to a sibling checkout.
 
 The pins above are the supported versions for new products. A starter moves to a new package release in the PR that updates `PINS` in `scripts/check-starters.mjs`, so CI proves the new pin.
 

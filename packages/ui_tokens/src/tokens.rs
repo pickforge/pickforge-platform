@@ -1,6 +1,6 @@
 //! Canonical Marble and Ember (v3.4.0) tokens for native Rust/GTK surfaces.
 //!
-//! Values match `tokens/design-tokens.v3.json` (branding-visual v3.4.0).
+//! Values match `packages/brand/tokens/design-tokens.v3.json` v3.4.0.
 //! Colors are the warm bronze app surfaces; motion is the calm app rhythm.
 //! Zero GUI toolkit, windowing, or CLI dependencies.
 

@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pickforge Design System Catalogue · v3.4.3</title>
+  <link rel="stylesheet" href="../tokens.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html {
+      background: var(--color-ground);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color-scheme: dark;
+    }
+    html.large-text { font-size: 19px; }
+    body { margin: 0; padding: 0; background: var(--color-ground); color: var(--color-ink); }
+    ::selection { background: var(--color-selection); }
+    :focus-visible {
+      outline: var(--focus-width) solid currentColor;
+      outline-offset: var(--focus-offset);
+      border-radius: var(--radius-focus);
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin-inline: auto;
+      padding: 1.33rem var(--space-inset) 4rem;
+    }
+    body.narrow-preview .wrap {
+      max-width: 390px;
+      outline: 1px solid var(--color-hairline);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem 1.33rem;
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.6rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.8rem; }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.87rem;
+      font-weight: 400;
+      letter-spacing: var(--tracking-display);
+      line-height: 1.05;
+      margin: 0;
+      color: var(--color-marble);
+    }
+    /* Geist label roles (tabular figures); IBM Plex Mono is for code only */
+    .section-label {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.7333rem;
+      line-height: 1.3;
+      letter-spacing: var(--tracking-section);
+      font-feature-settings: "tnum";
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+    .state-label {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      line-height: 1.3;
+      color: var(--color-muted);
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.67rem 1.07rem; }
+    .controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.87rem;
+      color: var(--color-body);
+      cursor: pointer;
+      min-height: 2.4rem;
+    }
+    .controls input[type="checkbox"] { accent-color: var(--color-ember); }
+    .controls select {
+      font: 500 0.87rem/1.2 var(--font-sans);
+      background: var(--color-surface-2);
+      color: var(--color-ink);
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 0.6rem 0.93rem;
+      min-height: 2.67rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: 1.6rem;
+      align-items: start;
+    }
+    body.narrow-preview .grid { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--color-surface-1);
+      border-radius: var(--radius-card);
+      padding: 1.33rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .card h2 {
+      font-family: var(--font-display);
+      font-size: 1.87rem;
+      font-weight: 400;
+      letter-spacing: var(--tracking-display);
+      line-height: 1.1;
+      margin: 0.27rem 0 0.8rem;
+      color: var(--color-marble);
+    }
+    .card p { color: var(--color-body); margin: 0 0 0.93rem; font-size: 1rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.53rem;
+      font: 600 0.93rem/1 var(--font-sans);
+      min-height: var(--touch-min);
+      padding: 0 1.33rem;
+      border-radius: var(--radius-pill);
+      border: 0;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform var(--duration-press) var(--ease-forge),
+        background-color var(--duration-state) var(--ease-forge),
+        color var(--duration-state) var(--ease-forge);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.94); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--color-marble); color: var(--color-on-marble); }
+    .btn-primary:focus-visible { outline-color: var(--color-marble); }
+    .btn-secondary { background: var(--color-surface-2); color: var(--color-ink); }
+    .btn-ember { background: var(--color-ember); color: var(--color-on-ember); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.67rem; align-items: center; }
+
+    /* Pilot: Lalia Small model download */
+    .pilot-surface {
+      background: var(--color-ground);
+      border-radius: var(--radius-card);
+      padding: 1.2rem;
+      min-height: 24rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .pilot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 0.93rem;
+    }
+    .pilot-head h3 {
+      font-family: var(--font-display);
+      font-size: 2.13rem;
+      font-weight: 400;
+      margin: 0.13rem 0 0;
+      line-height: 1.05;
+      color: var(--color-marble);
+    }
+    .model-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      min-height: 4.53rem;
+      padding: 0.67rem 0;
+    }
+    .model-row.active-row {
+      background: var(--color-surface-2);
+      border-radius: var(--radius-bubble);
+      padding: 0.8rem 0.93rem;
+      margin-inline: -0.4rem;
+    }
+    .model-meta { min-width: 0; flex: 1; }
+    .model-meta strong { display: block; font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+    .status-line { display: block; font-family: var(--font-sans); font-feature-settings: "tnum"; font-size: 0.8rem; color: var(--color-muted); margin-top: 0.13rem; }
+    .status-line.is-error { color: var(--color-ember); }
+    .progress-track {
+      height: 3px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      margin-top: 0.53rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--color-marble);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .panel-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--color-ground);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.33rem;
+      gap: 0.8rem;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition:
+        opacity var(--duration-state) var(--ease-forge),
+        transform var(--duration-panel) var(--ease-forge);
+    }
+    .panel-overlay.open {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+    .panel-overlay h3 {
+      font-family: var(--font-display);
+      font-size: 1.87rem;
+      font-weight: 400;
+      margin: 0;
+      color: var(--color-marble);
+    }
+    .panel-overlay p { max-width: 19rem; font-size: 0.93rem; margin: 0; }
+    .panel-overlay .progress-track { width: min(220px, 80%); }
+
+    /* Sliding selector (from pickforge.dev/download) */
+    .selector {
+      display: grid;
+      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      position: relative;
+      background: var(--color-surface-2);
+      max-width: 100%;
+    }
+    .selector::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      width: calc((100% - 8px) / var(--count));
+      border-radius: inherit;
+      background: var(--color-marble);
+      transform: translateX(calc(var(--index) * 100%));
+      transition: transform var(--duration-state) var(--ease-forge);
+    }
+    .selector button {
+      position: relative;
+      background: transparent;
+      border: 0;
+      color: var(--color-ink);
+      min-height: var(--touch-min);
+      font: 500 0.87rem/1 var(--font-sans);
+      border-radius: inherit;
+      cursor: pointer;
+      transition: color var(--duration-state) var(--ease-forge);
+    }
+    .selector button[aria-pressed="true"] { color: var(--color-on-marble); }
+
+    /* Copyable install command */
+    .command-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      background: var(--color-surface-2);
+      border-radius: var(--radius-card);
+      padding: 0.53rem 0.53rem 0.53rem 1.2rem;
+    }
+    .command-pill code {
+      font-family: var(--font-mono);
+      font-size: 0.87rem;
+      color: var(--color-ink);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .command-pill .prompt { color: var(--color-muted); user-select: none; }
+
+    /* Fields & validation */
+    .field-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.93rem; }
+    .field-group label { font-size: 0.87rem; font-weight: 500; color: var(--color-ink); }
+    .field-input {
+      background: var(--color-surface-2);
+      color: var(--color-ink);
+      border: 1px solid transparent;
+      border-radius: var(--radius-command);
+      padding: 0.8rem 0.93rem;
+      min-height: var(--touch-min);
+      font: 400 0.93rem/1.4 var(--font-sans);
+      transition: border-color var(--duration-state) var(--ease-forge);
+    }
+    .field-input[aria-invalid="true"] { border-color: var(--color-ember); }
+    .field-error { font-family: var(--font-sans); font-size: 0.8rem; color: var(--color-ember); min-height: 1.2rem; }
+
+    /* Menu and confirmation */
+    .menu-wrap { position: relative; display: inline-block; }
+    .menu-list {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 12.5rem;
+      background: var(--color-surface-2);
+      border-radius: var(--radius-bubble);
+      padding: 0.4rem;
+      box-shadow: var(--shadow-float);
+      z-index: 20;
+    }
+    .menu-list button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--color-ink);
+      padding: 0.67rem 0.8rem;
+      border-radius: var(--radius-command);
+      font: 500 0.87rem/1.2 var(--font-sans);
+      min-height: 2.93rem;
+      cursor: pointer;
+    }
+    .menu-list button:hover, .menu-list button:focus-visible { background: var(--color-surface-1); }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--color-ground);
+      border-radius: var(--radius-bubble);
+      padding: 1.33rem;
+      text-align: center;
+    }
+
+    /* Bust states & Lasca */
+    .bust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+    .bust-tile {
+      background: var(--color-ground);
+      border-radius: var(--radius-tile);
+      padding: 0.8rem 0.53rem;
+      text-align: center;
+    }
+    canvas { display: block; margin-inline: auto; image-rendering: pixelated; }
+
+
+    /* Fila components (v3.4.1) */
+    .fila-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 1.6rem;
+      align-items: start;
+    }
+    body.narrow-preview .fila-grid { grid-template-columns: 1fr; }
+    .fila-block { background: var(--color-ground); border-radius: var(--radius-bubble); padding: 1.2rem; min-width: 0; }
+    .fila-block h3 { margin: 0 0 0.27rem; font: 500 13px/1.35 var(--font-sans); font-feature-settings: "tnum"; color: var(--color-ink); }
+    .fila-block .fila-name { display: block; margin-bottom: 0.8rem; }
+    .fila-block p { font-size: 0.87rem; margin: 0.67rem 0 0; }
+    .fila-actions { display: flex; flex-wrap: wrap; gap: 0.53rem; align-items: center; margin-top: 0.8rem; }
+    .btn-quiet { background: transparent; color: var(--color-muted); }
+    .btn-quiet:hover { color: var(--color-ink); }
+    .check-label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.87rem; color: var(--color-body); min-height: var(--touch-min); cursor: pointer; }
+    .check-label input { accent-color: var(--color-marble); }
+
+    .step-track { display: flex; gap: 2px; width: 100%; padding-block: 0.53rem; }
+    .step-track span {
+      flex: 1;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--color-group);
+      transition: background-color var(--duration-state) var(--ease-forge);
+    }
+    .step-track span[data-s="done"] { background: var(--color-marble); }
+    .step-track span[data-s="current"] { background: var(--color-ink); }
+    .step-track span[data-s="blocked"] { background: var(--color-error); }
+    .step-track.is-ember span[data-s="current"] { background: var(--color-ember); }
+
+    .selector button .count {
+      margin-left: 0.4rem;
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+      color: var(--color-muted);
+      transition: color var(--duration-state) var(--ease-forge);
+    }
+    .selector button[aria-pressed="true"] .count { color: var(--color-on-marble); }
+    .selector button:not([aria-pressed="true"]) { color: var(--color-muted); }
+
+    .underline-demo { container-type: inline-size; }
+    .underline-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      position: relative;
+      --index: 0;
+    }
+    .underline-tabs button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-height: var(--touch-min);
+      padding: 6px 4px;
+      background: transparent;
+      border: 0;
+      color: var(--color-muted);
+      font: 500 0.87rem/1.25 var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .underline-tabs button[aria-pressed="true"] { color: var(--color-ink); }
+    .underline-tabs button:disabled { opacity: 0.5; cursor: default; }
+    .underline-tabs small { font-size: 0.77rem; color: var(--color-muted); }
+    .underline-tabs::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      width: calc(100% / 3);
+      height: 2px;
+      background: var(--color-marble);
+      border-radius: var(--radius-pill);
+      transform: translateX(calc(var(--index) * 100%));
+      transition: transform var(--duration-state) var(--ease-forge);
+    }
+    html.large-text .underline-tabs { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+    html.large-text .underline-tabs button { flex-flow: row wrap; justify-content: space-between; }
+    html.large-text .underline-tabs::after {
+      width: 100%;
+      bottom: calc((2 - var(--index)) * 100% / 3);
+      transform: none;
+      transition-property: bottom;
+    }
+    @container (max-width: 17rem) {
+      .underline-tabs { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+      .underline-tabs button { flex-flow: row wrap; justify-content: space-between; }
+      .underline-tabs::after {
+        width: 100%;
+        bottom: calc((2 - var(--index)) * 100% / 3);
+        transform: none;
+        transition-property: bottom;
+      }
+    }
+
+    .m-toggle {
+      position: relative;
+      flex: none;
+      width: var(--touch-min);
+      height: var(--touch-min);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--color-ink);
+      cursor: pointer;
+    }
+    .m-toggle::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 11px;
+      width: 44px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: var(--color-group);
+      transition: background-color var(--duration-press) var(--ease-forge);
+    }
+    .m-toggle::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 14px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-muted);
+      transition: transform var(--duration-press) var(--ease-forge), background-color var(--duration-press) var(--ease-forge);
+    }
+    .m-toggle[aria-checked="true"]::before { background: var(--color-marble); }
+    .m-toggle[aria-checked="true"]::after { background: var(--color-ground); transform: translateX(18px); }
+
+    .frow {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      width: 100%;
+      min-height: 52px;
+      padding: 0.27rem 0.67rem;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-bubble);
+      color: var(--color-ink);
+      font: inherit;
+      text-align: left;
+      transition: background-color var(--duration-press) var(--ease-forge);
+    }
+    button.frow { cursor: pointer; }
+    button.frow:active { background: var(--color-selection); }
+    .frow .icon, .frow .chev { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--color-muted); }
+    .frow .icon { width: 20px; height: 20px; }
+    .frow .chev { width: 18px; height: 18px; transition: transform var(--duration-panel) var(--ease-forge); }
+    .frow-text { flex: 1; min-width: 0; }
+    .frow-title { display: block; font: 500 1rem/1.3 var(--font-sans); color: var(--color-ink); }
+    .frow-sub { display: block; font: 400 0.8667rem/1.4 var(--font-sans); color: var(--color-muted); }
+    .frow-value { font: 400 0.9333rem/1.3 var(--font-sans); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+    .frow-toggle { padding-right: 0; }
+    .xrow-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows var(--duration-panel) var(--ease-forge),
+        opacity var(--duration-panel) var(--ease-forge);
+    }
+    .xrow-body > div { overflow: hidden; min-height: 0; }
+    .xrow-body p { margin: 0; padding: 0.27rem 0.67rem 0.8rem 2.27rem; font-size: 0.87rem; }
+    .xrow.open .xrow-body { grid-template-rows: 1fr; opacity: 1; }
+    .xrow.open .chev { transform: rotate(90deg); }
+
+    .stage-wrap { container-type: inline-size; }
+    .stage {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      gap: 1rem 1.2rem;
+      background: var(--color-surface-1);
+      border-radius: 22px;
+      padding: 18px;
+      transition:
+        opacity var(--duration-state) var(--ease-forge),
+        transform var(--duration-state) var(--ease-forge);
+    }
+    .stage[data-shown="false"] { opacity: 0; transform: translateY(8px); }
+    .stage canvas { margin-inline: 0; }
+    .stage-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.67rem; }
+    .stage-title { margin: 0; font: 400 1.4667rem/1.15 var(--font-display); letter-spacing: var(--tracking-display); color: var(--color-marble); }
+    .stage-count { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; font: 500 0.8667rem/1.35 var(--font-sans); font-feature-settings: "tnum"; color: var(--color-muted); }
+    .ember-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-ember); }
+    .stage p.stage-question { margin: 0.53rem 0 0; font: 400 1rem/1.5 var(--font-sans); color: var(--color-body); }
+    .stage-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.8rem; }
+    @container (max-width: 339px) {
+      .stage { grid-template-columns: minmax(0, 1fr); }
+      .stage-actions { flex-direction: column; align-items: stretch; }
+    }
+    /* Large text stands in for text scale 1.6 or more in this catalogue. */
+    html.large-text .stage { grid-template-columns: minmax(0, 1fr); }
+    html.large-text .stage-actions { flex-direction: column; align-items: stretch; }
+
+    /* Reduced motion class override for manual testing */
+    body.reduced *, body.reduced *::before, body.reduced *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/lasca-mark.svg" width="38" height="38" alt="Pickforge Lasca mark" />
+        <div>
+          <span class="section-label">Pickforge Studio · v3.4.3</span>
+          <h1 class="brand-title">Design System Catalogue</h1>
+        </div>
+      </div>
+      <div class="controls">
+        <label>
+          <span>Scenario</span>
+          <select id="scenario-select" aria-label="Lalia download scenario">
+            <option value="normal">Daily use (inline)</option>
+            <option value="setup">First setup (panel)</option>
+            <option value="block">Blocking decision (Wi-Fi drop)</option>
+            <option value="fail">Recoverable failure</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="toggle-reduced" /> Reduced motion</label>
+        <label><input type="checkbox" id="toggle-large" /> Large text</label>
+        <label><input type="checkbox" id="toggle-narrow" /> 390px frame</label>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- 1. Pilot: Lalia Small model download -->
+      <article class="card" aria-labelledby="pilot-heading">
+        <span class="section-label">Pilot · Lists, Progress, Panels, Retry</span>
+        <h2 id="pilot-heading">Lalia · Models</h2>
+        <p>Routine progress stays in the initiating row. First setup and blocking decisions use a panel and restore focus on return.</p>
+
+        <section class="pilot-surface" aria-label="Lalia model list simulation">
+          <div id="pilot-list">
+            <div class="pilot-head">
+              <div>
+                <span class="section-label">Lalia</span>
+                <h3>Models</h3>
+              </div>
+              <canvas id="pilot-list-bust" width="72" height="86" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="model-row">
+              <div class="model-meta">
+                <strong>Base</strong>
+                <span class="state-label">148 MB</span>
+              </div>
+              <span class="state-label" id="base-status">In use</span>
+            </div>
+
+            <div class="model-row active-row">
+              <div class="model-meta">
+                <strong>Small</strong>
+                <span class="status-line" id="small-status" role="status" aria-live="polite">190 MB</span>
+                <div class="progress-track" id="row-progress" hidden>
+                  <div class="progress-fill" id="row-progress-fill"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" id="small-action">Download</button>
+            </div>
+          </div>
+
+          <div class="panel-overlay" id="pilot-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" inert>
+            <canvas id="pilot-panel-bust" width="96" height="115" aria-hidden="true"></canvas>
+            <h3 id="panel-title">First model</h3>
+            <p id="panel-detail">Download the 190 MB Small model to start dictating?</p>
+            <div class="progress-track" id="panel-progress" hidden>
+              <div class="progress-fill" id="panel-progress-fill"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="panel-confirm">Download</button>
+              <button type="button" class="btn btn-secondary" id="panel-cancel">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </article>
+
+      <!-- 2. Selection & Copyable Install Command (Talanton supports POSIX sh and PowerShell) -->
+      <article class="card" aria-labelledby="install-heading">
+        <span class="section-label">Selection &amp; Copyable Command · Talanton</span>
+        <h2 id="install-heading">Install Bar</h2>
+        <p>Sliding marble selector (360 ms) paired with a single-ember copy confirmation and selectable fallback on clipboard failure.</p>
+
+        <div class="selector" id="os-selector" role="group" aria-label="Talanton install target" style="--count:3;--index:0">
+          <button type="button" aria-pressed="true" data-os="0">Linux / macOS</button>
+          <button type="button" aria-pressed="false" data-os="1">Windows</button>
+          <button type="button" aria-pressed="false" data-os="2">Update</button>
+        </div>
+
+        <div class="command-pill" style="margin-top:1rem">
+          <code><span class="prompt">$ </span><span id="install-cmd">curl -fsSL https://pickforge.dev/talanton/install.sh | sh</span></code>
+          <button type="button" class="btn btn-primary" id="copy-cmd-btn">Copy</button>
+        </div>
+        <p class="state-label" id="copy-live" role="status" aria-live="polite" style="margin-top:0.67rem;min-height:1.2rem"></p>
+
+        <div style="margin-top:1.33rem">
+          <span class="section-label">Buttons, Menu &amp; Confirmation</span>
+          <div class="btn-row" style="margin-top:0.67rem">
+            <button type="button" class="btn btn-primary">Primary</button>
+            <button type="button" class="btn btn-secondary">Secondary</button>
+            <button type="button" class="btn btn-secondary" disabled>Disabled</button>
+            <div class="menu-wrap">
+              <button type="button" class="btn btn-secondary" id="menu-trigger" aria-haspopup="menu" aria-expanded="false">More ▾</button>
+              <div class="menu-list" id="menu-list" role="menu" hidden>
+                <button type="button" role="menuitem" id="menu-reset">Reset Lalia demo</button>
+                <button type="button" role="menuitem" id="menu-delete">Remove model…</button>
+              </div>
+            </div>
+          </div>
+          <div id="confirm-bar" class="model-row active-row" style="margin-top:0.8rem" hidden>
+            <div class="model-meta">
+              <strong>Remove Small model?</strong>
+              <span class="status-line">Frees 190 MB on disk.</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ember" id="confirm-yes">Remove</button>
+              <button type="button" class="btn btn-secondary" id="confirm-no">Keep</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Fields, Validation & Empty State -->
+      <article class="card" aria-labelledby="fields-heading">
+        <span class="section-label">Fields, Validation &amp; Empty State</span>
+        <h2 id="fields-heading">Dictionary Entry</h2>
+        <p>Inline validation states the fix in plain text without relying on color alone.</p>
+
+        <form id="dict-form" novalidate>
+          <div class="field-group">
+            <label for="term-input">Custom word or product name</label>
+            <input id="term-input" class="field-input" type="text" placeholder="e.g. Talanton" aria-describedby="term-error" />
+            <span id="term-error" class="field-error" role="status" aria-live="polite"></span>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Save word</button>
+            <button type="button" class="btn btn-secondary" id="clear-list-btn">Clear list</button>
+          </div>
+        </form>
+
+        <div id="dict-list" style="margin-top:1rem"></div>
+        <div id="dict-empty" class="empty-state" style="margin-top:1rem">
+          <strong style="display:block;margin-bottom:0.27rem">No custom words yet</strong>
+          <span class="state-label">Add a name above to guide local transcription.</span>
+        </div>
+      </article>
+
+      <!-- 4. Portraits & Lasca (6 states, living marble relief & 8 fps dither) -->
+      <article class="card" aria-labelledby="portraits-heading">
+        <span class="section-label">Portraits &amp; Lasca · Living Relief (v3.4.2)</span>
+        <h2 id="portraits-heading">Calliope States</h2>
+        <p>Idle and sleeping hold no ember and stay at 0 fps in living relief mode. Only active visible busts animate; offscreen canvases pause automatically.</p>
+        <div class="btn-row" style="margin:0.55rem 0 0.75rem" role="group" aria-label="Bust render mode">
+          <button type="button" class="btn btn-primary" id="bust-mode-relief" aria-pressed="true">Living relief (C+A)</button>
+          <button type="button" class="btn btn-secondary" id="bust-mode-dither" aria-pressed="false">1-bit dither</button>
+        </div>
+
+        <div class="bust-grid" id="bust-showcase">
+          <div class="bust-tile"><canvas data-state="idle" width="80" height="96"></canvas><span class="state-label">idle</span></div>
+          <div class="bust-tile"><canvas data-state="thinking" width="80" height="96"></canvas><span class="state-label">thinking</span></div>
+          <div class="bust-tile"><canvas data-state="writing" width="80" height="96"></canvas><span class="state-label">writing</span></div>
+          <div class="bust-tile"><canvas data-state="needs-you" width="80" height="96"></canvas><span class="state-label" style="color:var(--color-ember)">needs-you</span></div>
+          <div class="bust-tile"><canvas data-state="error" width="80" height="96"></canvas><span class="state-label">error</span></div>
+          <div class="bust-tile"><canvas data-state="sleeping" width="80" height="96"></canvas><span class="state-label">sleeping</span></div>
+        </div>
+
+        <div class="model-row" style="margin-top:0.93rem">
+          <div>
+            <span class="section-label">Dithered Lasca (&gt;= 64px)</span>
+            <p style="margin:0.27rem 0 0;font-size:0.87rem">Steps at 8 fps when visible; freezes to a static frame under reduced motion.</p>
+          </div>
+          <canvas id="large-lasca" width="72" height="72" aria-label="Animated Lasca mark"></canvas>
+        </div>
+      </article>
+
+      <!-- 5. Fila components (v3.4.1): fictional data only -->
+      <article class="card" style="grid-column: 1 / -1" aria-labelledby="fila-heading">
+        <span class="section-label">Fila · v3.4.1</span>
+        <h2 id="fila-heading">Fila Components</h2>
+        <p>Step track, marble selector with counts, marble toggle, rows, and the decision stage. The stage holds the one ember on screen.</p>
+
+        <div class="fila-grid">
+          <section class="fila-block" aria-labelledby="st-h">
+            <h3 id="st-h">step-track</h3>
+            <span class="state-label fila-name">ForgeStepTrack · 360 ms color change</span>
+            <div class="step-track" id="step-track" role="img" aria-label="step 3 of 5">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="state-label" id="step-status" role="status" aria-live="polite">Hefesto · step 3 of 5</p>
+            <div class="fila-actions">
+              <button type="button" class="btn btn-secondary" id="step-prev">Back</button>
+              <button type="button" class="btn btn-primary" id="step-next">Next step</button>
+              <label class="check-label"><input type="checkbox" id="step-block" /> Blocked</label>
+              <label class="check-label"><input type="checkbox" id="step-ember" /> Ember on current</label>
+            </div>
+            <p class="state-label" id="step-ember-note"></p>
+          </section>
+
+          <section class="fila-block" aria-labelledby="sel-h">
+            <h3 id="sel-h">sliding-marble · counts</h3>
+            <span class="state-label fila-name">ForgeMarbleSelector · 360 ms slide</span>
+            <div class="selector" id="count-selector" role="group" aria-label="Task status" style="--count:3;--index:0">
+              <button type="button" aria-pressed="true" data-i="0">Waiting<span class="count">2</span></button>
+              <button type="button" aria-pressed="false" data-i="1">Running<span class="count">3</span></button>
+              <button type="button" aria-pressed="false" data-i="2">Done<span class="count" data-zero>0</span></button>
+            </div>
+            <p class="state-label" id="count-live" role="status" aria-live="polite">Waiting: 2 tasks for Hefesto and Atena.</p>
+          </section>
+
+          <section class="fila-block underline-demo" aria-labelledby="tabs-h">
+            <h3 id="tabs-h">underline-tabs</h3>
+            <span class="state-label fila-name">ForgeUnderlineTabs · 360 ms slide</span>
+            <div class="underline-tabs" role="group" aria-label="Inbox">
+              <button type="button" aria-pressed="true">All <small>20 chats</small></button>
+              <button type="button" aria-pressed="false">Requests <small>3 requests</small></button>
+              <button type="button" aria-pressed="false">Unread <small>4 messages</small></button>
+            </div>
+          </section>
+
+          <section class="fila-block" aria-labelledby="tg-h">
+            <h3 id="tg-h">marble-toggle</h3>
+            <span class="state-label fila-name">ForgeMarbleToggle · 190 ms thumb</span>
+            <div class="frow frow-toggle">
+              <span class="frow-text"><span class="frow-title" id="tg-a">Notify when Hefesto finishes</span></span>
+              <button type="button" class="m-toggle" role="switch" aria-checked="true" aria-labelledby="tg-a"></button>
+            </div>
+            <div class="frow frow-toggle">
+              <span class="frow-text"><span class="frow-title" id="tg-b">Keep casa-pc awake</span><span class="frow-sub">Only while Atena runs</span></span>
+              <button type="button" class="m-toggle" role="switch" aria-checked="false" aria-labelledby="tg-b"></button>
+            </div>
+            <p class="state-label" id="toggle-live" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="fila-block" aria-labelledby="row-h">
+            <h3 id="row-h">row and expandable-row</h3>
+            <span class="state-label fila-name">ForgeRow · 190 ms press · ForgeExpandableRow · 560 ms</span>
+            <button type="button" class="frow">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>
+              <span class="frow-text"><span class="frow-title">Agent</span></span>
+              <span class="frow-value">Hefesto</span>
+              <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="frow">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg>
+              <span class="frow-text"><span class="frow-title">Host</span><span class="frow-sub">Last seen 2 min ago</span></span>
+              <span class="frow-value">casa-pc</span>
+              <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <div class="xrow" id="xrow">
+              <button type="button" class="frow" id="xrow-head" aria-expanded="false" aria-controls="xrow-body-inner">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+                <span class="frow-text"><span class="frow-title">Recent activity</span></span>
+                <span class="frow-value">2</span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="xrow-body" id="xrow-body" inert>
+                <div id="xrow-body-inner">
+                  <p>Atena finished the review at 14:05. Hefesto is waiting for your decision on step 3.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="fila-block" aria-labelledby="stage-h" style="grid-column: 1 / -1">
+            <h3 id="stage-h">decision-stage</h3>
+            <span class="state-label fila-name">ForgeDecisionStage · 360 ms fade and 8 dp rise · one ember</span>
+            <div class="stage-wrap">
+              <div class="stage" id="stage" data-shown="true" role="region" aria-labelledby="stage-title">
+                <canvas id="stage-bust" width="90" height="108" aria-hidden="true"></canvas>
+                <div>
+                  <div class="stage-top">
+                    <h4 class="stage-title" id="stage-title">Hefesto needs a call</h4>
+                    <span class="stage-count"><i class="ember-dot" aria-hidden="true"></i><span id="stage-count">1 of 3</span></span>
+                  </div>
+                  <p class="stage-question" id="stage-question">Run the migration on casa-pc now?</p>
+                  <div class="stage-actions">
+                    <button type="button" class="btn btn-primary" id="stage-decide">Decide</button>
+                    <button type="button" class="btn btn-quiet" id="stage-later">Not now</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="stage-show" style="margin-top:0.8rem" hidden>Show decision</button>
+            <p class="state-label" id="stage-live" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Classic inline script so file:// and http:// both work offline without CORS module failures -->
+  <script>
+    (() => {
+      const $ = (s) => document.querySelector(s);
+      const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+      const MARBLE = [233, 230, 223];
+      const EMBER = [255, 122, 26];
+      const STATES = {
+        idle: { pose: "base", az: (t) => 225 + 22 * Math.sin(t * 0.45), glow: () => 0, y: (t) => Math.sin(t * 1.1), tilt: () => 0, scale: () => 1 },
+        thinking: { pose: "thinking", az: (t) => 225 + 55 * Math.sin(t * 0.9), glow: (t) => 0.42 + 0.1 * Math.sin(t * 1.6), y: () => 2, tilt: () => -2.5, scale: () => 1 },
+        writing: { pose: "speaking", az: (t) => 225 + 10 * Math.sin(t * 2.2), glow: () => 0.55, y: (t) => Math.sin(t * 5) * 1.2, tilt: () => 0, scale: () => 1.01 },
+        "needs-you": { pose: "waiting", az: () => 250, glow: (t) => 0.82 + 0.18 * Math.sin(t * 2.4), y: () => -2, tilt: () => 0, scale: () => 1.04 },
+        error: { pose: "thinking", az: () => 225, glow: () => 0, y: () => 0, tilt: () => 0, scale: () => 1, dim: 0.6 },
+        sleeping: { pose: "sleeping", az: () => 225, glow: () => 0, y: () => 4, tilt: () => 4, scale: () => 0.98, dim: 0.62 },
+      };
+
+      const reducedInput = $("#toggle-reduced");
+      const largeInput = $("#toggle-large");
+      const narrowInput = $("#toggle-narrow");
+      const scenarioSelect = $("#scenario-select");
+      reducedInput.checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.body.classList.toggle("reduced", reducedInput.checked);
+
+      // Track canvas visibility so offscreen and closed-panel canvases never repaint
+      const inViewport = new Set();
+      let readyToDraw = false;
+      const io = new IntersectionObserver((entries) => {
+        let revealed = false;
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            if (!inViewport.has(e.target)) revealed = true;
+            inViewport.add(e.target);
+          } else {
+            inViewport.delete(e.target);
+          }
+        }
+        if (revealed && readyToDraw) drawVisible(performance.now(), true);
+      }, { threshold: 0.01 });
+
+      function isCanvasActive(canvas) {
+        if (!inViewport.has(canvas)) return false;
+        if (canvas.closest("[inert], [hidden]")) return false;
+        const overlay = canvas.closest(".panel-overlay");
+        if (overlay && !overlay.classList.contains("open")) return false;
+        return canvas.offsetParent !== null;
+      }
+
+      // 1-bit Bayer 4x4 Lasca painter (pure math, works identically on file:// and http://)
+      function paintLasca(canvas, t, reduced) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const img = ctx.createImageData(w, h);
+        const d = img.data;
+        const az = ((reduced ? 225 : 225 + 14 * Math.sin(t * 0.7)) * Math.PI) / 180;
+        const lx = Math.cos(az);
+        const ly = Math.sin(az);
+        const glow = reduced ? 0.8 : 0.72 + 0.24 * Math.sin(t * 1.9);
+
+        for (let y = 0; y < h; y++) {
+          const gy = (y + 0.5) * (48 / h);
+          for (let x = 0; x < w; x++) {
+            const gx = (x + 0.5) * (48 / w);
+            const i = (y * w + x) * 4;
+            const de = Math.hypot(gx - 36.5, gy - 36.5);
+            if (de <= 6.5) {
+              d[i] = EMBER[0]; d[i + 1] = EMBER[1]; d[i + 2] = EMBER[2]; d[i + 3] = 255;
+              continue;
+            }
+            const inDisc = Math.hypot(gx - 22.5, gy - 22.5) <= 18;
+            const inBite = Math.hypot(gx - 36, gy - 36) <= 10.5;
+            if (!inDisc || inBite) continue;
+            const nx = (gx - 22.5) / 18;
+            const ny = (gy - 22.5) / 18;
+            const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+            const lit = Math.max(0, Math.min(1, 0.35 + 0.65 * (nx * lx + ny * ly + nz * 0.65)));
+            const thr = BAYER[(y & 3) * 4 + (x & 3)];
+            const rim = Math.max(0, 1 - Math.hypot(gx - 36, gy - 36) / 18) * glow;
+            if (rim > 0.42 && rim > thr && lit < 0.55) {
+              d[i] = EMBER[0]; d[i + 1] = EMBER[1]; d[i + 2] = EMBER[2]; d[i + 3] = 255;
+            } else if (lit > thr) {
+              d[i] = MARBLE[0]; d[i + 1] = MARBLE[1]; d[i + 2] = MARBLE[2]; d[i + 3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      // Load Calliope poses locally
+      const poseFiles = {
+        base: "assets/bust-caliope.jpg",
+        thinking: "assets/bust-caliope-pensando.jpg",
+        speaking: "assets/bust-caliope-falando.jpg",
+        waiting: "assets/bust-caliope-esperando.jpg",
+        sleeping: "assets/bust-caliope-dormindo.jpg",
+      };
+      const poses = {};
+      const poseCache = new Map();
+
+      function readPosePixels(img, w, h) {
+        const key = `${img.src}:${w}x${h}`;
+        if (poseCache.has(key)) return poseCache.get(key);
+        const off = document.createElement("canvas");
+        off.width = w; off.height = h;
+        const octx = off.getContext("2d", { willReadFrequently: true });
+        if (!octx) return null;
+        octx.drawImage(img, 0, 0, w, h);
+        try {
+          const data = octx.getImageData(0, 0, w, h).data;
+          poseCache.set(key, data);
+          return data;
+        } catch {
+          poseCache.set(key, null);
+          return null;
+        }
+      }
+
+      let bustRenderMode = "relief";
+      const btnModeRelief = $("#bust-mode-relief");
+      const btnModeDither = $("#bust-mode-dither");
+      const reliefBufferCache = new WeakMap();
+      const reliefErrorStart = new WeakMap();
+      const reliefCompleteUntil = new WeakMap();
+      const reliefPrevState = new WeakMap();
+      const reliefSettled = new WeakSet();
+
+      function drawOrbitHalf(ctx, w, h, phase, reduced, front) {
+        const cx = w * 0.5, cy = h * 0.60, rx = w * 0.44, ry = h * 0.15;
+        const tilt = -0.314, ct = Math.cos(tilt), st = Math.sin(tilt);
+        const segs = 24, arcLen = reduced ? 1.8 : 2.9, baseW = Math.max(1.8, w * 0.036);
+        const proj = (a) => {
+          const ex = rx * Math.cos(a), ey = ry * Math.sin(a);
+          return [cx + ex * ct - ey * st, cy + ex * st + ey * ct];
+        };
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 0; i < segs; i++) {
+          const f1 = (i + 1) / segs;
+          const a0 = phase - arcLen * (1 - i / segs);
+          const a1 = phase - arcLen * (1 - f1);
+          const isFront = Math.sin(a0) >= 0 || Math.sin(a1) >= 0;
+          if (isFront !== front) continue;
+          const [x0, y0] = proj(a0), [x1, y1] = proj(a1);
+          const lw = baseW * (0.35 + 0.85 * f1);
+          if (front) {
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+            ctx.strokeStyle = `rgba(22,21,24,${(0.65 * f1).toFixed(2)})`;
+            ctx.lineWidth = lw + 2;
+            ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+          ctx.strokeStyle = `rgba(255,122,26,${((0.18 + 0.82 * f1) * (reduced ? 0.72 : 0.96)).toFixed(2)})`;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function paintBustRelief(canvas, stateKey, t, reduced, nowMs) {
+        const ctx = canvas.getContext("2d");
+        const st = STATES[stateKey] || STATES.idle;
+        const img = poses[st.pose] || poses.base;
+        if (!ctx || !img || !img.complete || !img.naturalWidth) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const src = readPosePixels(img, w, h);
+        if (!src) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return;
+        }
+        const prev = reliefPrevState.get(canvas);
+        if (prev && prev !== stateKey) {
+          reliefSettled.delete(canvas);
+          if ((prev === "thinking" || prev === "writing" || prev === "needs-you") && stateKey === "idle" && !reduced) {
+            reliefCompleteUntil.set(canvas, nowMs + 900);
+          }
+          if (stateKey === "error") reliefErrorStart.set(canvas, nowMs);
+        }
+        reliefPrevState.set(canvas, stateKey);
+        if (stateKey === "error" && !reliefErrorStart.has(canvas)) reliefErrorStart.set(canvas, nowMs);
+
+        const completeEnd = reliefCompleteUntil.get(canvas) || 0;
+        const completing = !reduced && stateKey === "idle" && nowMs < completeEnd;
+        const compU = completing ? Math.max(0, Math.min(1, 1 - (completeEnd - nowMs) / 900)) : 0;
+        const working = stateKey === "thinking" || stateKey === "writing";
+        const active = working || stateKey === "needs-you";
+        const glow = completing ? 0.55 * (1 - compU) : (reduced ? (active ? 0.75 : 0) : (active ? st.glow(t) : 0));
+        const dim = st.dim || 1;
+
+        let buf = reliefBufferCache.get(canvas);
+        if (!buf || buf.width !== w || buf.height !== h) {
+          buf = document.createElement("canvas");
+          buf.width = w; buf.height = h;
+          reliefBufferCache.set(canvas, buf);
+        }
+        const bctx = buf.getContext("2d");
+        const out = bctx.createImageData(w, h);
+        const d = out.data;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const lum = (src[idx] / 255) * dim;
+            if (lum <= 0.075) continue;
+            const lL = x > 0 ? src[idx - 4] / 255 : lum;
+            const lR = x + 1 < w ? src[idx + 4] / 255 : lum;
+            const lU = y > 0 ? src[idx - w * 4] / 255 : lum;
+            const lD = y + 1 < h ? src[idx + w * 4] / 255 : lum;
+            let nx = -(lR - lL) * 2.8, ny = -(lD - lU) * 2.8, nz = 1.0;
+            const nlen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nlen; ny /= nlen; nz /= nlen;
+            const ndotl = Math.max(0, nx * -0.52 + ny * -0.58 + nz * 0.63);
+            const tone = Math.min(1, lum * (0.48 + 0.68 * ndotl) + (completing ? 0.22 * Math.sin(compU * Math.PI) * lum : 0));
+            let r = 38 + tone * 198, g = 35 + tone * 197, b = 35 + tone * 189;
+            if (glow > 0.02) {
+              const eDot = Math.pow(Math.max(0, nx * 0.82 + ny * 0.42 + nz * 0.38), 1.4);
+              const rightBand = Math.max(0, (x / w - 0.38) * 1.6);
+              const bounce = Math.min(1, eDot * (0.35 + rightBand) * glow * 1.15);
+              r = Math.min(255, r * (1 - bounce * 0.38) + EMBER[0] * bounce * 0.86);
+              g = Math.min(255, g * (1 - bounce * 0.38) + EMBER[1] * bounce * 0.86);
+              b = Math.min(255, b * (1 - bounce * 0.38) + EMBER[2] * bounce * 0.86);
+            }
+            const alpha = Math.min(255, Math.round(Math.min(1, (lum - 0.075) / 0.06) * 255));
+            d[idx] = r; d[idx + 1] = g; d[idx + 2] = b; d[idx + 3] = alpha;
+          }
+        }
+        bctx.putImageData(out, 0, 0);
+
+        ctx.clearRect(0, 0, w, h);
+        const phase = reduced ? 0.95 : t * 2.8;
+        if (working) drawOrbitHalf(ctx, w, h, phase, reduced, false);
+        ctx.drawImage(buf, 0, 0);
+        if (active || completing) {
+          const gDx = reduced ? 0 : (stateKey === "needs-you" ? 2.2 : 1.6 * Math.sin(t * 2.6));
+          const gDy = reduced ? 0 : (stateKey === "needs-you" ? 0.8 : 0.6 * Math.cos(t * 1.9));
+          const blink = completing ? 1 - 0.7 * Math.exp(-Math.pow(compU - 0.38, 2) / 0.016) : 1;
+          ctx.fillStyle = "rgba(252,249,243,0.88)";
+          for (const [ex, ey] of [[0.57, 0.37], [0.71, 0.37]]) {
+            ctx.beginPath();
+            ctx.ellipse(ex * w + gDx, ey * h + gDy, Math.max(1.2, w * 0.022), Math.max(0.7, h * 0.014 * blink), 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        if (working) drawOrbitHalf(ctx, w, h, phase, reduced, true);
+        if (completing && compU < 0.92) {
+          const r = Math.min(w, h) * (0.34 + 0.14 * compU);
+          ctx.strokeStyle = `rgba(233,230,223,${(0.75 * (1 - compU)).toFixed(2)})`;
+          ctx.lineWidth = Math.max(1.2, w * 0.02);
+          ctx.beginPath(); ctx.arc(w * 0.5, h * 0.52, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (reduced) {
+          canvas.style.transform = "none";
+        } else if (completing) {
+          const lift = -4 * Math.sin(compU * Math.PI);
+          const sc = 1 + 0.06 * Math.sin(compU * Math.PI);
+          canvas.style.transform = `translateY(${lift.toFixed(2)}px) scale(${sc.toFixed(3)})`;
+        } else if (stateKey === "error") {
+          const ageSec = (nowMs - (reliefErrorStart.get(canvas) || nowMs)) / 1000;
+          const dx = ageSec < 0.9 ? 4.5 * Math.sin(ageSec * 20) * Math.exp(-ageSec * 5) : 0;
+          canvas.style.transform = dx ? `translateX(${dx.toFixed(2)}px)` : "none";
+          if (ageSec >= 0.9) reliefSettled.add(canvas);
+        } else if (active) {
+          reliefSettled.delete(canvas);
+          canvas.style.transform = `translateY(${st.y(t).toFixed(2)}px) rotate(${st.tilt().toFixed(2)}deg) scale(${st.scale()})`;
+        } else {
+          canvas.style.transform = "none";
+          reliefSettled.add(canvas);
+        }
+      }
+
+      function paintBust(canvas, stateKey, t, reduced, nowMs) {
+        if (bustRenderMode === "relief") {
+          paintBustRelief(canvas, stateKey, t, reduced, nowMs || performance.now());
+          return;
+        }
+        const ctx = canvas.getContext("2d");
+        const st = STATES[stateKey] || STATES.idle;
+        const img = poses[st.pose] || poses.base;
+        if (!ctx || !img || !img.complete || !img.naturalWidth) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const src = readPosePixels(img, w, h);
+        if (!src) {
+          // file:// fallback when Chromium blocks canvas pixel readback
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return;
+        }
+        const out = ctx.createImageData(w, h);
+        const d = out.data;
+        const az = ((reduced ? 225 : st.az(t)) * Math.PI) / 180;
+        const glow = reduced ? (st.glow(0) > 0 ? 0.8 : 0) : st.glow(t);
+        const dim = st.dim || 1;
+        const lx = Math.cos(az);
+        const ly = Math.sin(az);
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const lum = (src[idx] / 255) * dim;
+            if (lum < 0.06) continue;
+            const nx = (x / w) * 2 - 1;
+            const ny = (y / h) * 2 - 1;
+            const bias = 0.72 + 0.28 * (nx * lx + ny * ly);
+            const v = Math.max(0, Math.min(1, lum * bias));
+            const thr = BAYER[(y & 3) * 4 + (x & 3)];
+            const rightShadow = Math.max(0, (x / w - 0.35) * 1.4) * (1 - v * 0.85) * glow;
+            if (rightShadow > 0.45 && (rightShadow > thr || (v <= thr && rightShadow > thr * 0.8))) {
+              d[idx] = EMBER[0]; d[idx + 1] = EMBER[1]; d[idx + 2] = EMBER[2]; d[idx + 3] = 255;
+            } else if (v > thr) {
+              d[idx] = MARBLE[0]; d[idx + 1] = MARBLE[1]; d[idx + 2] = MARBLE[2]; d[idx + 3] = 255;
+            }
+          }
+        }
+        ctx.putImageData(out, 0, 0);
+        if (!reduced) {
+          canvas.style.transform = `translateY(${st.y(t).toFixed(2)}px) rotate(${st.tilt().toFixed(2)}deg) scale(${st.scale()})`;
+        } else {
+          canvas.style.transform = "none";
+        }
+      }
+
+      // Register canvases & shared 8 fps stepped loop (pauses when offscreen or hidden)
+      const bustCanvases = [
+        { canvas: $("#pilot-list-bust"), getState: () => currentPilotFace() },
+        { canvas: $("#pilot-panel-bust"), getState: () => currentPilotFace() },
+        { canvas: $("#stage-bust"), getState: () => "idle" },
+        ...[...document.querySelectorAll("#bust-showcase canvas")].map((canvas) => ({
+          canvas,
+          getState: () => canvas.dataset.state,
+        })),
+      ];
+      const largeLasca = $("#large-lasca");
+      for (const item of bustCanvases) io.observe(item.canvas);
+      io.observe(largeLasca);
+
+      let rafId = 0;
+      let lastStep = -1;
+      let pilotStep = "idle";
+
+      function currentPilotFace() {
+        if (pilotStep === "busy") return "thinking";
+        if (pilotStep === "decision" || pilotStep === "setup") return "needs-you";
+        if (pilotStep === "error") return "error";
+        return "idle";
+      }
+
+      function setBustMode(mode) {
+        bustRenderMode = mode;
+        const isRelief = mode === "relief";
+        btnModeRelief.setAttribute("aria-pressed", String(isRelief));
+        btnModeDither.setAttribute("aria-pressed", String(!isRelief));
+        btnModeRelief.className = isRelief ? "btn btn-primary" : "btn btn-secondary";
+        btnModeDither.className = !isRelief ? "btn btn-primary" : "btn btn-secondary";
+        drawVisible(performance.now(), true);
+      }
+      btnModeRelief.addEventListener("click", () => setBustMode("relief"));
+      btnModeDither.addEventListener("click", () => setBustMode("dither"));
+
+      function drawVisible(nowMs, force) {
+        const reduced = reducedInput.checked;
+        const step = Math.floor(nowMs / 125); // 8 fps
+        if (!force && !reduced && step === lastStep) return;
+        lastStep = step;
+        const t = nowMs / 1000;
+        for (const item of bustCanvases) {
+          if (!isCanvasActive(item.canvas)) continue;
+          const stKey = item.getState();
+          if (!force && bustRenderMode === "relief") {
+            const prev = reliefPrevState.get(item.canvas);
+            const completing = nowMs < (reliefCompleteUntil.get(item.canvas) || 0);
+            const errorActive = stKey === "error" && (nowMs - (reliefErrorStart.get(item.canvas) || nowMs)) < 900;
+            const settled = prev === stKey && reliefSettled.has(item.canvas);
+            if (settled && !completing && !errorActive && (stKey === "idle" || stKey === "sleeping" || stKey === "error")) {
+              continue;
+            }
+          }
+          paintBust(item.canvas, stKey, t, reduced, nowMs);
+        }
+        if (isCanvasActive(largeLasca)) paintLasca(largeLasca, t, reduced);
+      }
+
+      function tick(ms) {
+        drawVisible(ms, false);
+        if (!reducedInput.checked) rafId = requestAnimationFrame(tick);
+        else rafId = 0;
+      }
+
+      function restartLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        document.body.classList.toggle("reduced", reducedInput.checked);
+        drawVisible(performance.now(), true);
+        if (!reducedInput.checked) rafId = requestAnimationFrame(tick);
+      }
+
+      for (const [key, src] of Object.entries(poseFiles)) {
+        const img = new Image();
+        img.onload = () => { poses[key] = img; drawVisible(performance.now(), true); };
+        img.src = src;
+      }
+
+      // Pilot: Lalia Small model download state machine
+      const pilotList = $("#pilot-list");
+      const pilotPanel = $("#pilot-panel");
+      const smallAction = $("#small-action");
+      const smallStatus = $("#small-status");
+      const baseStatus = $("#base-status");
+      const rowProgress = $("#row-progress");
+      const rowProgressFill = $("#row-progress-fill");
+      const panelProgress = $("#panel-progress");
+      const panelProgressFill = $("#panel-progress-fill");
+      const panelTitle = $("#panel-title");
+      const panelDetail = $("#panel-detail");
+      const panelConfirm = $("#panel-confirm");
+      const panelCancel = $("#panel-cancel");
+
+      let percent = 0;
+      let timer = null;
+      let interruptedOnce = false;
+
+      function updateProgress() {
+        const label = `Downloading · ${percent}%`;
+        if (pilotPanel.inert) smallStatus.textContent = label;
+        else panelDetail.textContent = label;
+        rowProgressFill.style.transform = `scaleX(${percent / 100})`;
+        panelProgressFill.style.transform = `scaleX(${percent / 100})`;
+      }
+
+      function setPilotState(next, restoreFocus = true) {
+        clearInterval(timer);
+        pilotStep = next;
+        const busy = pilotStep === "busy";
+        const firstSetup = scenarioSelect.value === "setup";
+        const openPanel = pilotStep === "decision" || pilotStep === "setup" || (busy && firstSetup);
+        const wasOpen = !pilotPanel.inert;
+
+        pilotList.inert = openPanel;
+        pilotPanel.inert = !openPanel;
+        pilotPanel.classList.toggle("open", openPanel);
+
+        baseStatus.textContent = firstSetup ? "Available" : "In use";
+        rowProgress.hidden = !(busy && !openPanel);
+        panelProgress.hidden = !(busy && openPanel);
+
+        const actionLabels = { idle: "Download", busy: "Cancel", done: "Retry", error: "Retry", decision: "Continue", setup: "Download" };
+        const statusLabels = {
+          idle: "190 MB",
+          busy: "Downloading",
+          done: firstSetup ? "Installed · active" : "Installed",
+          error: "No connection",
+          decision: "Paused · Wi-Fi lost",
+          setup: "190 MB",
+        };
+
+        smallAction.textContent = actionLabels[pilotStep];
+        smallStatus.textContent = statusLabels[pilotStep];
+        smallStatus.classList.toggle("is-error", pilotStep === "error");
+
+        if (openPanel) {
+          panelTitle.textContent = busy ? "Small" : firstSetup ? "First model" : "Wi-Fi dropped";
+          panelDetail.textContent = firstSetup
+            ? "Download the 190 MB Small model to start dictating?"
+            : "Use mobile data to finish the remaining 95 MB?";
+          panelConfirm.hidden = busy;
+          panelConfirm.textContent = firstSetup ? "Download" : "Continue";
+          panelCancel.textContent = busy || !firstSetup ? "Cancel" : "Back";
+        }
+
+        drawVisible(performance.now(), true);
+
+        if (restoreFocus && (openPanel || wasOpen || next === "idle")) {
+          const target = openPanel ? (busy ? panelCancel : panelConfirm) : smallAction;
+          target.focus({ preventScroll: true });
+        }
+
+        if (busy) {
+          updateProgress();
+          timer = setInterval(() => {
+            percent = Math.min(100, percent + 10);
+            updateProgress();
+            if (!interruptedOnce && percent === 50) {
+              interruptedOnce = true;
+              if (scenarioSelect.value === "block") { setPilotState("decision"); return; }
+              if (scenarioSelect.value === "fail") { setPilotState("error"); return; }
+            }
+            if (percent >= 100) setPilotState("done");
+          }, 160);
+        }
+      }
+
+      function resetPilot(focus = false) {
+        percent = 0;
+        interruptedOnce = false;
+        setPilotState(scenarioSelect.value === "setup" ? "setup" : "idle", focus);
+      }
+
+      smallAction.addEventListener("click", () => {
+        if (pilotStep === "busy") {
+          setPilotState("idle");
+        } else {
+          if (pilotStep !== "error") { percent = 0; interruptedOnce = false; }
+          setPilotState(scenarioSelect.value === "setup" ? "setup" : "busy");
+        }
+      });
+      panelConfirm.addEventListener("click", () => {
+        if (pilotStep === "setup") percent = 0;
+        setPilotState("busy");
+      });
+      panelCancel.addEventListener("click", () => setPilotState("idle"));
+      scenarioSelect.addEventListener("change", () => resetPilot(true));
+
+      // Trap Tab focus inside modal dialog while open + Escape dismissal for menu and modal
+      const menuTrigger = $("#menu-trigger");
+      const menuList = $("#menu-list");
+      const confirmBar = $("#confirm-bar");
+
+      function closeMenu(restore) {
+        if (menuList.hidden) return;
+        menuList.hidden = true;
+        menuTrigger.setAttribute("aria-expanded", "false");
+        if (restore) menuTrigger.focus();
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!menuList.hidden) { closeMenu(true); return; }
+          if (!pilotPanel.inert || pilotStep === "busy") { setPilotState("idle"); return; }
+        }
+        if (e.key === "Tab" && !pilotPanel.inert) {
+          const focusables = [...pilotPanel.querySelectorAll("button:not([hidden]):not(:disabled)")];
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !pilotPanel.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !pilotPanel.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!menuList.hidden && !e.target.closest(".menu-wrap")) closeMenu(false);
+      });
+
+      // Sliding selector & copyable command (Talanton: POSIX sh, PowerShell, update)
+      const commands = [
+        "curl -fsSL https://pickforge.dev/talanton/install.sh | sh",
+        "irm https://pickforge.dev/talanton/install.ps1 | iex",
+        "talanton update",
+      ];
+      const osSelector = $("#os-selector");
+      const installCmd = $("#install-cmd");
+      const copyBtn = $("#copy-cmd-btn");
+      const copyLive = $("#copy-live");
+      let copyResetTimer = null;
+
+      osSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-os]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.os);
+        osSelector.style.setProperty("--index", String(idx));
+        osSelector.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+        installCmd.textContent = commands[idx];
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        clearTimeout(copyResetTimer);
+        let ok = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(installCmd.textContent);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+        if (ok) {
+          copyBtn.classList.remove("btn-primary");
+          copyBtn.classList.add("btn-ember");
+          copyBtn.textContent = "Copied";
+          copyLive.textContent = "Command copied to clipboard.";
+          copyResetTimer = setTimeout(() => {
+            copyBtn.classList.remove("btn-ember");
+            copyBtn.classList.add("btn-primary");
+            copyBtn.textContent = "Copy";
+          }, 1400);
+        } else {
+          const range = document.createRange();
+          range.selectNodeContents(installCmd);
+          const sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+          copyBtn.classList.remove("btn-ember");
+          copyBtn.classList.add("btn-primary");
+          copyBtn.textContent = "Copy";
+          copyLive.textContent = "Copy unavailable. Command selected; press Ctrl+C.";
+        }
+      });
+
+      // Menu & confirmation
+      menuTrigger.addEventListener("click", () => {
+        const open = menuList.hidden;
+        menuList.hidden = !open;
+        menuTrigger.setAttribute("aria-expanded", String(open));
+      });
+      $("#menu-reset").addEventListener("click", () => { closeMenu(false); resetPilot(true); });
+      $("#menu-delete").addEventListener("click", () => {
+        closeMenu(false);
+        confirmBar.hidden = false;
+        $("#confirm-yes").focus();
+      });
+      $("#confirm-yes").addEventListener("click", () => {
+        confirmBar.hidden = true;
+        resetPilot(false);
+        smallStatus.textContent = "Removed · 190 MB";
+        menuTrigger.focus();
+      });
+      $("#confirm-no").addEventListener("click", () => {
+        confirmBar.hidden = true;
+        menuTrigger.focus();
+      });
+
+      // Fields & empty state
+      const dictForm = $("#dict-form");
+      const termInput = $("#term-input");
+      const termError = $("#term-error");
+      const dictList = $("#dict-list");
+      const dictEmpty = $("#dict-empty");
+      const terms = [];
+
+      function renderTerms() {
+        dictList.innerHTML = "";
+        dictEmpty.hidden = terms.length > 0;
+        for (const word of terms) {
+          const row = document.createElement("div");
+          row.className = "model-row";
+          row.innerHTML = `<div class="model-meta"><strong></strong><span class="state-label">Saved locally</span></div>`;
+          row.querySelector("strong").textContent = word;
+          dictList.appendChild(row);
+        }
+      }
+
+      dictForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = termInput.value.trim();
+        if (val.length < 2) {
+          termInput.setAttribute("aria-invalid", "true");
+          termError.textContent = "Enter at least 2 characters.";
+          termInput.focus();
+          return;
+        }
+        termInput.removeAttribute("aria-invalid");
+        termError.textContent = "";
+        terms.push(val);
+        termInput.value = "";
+        renderTerms();
+      });
+      $("#clear-list-btn").addEventListener("click", () => {
+        terms.length = 0;
+        termInput.removeAttribute("aria-invalid");
+        termError.textContent = "";
+        renderTerms();
+      });
+
+
+      // Fila components (v3.4.1)
+      const stepSegs = [...document.querySelectorAll("#step-track span")];
+      const stepTrack = $("#step-track");
+      const stepStatus = $("#step-status");
+      const stepEmber = $("#step-ember");
+      const stepBlock = $("#step-block");
+      const stepEmberNote = $("#step-ember-note");
+      const stage = $("#stage");
+      const stageShow = $("#stage-show");
+      const stageLive = $("#stage-live");
+      let step = 3;
+      let stageVisible = true;
+      let decision = 1;
+      const questions = [
+        "Run the migration on casa-pc now?",
+        "Let Atena merge after review?",
+        "Delete the old build cache?",
+      ];
+
+      function renderTrack() {
+        stepSegs.forEach((seg, i) => {
+          const n = i + 1;
+          seg.dataset.s = n < step ? "done" : n === step ? (stepBlock.checked ? "blocked" : "current") : "pending";
+        });
+        const text = `step ${step} of 5${stepBlock.checked ? ", blocked" : ""}`;
+        stepTrack.setAttribute("aria-label", text);
+        stepStatus.textContent = `Hefesto · ${text}`;
+        stepEmber.disabled = stageVisible;
+        if (stageVisible) stepEmber.checked = false;
+        stepTrack.classList.toggle("is-ember", stepEmber.checked && !stageVisible && !stepBlock.checked);
+        stepEmberNote.textContent = stageVisible ? "One ember per screen: the decision stage holds it." : "";
+      }
+      $("#step-prev").addEventListener("click", () => { step = Math.max(1, step - 1); renderTrack(); });
+      $("#step-next").addEventListener("click", () => { step = Math.min(5, step + 1); renderTrack(); });
+      stepBlock.addEventListener("change", renderTrack);
+      stepEmber.addEventListener("change", renderTrack);
+
+      const tabs = $(".underline-tabs");
+      const tabButtons = tabs.querySelectorAll("button");
+      tabButtons.forEach((button, index) => {
+        button.addEventListener("click", () => {
+          tabs.style.setProperty("--index", String(index));
+          tabButtons.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+        });
+      });
+
+      const countSelector = $("#count-selector");
+      const countLive = $("#count-live");
+      const countText = [
+        "Waiting: 2 tasks for Hefesto and Atena.",
+        "Running: 3 tasks on casa-pc.",
+        "Done: 0 tasks yet.",
+      ];
+      countSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-i]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.i);
+        countSelector.style.setProperty("--index", String(idx));
+        countSelector.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+        countLive.textContent = countText[idx];
+      });
+
+      document.querySelectorAll(".m-toggle").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          const on = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", String(on));
+          $("#toggle-live").textContent = `${document.getElementById(sw.getAttribute("aria-labelledby")).textContent}: ${on ? "on" : "off"}`;
+        });
+      });
+
+      const xrow = $("#xrow");
+      const xrowHead = $("#xrow-head");
+      const xrowBody = $("#xrow-body");
+      xrowHead.addEventListener("click", () => {
+        const open = !xrow.classList.contains("open");
+        xrow.classList.toggle("open", open);
+        xrowHead.setAttribute("aria-expanded", String(open));
+        xrowBody.inert = !open;
+      });
+
+      function showStage() {
+        stage.dataset.shown = "false";
+        stage.hidden = false;
+        stageShow.hidden = true;
+        stageVisible = true;
+        void stage.offsetWidth;
+        stage.dataset.shown = "true";
+        drawVisible(performance.now(), true);
+        renderTrack();
+      }
+      function hideStage(message) {
+        stage.hidden = true;
+        stageShow.hidden = false;
+        stageVisible = false;
+        stageLive.textContent = message;
+        renderTrack();
+        stageShow.focus();
+      }
+      $("#stage-decide").addEventListener("click", () => {
+        if (decision < 3) {
+          decision += 1;
+          $("#stage-count").textContent = `${decision} of 3`;
+          $("#stage-question").textContent = questions[decision - 1];
+          stageLive.textContent = `Decision ${decision} of 3.`;
+        } else {
+          decision = 1;
+          $("#stage-count").textContent = "1 of 3";
+          $("#stage-question").textContent = questions[0];
+          hideStage("All decisions made.");
+        }
+      });
+      $("#stage-later").addEventListener("click", () => hideStage("Decision postponed."));
+      stageShow.addEventListener("click", () => { stageLive.textContent = ""; showStage(); $("#stage-decide").focus(); });
+      renderTrack();
+
+      // View toggles
+      reducedInput.addEventListener("change", restartLoop);
+      largeInput.addEventListener("change", () => document.documentElement.classList.toggle("large-text", largeInput.checked));
+      narrowInput.addEventListener("change", () => document.body.classList.toggle("narrow-preview", narrowInput.checked));
+
+      readyToDraw = true;
+      restartLoop();
+      resetPilot(false);
+    })();
+  </script>
+</body>
+</html>

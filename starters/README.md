@@ -9,7 +9,7 @@ Minimal templates for a new Pickforge product. Each one shows a primary action, 
 | `rust-cli` | `pickforge-cli-ui` | Git `rev` `1aadac311f2bca67fd53258e76b426d42ef263f4` (v0.2.0) |
 | `rust-native` | `pickforge-ui-tokens` | Git `rev` `1aadac311f2bca67fd53258e76b426d42ef263f4` (v0.2.0) |
 
-All four packages carry the same `tokens/design-tokens.v3.json` snapshot, branding-visual v3.3.0. `scripts/check-starters.mjs` fails when the four copies differ by a single byte.
+All four packages follow [`design-tokens.v3.json`](../packages/brand/tokens/design-tokens.v3.json).
 
 Create a product with one or more targets. The command never writes into a folder that has content.
 

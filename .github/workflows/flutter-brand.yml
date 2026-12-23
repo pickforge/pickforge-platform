@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "packages/flutter_brand/**"
+      - "packages/brand/tokens/**"
       - ".github/workflows/flutter-brand.yml"
   push:
     branches: [main]
     paths:
       - "packages/flutter_brand/**"
+      - "packages/brand/tokens/**"
       - ".github/workflows/flutter-brand.yml"
 
 jobs:

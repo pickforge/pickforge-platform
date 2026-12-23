@@ -1,5 +1,5 @@
 /* Pickforge v3.4 web primitives. Framework-neutral classes that match
- * pickforge.dev and branding-visual CATALOGUE.md. References only `--pf-*`
+ * pickforge.dev and design/CATALOGUE.md. References only `--pf-*`
  * custom properties; layer it after `tokens.css` (or `compat-unprefixed.css`).
  * This file must NOT @import tokens itself. Markup, copy, persistence and
  * network code stay in each app. */

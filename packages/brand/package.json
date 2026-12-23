@@ -40,8 +40,7 @@
   "scripts": {
     "build": "node scripts/check-tokens.mjs && tsup src/portrait.ts src/controls.ts --format esm --dts --clean --splitting false --out-dir dist",
     "test": "node scripts/check-tokens.mjs && cd ../.. && vitest run packages/brand/test",
-    "check:tokens": "node scripts/check-tokens.mjs",
-    "sync:tokens": "node scripts/check-tokens.mjs --sync"
+    "check:tokens": "node scripts/check-tokens.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

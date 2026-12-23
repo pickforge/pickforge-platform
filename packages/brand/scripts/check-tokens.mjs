@@ -1,13 +1,6 @@
 #!/usr/bin/env node
-// Checks that src/tokens.css matches the pinned design token snapshot.
-//
-//   node scripts/check-tokens.mjs                 check the snapshot and tokens.css
-//   node scripts/check-tokens.mjs --sync <file>   replace the snapshot, then check
-//
-// The snapshot lives in tokens/design-tokens.v3.json so builds work offline,
-// without a sibling branding-visual checkout. To update it, export the file
-// from the tagged branding-visual commit and pass it to --sync.
-import { copyFileSync, readFileSync } from "node:fs";
+// Checks that src/tokens.css matches tokens/design-tokens.v3.json, the studio token source.
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -102,13 +95,7 @@ export function findDrift(tokens, css) {
   return problems;
 }
 
-function main(argv) {
-  const syncIndex = argv.indexOf("--sync");
-  if (syncIndex >= 0) {
-    const source = argv[syncIndex + 1];
-    if (!source) throw new Error("--sync needs the path of a design-tokens.v3.json file");
-    copyFileSync(resolve(source), snapshotPath);
-  }
+function main() {
   const tokens = JSON.parse(readFileSync(snapshotPath, "utf8"));
   const problems = findDrift(tokens, readFileSync(tokensPath, "utf8"));
   if (problems.length) {
@@ -119,4 +106,4 @@ function main(argv) {
   console.log(`tokens.css matches design tokens v${tokens.version}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

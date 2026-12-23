@@ -1,6 +1,6 @@
 # @pickforge/brand
 
-Framework-neutral Pickforge CSS tokens, fonts, reset, components, and a portrait controller. It follows the studio design system v3.4.0 in [pickforge/branding-visual](https://github.com/pickforge/branding-visual/blob/main/CATALOGUE.md).
+Framework-neutral Pickforge CSS tokens, fonts, reset, components, and a portrait controller. It follows the studio design system v3.4.0 in [`design/`](https://github.com/pickforge/pickforge-platform/blob/main/design/CATALOGUE.md).
 
 ## Usage
 
@@ -45,7 +45,7 @@ lasca.setState("needs-you");
 
 ## Design tokens
 
-`tokens/design-tokens.v3.json` is a pinned copy of the branding-visual source, version 3.4.0. The package build and test run `scripts/check-tokens.mjs`, which fails when `tokens.css` drifts from the snapshot. They need no network and no sibling checkout. To adopt a new token release, export the file from its tagged branding-visual commit, then run `bun run sync:tokens <path>` and fix any reported drift.
+`tokens/design-tokens.v3.json` is the studio token source, version 3.4.0. The Flutter and Rust packages read this same file. The package build and test run `scripts/check-tokens.mjs`, which fails when `tokens.css` drifts from it. To change a token, follow [`design/README.md`](https://github.com/pickforge/pickforge-platform/blob/main/design/README.md).
 
 ## Migrating to 0.17
 

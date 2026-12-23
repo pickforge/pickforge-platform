@@ -138,7 +138,7 @@ import 'package:flutter/widgets.dart';
 }
 
 String snapshot() => generate(
-  jsonDecode(File('tokens/design-tokens.v3.json').readAsStringSync()),
+  jsonDecode(File('../brand/tokens/design-tokens.v3.json').readAsStringSync()),
 );
 void main(List<String> args) {
   final file = File('lib/src/tokens.g.dart');

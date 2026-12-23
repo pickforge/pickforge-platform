@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <mask id="chip-disc">
+    <rect width="48" height="48" fill="#fff"/>
+    
+    <circle cx="36" cy="36" r="10.5" fill="#000"/>
+  </mask>
+  <g fill="#E9E6DF" mask="url(#chip-disc)"><circle cx="22.5" cy="22.5" r="18"/></g>
+  <circle cx="36.5" cy="36.5" r="6.5" fill="#FF7A1A"/>
+</svg>

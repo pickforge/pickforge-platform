@@ -18,7 +18,7 @@ mod tests {
 
     #[test]
     fn tokens_match_pinned_v3_3_json() {
-        let json = include_str!("../tokens/design-tokens.v3.json");
+        let json = include_str!("../../brand/tokens/design-tokens.v3.json");
         assert!(json.contains(&format!("\"version\": \"{TOKENS_VERSION}\"")));
         for hex in [
             "#0A0A0B", "#222225", "#352C29", "#353538", "#47403E", "#47423F", "#51423B", "#DFDCDD",

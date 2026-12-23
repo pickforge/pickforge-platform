@@ -115,7 +115,7 @@
   --pf-ease-curve: cubic-bezier(0.65, 0, 0.35, 1);
   --pf-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
 
-  /* Canonical v3.4 names (branding-visual tokens/design-tokens.v3.json).
+  /* Canonical v3.4 names (tokens/design-tokens.v3.json).
    * They alias the --pf-* values so themes and reduced motion apply to both. */
   --color-brand-black: var(--pf-brand-black);
   --color-ground: var(--pf-surface);

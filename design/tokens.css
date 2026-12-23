@@ -1,0 +1,117 @@
+/* Generated from packages/brand/tokens/design-tokens.v3.json (v3.4.0). Do not edit by hand. */
+:root {
+  color-scheme: dark;
+
+  /* Colors (Pontilhado dark theme — warm bronze app surfaces) */
+  --color-brand-black: #0a0a0b;
+  --color-ground: #222225;
+  --color-surface: var(--color-ground);
+  --color-surface-1: #352c29;
+  --color-surface-2: #353538;
+  --color-group: #47403e;
+  --color-field: #47423f;
+  --color-selection: #51423b;
+  --color-ink: #f2f2f3;
+  --color-text: var(--color-ink);
+  --color-body: color-mix(in srgb, var(--color-ink) 65%, var(--color-muted));
+  --color-muted: #bdb6b1;
+  --color-hairline: rgba(255, 255, 255, 0.10);
+  --color-marble: #e9e6df;
+  --color-on-marble: #0a0a0b;
+  --color-ember: #ff7a1a;
+  --color-on-ember: #0a0a0b;
+  --color-error: #f2777a;
+  --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
+
+  /* Typography */
+  --font-display: "GFS Didot", "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --tracking-display: -0.012em;
+  --tracking-section: 0.08em;
+  --tracking-widest: var(--tracking-section);
+
+  /* Radii */
+  --radius-pill: 999px;
+  --radius-composer: 28px;
+  --radius-tile: 24px;
+  --radius-card: 22px;
+  --radius-bubble: 20px;
+  --radius-bubble-tail: 6px;
+  --radius-command: 14px;
+  --radius-media: 14px;
+  --radius-app-icon: 12px;
+  --radius-focus: 6px;
+
+  /* Spacing and layout */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-inset: 18px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-xxxl: 48px;
+  --edge: clamp(22px, 5.4vw, 100px);
+  --mast: clamp(84px, 7.4vw, 114px);
+  --touch-min: 48px;
+
+  /* Focus */
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* Shadows */
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-bust-floor: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), transparent);
+
+  /* Motion */
+  --ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1);
+  --duration-press: 190ms;
+  --dur-press: var(--duration-press);
+  --duration-state: 360ms;
+  --dur-state: var(--duration-state);
+  --duration-panel: 560ms;
+  --dur-glide: var(--duration-panel);
+  --duration-media: 460ms;
+  --duration-reveal: 720ms;
+  --dur-reveal: var(--duration-reveal);
+  --duration-hero: 820ms;
+  --dur-hero: var(--duration-hero);
+  --stagger-step: 90ms;
+  --duration-copy-feedback: 1400ms;
+  --bust-fps: 8;
+  --bust-body-tau: 110ms;
+}
+
+/* Editorial surface preset for pickforge.dev and brand plates */
+[data-surface="editorial"] {
+  --color-ground: #0a0a0b;
+  --color-surface: var(--color-ground);
+  --color-surface-1: #0f0f11;
+  --color-surface-2: #17171a;
+  --color-group: #17171a;
+  --color-field: #17171a;
+  --color-selection: rgba(255, 122, 26, 0.30);
+  --color-muted: #8b8b93;
+  --color-body: color-mix(in srgb, var(--color-ink) 65%, var(--color-muted));
+  --ease-forge: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-press: 140ms;
+  --dur-press: var(--duration-press);
+  --duration-state: 220ms;
+  --dur-state: var(--duration-state);
+  --duration-panel: 340ms;
+  --dur-glide: var(--duration-panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-surface="editorial"] {
+    --duration-press: 0ms;
+    --duration-state: 0ms;
+    --duration-panel: 0ms;
+    --duration-media: 0ms;
+    --duration-reveal: 0ms;
+    --duration-hero: 0ms;
+    --stagger-step: 0ms;
+  }
+}

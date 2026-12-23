@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Checks starter instructions, dependency pins, scaffold output and token drift.
+// Checks starter instructions, dependency pins and scaffold output.
 // Needs no network and no sibling checkout.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
 import { STARTERS_DIR, TARGETS, scaffold } from "./scaffold-starter.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const GUIDE = "https://github.com/pickforge/branding-visual/blob/main/";
-const GUIDE_FILES = ["CATALOGUE.md", "DESIGN-TOKENS.md", "COMPONENTS.md", "MOTION-AND-INTERACTION.md", "tokens/design-tokens.v3.json"];
+const GUIDE = "https://github.com/pickforge/pickforge-platform/blob/main/";
+const GUIDE_FILES = [
+  "design/CATALOGUE.md",
+  "design/DESIGN-TOKENS.md",
+  "design/COMPONENTS.md",
+  "design/MOTION-AND-INTERACTION.md",
+  "packages/brand/tokens/design-tokens.v3.json",
+];
 const PLACEHOLDERS = ["{{PRODUCT_NAME}}", "{{PRODUCT_SLUG}}", "{{SYMBOL}}", "{{PORTRAIT}}"];
 const GIT = "https://github.com/pickforge/pickforge-platform.git";
 // Expected pins per target: the manifest and the exact strings it must contain.
@@ -19,9 +23,8 @@ const PINS = {
   "rust-cli": ["Cargo.toml.tmpl", [`pickforge-cli-ui = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
   "rust-native": ["Cargo.toml.tmpl", [`pickforge-ui-tokens = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
 };
-const TOKEN_SNAPSHOTS = ["brand", "flutter_brand", "cli_ui", "ui_tokens"].map((p) => `packages/${p}/tokens/design-tokens.v3.json`);
 // Local links that would break once the starter is a standalone repository.
-const LOCAL_LINK = /(^|[\s"'`(=])\.\.\/|file:|link:|workspace:|branding-visual\/(?!blob\/)|pickforge-platform\/packages/m;
+const LOCAL_LINK = /(^|[\s"'`(=])\.\.\/|file:|link:|workspace:|branding-visual|pickforge-platform\/packages/m;
 
 const errors = [];
 const fail = (message) => errors.push(message);
@@ -51,7 +54,7 @@ function checkInstructions(target) {
   if (readStarterFile(target, "CLAUDE.md").trim() !== "@AGENTS.md") fail(`${target}/CLAUDE.md: must contain only @AGENTS.md`);
   const readme = readStarterFile(target, "README.md");
   for (const p of PLACEHOLDERS.filter((p) => !readme.includes(p))) fail(`${target}/README.md: missing ${p}`);
-  if (!readme.includes(`${GUIDE}CATALOGUE.md`)) fail(`${target}/README.md: missing catalogue link`);
+  if (!readme.includes(`${GUIDE}design/CATALOGUE.md`)) fail(`${target}/README.md: missing catalogue link`);
 }
 
 function checkPins(target) {
@@ -62,7 +65,7 @@ function checkPins(target) {
 
 // Source files may import their own siblings; instructions and manifests may not leave the repository.
 const STRICT_FILE = /(^|\/)(AGENTS|CLAUDE|README)\.md$|package\.json$|Cargo\.toml(\.tmpl)?$|pubspec\.yaml$/;
-const ESCAPING_IMPORT = /\.\.\/\.\.\/|file:|branding-visual\/(?!blob\/)|pickforge-platform\/packages/;
+const ESCAPING_IMPORT = /\.\.\/\.\.\/|file:|branding-visual|pickforge-platform\/packages/;
 
 function checkLocalPaths(target) {
   const dir = join(STARTERS_DIR, target);
@@ -115,11 +118,6 @@ function checkScaffold() {
   }
 }
 
-function checkTokenDrift() {
-  const [first, ...rest] = TOKEN_SNAPSHOTS.map((p) => [p, readFileSync(join(ROOT, p))]);
-  for (const [path, bytes] of rest) if (!bytes.equals(first[1])) fail(`token drift: ${path} differs from ${first[0]}`);
-}
-
 const found = readdirSync(STARTERS_DIR).filter((e) => statSync(join(STARTERS_DIR, e)).isDirectory()).sort();
 const expected = Object.keys(TARGETS).sort();
 if (found.join() !== expected.join()) fail(`starters/ holds ${found.join(", ")}; expected ${expected.join(", ")}`);
@@ -129,10 +127,9 @@ for (const target of expected) {
   checkLocalPaths(target);
 }
 checkScaffold();
-checkTokenDrift();
 
 if (errors.length > 0) {
   console.error(errors.map((e) => `FAIL ${e}`).join("\n"));
   process.exit(1);
 }
-console.log(`OK  ${expected.length} starters, scaffold output and ${TOKEN_SNAPSHOTS.length} token snapshots`);
+console.log(`OK  ${expected.length} starters and scaffold output`);

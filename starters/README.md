@@ -9,7 +9,7 @@ Minimal templates for a new Pickforge product. Each one shows a primary action, 
 | `rust-cli` | `pickforge-cli-ui` | Git `rev` `1aadac311f2bca67fd53258e76b426d42ef263f4` (v0.2.0) |
 | `rust-native` | `pickforge-ui-tokens` | Git `rev` `1aadac311f2bca67fd53258e76b426d42ef263f4` (v0.2.0) |
 
-All four packages carry the same `tokens/design-tokens.v3.json` snapshot, branding-visual v3.3.0. `scripts/check-starters.mjs` fails when the four copies differ by a single byte.
+All four packages follow [`design-tokens.v3.json`](../packages/brand/tokens/design-tokens.v3.json).
 
 Create a product with one or more targets. The command never writes into a folder that has content.
 
@@ -20,7 +20,7 @@ node scripts/scaffold-starter.mjs --targets web,rust-cli \
   --name "Pickforge Example" --slug example --symbol "E" --portrait Example --platforms linux,macos --out ~/Projects/example
 ```
 
-One target lands at the root of `--out`. Several targets land in `--out/<target>/`, with a root `AGENTS.md` that states the reuse rule once and names each package. Placeholders are `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{SYMBOL}}`, `{{PORTRAIT}}` and `{{PLATFORMS}}`. `{{PRODUCT_SNAKE}}` comes from the slug for Dart package names. Each generated folder is standalone. Its `AGENTS.md` links only to the public branding-visual guide and never to a sibling checkout.
+One target lands at the root of `--out`. Several targets land in `--out/<target>/`, with a root `AGENTS.md` that states the reuse rule once and names each package. Placeholders are `{{PRODUCT_NAME}}`, `{{PRODUCT_SLUG}}`, `{{SYMBOL}}`, `{{PORTRAIT}}` and `{{PLATFORMS}}`. `{{PRODUCT_SNAKE}}` comes from the slug for Dart package names. Each generated folder is standalone. Its `AGENTS.md` links only to the public [design guide](../design/README.md) and never to a sibling checkout.
 
 The pins above are the supported versions for new products. A starter moves to a new package release in the PR that updates `PINS` in `scripts/check-starters.mjs`, so CI proves the new pin.
 

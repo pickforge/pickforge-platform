@@ -18,6 +18,10 @@ Shared database migrations and platform Edge Functions live in [`supabase/`](sup
 
 Desktop apps update from signed Tauri artifacts and signed `latest.json` feeds. Stable releases are tag-driven; nightly builds publish to a separate opt-in feed.
 
+## Design system
+
+The design tokens, component rules and offline catalogue live in [`design/`](design/README.md).
+
 ## Compare approved controls
 
 Open Approved in the [Flutter](packages/flutter_brand/example/README.md), [Web](examples/web-brand/README.md) or [Rust/GTK](examples/rust-brand/README.md) gallery. Each gallery runs locally with sample data.

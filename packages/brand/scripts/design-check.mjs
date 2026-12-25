@@ -199,8 +199,9 @@ export function scan(path, source, { platform, names, block }) {
   const ext = extname(path);
   const found = [];
   // A generated block is the shared source, as long as it is the one of this revision.
-  const own = source.replace(/\r\n/g, "\n").replace(blocks(), (part, index) => {
-    if (part !== block) found.push({ rule: "stale-tokens", path, value: "token block", line: lineAt(source, index), use: "design-check --write" });
+  const unix = source.replace(/\r\n/g, "\n");
+  const own = unix.replace(blocks(), (part, index) => {
+    if (part !== block) found.push({ rule: "stale-tokens", path, value: "token block", line: lineAt(unix, index), use: "design-check --write" });
     return blank(part);
   });
   const text = code(own, ext);
@@ -276,6 +277,9 @@ export function moves(base, head) {
   return moved;
 }
 
+// Moving the platform pin makes these old at once and one command repairs them, so they are never forgiven.
+const FIXABLE = new Set(["old-pin", "stale-tokens"]);
+
 const key = (item) => `${item.rule}\0${item.path}\0${item.value}`;
 
 /** Splits the findings of the head into new drift, old drift and drift with a written reason. */
@@ -296,8 +300,7 @@ export function compare(baseFindings, headFindings, exceptions = [], moved = new
       excused.push(item);
       continue;
     }
-    // Moving the platform pin makes every other pin old, so those are never grandfathered.
-    const count = item.rule === "old-pin" ? 0 : left.get(key(item)) ?? 0;
+    const count = FIXABLE.has(item.rule) ? 0 : left.get(key(item)) ?? 0;
     if (count > 0) left.set(key(item), count - 1);
     (count > 0 ? old : fresh).push(item);
   }
@@ -368,9 +371,10 @@ export function run(args) {
   const config = readConfig(readFileSync(join(root, "design-system.json"), "utf8"));
   const head = directory(root);
   if (options.write) {
-    for (const [path, read] of head) {
+    const block = tokenBlock();
+    for (const [path, read] of claimed(head, config)) {
       const before = read();
-      const after = before.replace(blocks(), tokenBlock());
+      const after = before.replace(blocks(), () => block);
       if (after !== before) {
         writeFileSync(join(root, path), after);
         console.log(`wrote ${path}`);

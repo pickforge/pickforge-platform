@@ -145,6 +145,14 @@ describe("design-check", () => {
     expect(filled).toContain("--color-done: #5db8a6;");
     write("web/page.ts", filled.replace("#5db8a6", "#5db8a7"));
     expect(check().out).toContain("stale-tokens");
+    // An old block on main is not forgiven either, or anything could hide in it.
+    git("add", "-A");
+    git("commit", "-qm", "stale");
+    git("branch", "-qf", "main");
+    git("commit", "-qm", "next", "--allow-empty");
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("stale-tokens") });
+    config({ ignore: [{ path: "web/**", reason: "Fixture" }] });
+    expect(check("--write").out).toBe("");
   });
 
   it("compares with the parent on the main branch and with a folder when there is no history", () => {

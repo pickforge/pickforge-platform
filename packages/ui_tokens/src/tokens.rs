@@ -55,10 +55,10 @@ impl Colors {
     pub const ON_MARBLE: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
     pub const EMBER: Rgb = Rgb::new(0xFF, 0x7A, 0x1A);
     pub const ON_EMBER: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
-    pub const ERROR: Rgb = Rgb::new(0xF2, 0x77, 0x7A);
+    pub const ERROR: Rgb = Rgb::new(0xF3, 0x78, 0x7B);
     pub const DONE: Rgb = Rgb::new(0x5D, 0xB8, 0xA6);
     pub const LINK: Rgb = Rgb::new(0x6A, 0xA8, 0xFF);
-    pub const MODEL: Rgb = Rgb::new(0xA7, 0x8B, 0xFA);
+    pub const MODEL: Rgb = Rgb::new(0xA7, 0x8C, 0xFA);
     pub const HAIRLINE_ALPHA: f32 = 0.10;
     pub const SCRIM_ALPHA: f32 = 0.64;
     pub const OVERLAY_SURFACE_ALPHA: f64 = 0.96;

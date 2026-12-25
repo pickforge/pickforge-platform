@@ -27,10 +27,10 @@ Write the palette by hand from the versioned token export. Never derive it with 
 | `--color-on-marble` | `#0A0A0B` | Text and icons on marble |
 | `--color-ember` | `#FF7A1A` | Forge light, Lasca ember, active attention, caret, fuse line |
 | `--color-on-ember` | `#0A0A0B` | Text and icons on ember seals |
-| `--color-error` | `#F2777A` | Failed or blocked. The only error color, never ember |
+| `--color-error` | `#F3787B` | Failed or blocked. The only error color, never ember |
 | `--color-done` | `#5DB8A6` | Done or allowed |
 | `--color-link` | `#6AA8FF` | Links and sources |
-| `--color-model` | `#A78BFA` | AI models |
+| `--color-model` | `#A78CFA` | AI models |
 | `--color-scrim` | `rgba(10, 10, 11, 0.64)` (`color-mix(in srgb, var(--color-brand-black) 64%, transparent)`) | Modal and takeover overlay backdrop |
 
 ### Semantic contrast pairs
@@ -53,14 +53,18 @@ Write the palette by hand from the versioned token export. Never derive it with 
 | `ember` on `surface1` | `#FF7A1A` / `#352C29` | 5.2:1 | Active attention cue on elevated sheet or tile |
 | `ember` on `surface2` | `#FF7A1A` / `#353538` | 4.7:1 | Active attention cue inside secondary surface |
 | `onEmber` on `ember` | `#0A0A0B` / `#FF7A1A` | 7.6:1 | Ember buttons and the short copy confirmation |
-| `error` on `ground` | `#F2777A` / `#222225` | 5.8:1 | Failed or blocked, as text |
-| `error` on `surface1` | `#F2777A` / `#352C29` | 5.0:1 | Failed or blocked, as text |
+| `error` on `ground` | `#F3787B` / `#222225` | 5.9:1 | Failed or blocked, as text |
+| `error` on `surface1` | `#F3787B` / `#352C29` | 5.0:1 | Failed or blocked, as text |
 | `done` on `ground` | `#5DB8A6` / `#222225` | 6.7:1 | Done or allowed, as text |
 | `done` on `surface1` | `#5DB8A6` / `#352C29` | 5.7:1 | Done or allowed, as text |
 | `link` on `ground` | `#6AA8FF` / `#222225` | 6.5:1 | Links, as text |
 | `link` on `surface1` | `#6AA8FF` / `#352C29` | 5.6:1 | Links, as text |
-| `model` on `ground` | `#A78BFA` / `#222225` | 5.8:1 | Models, as text |
-| `model` on `surface1` | `#A78BFA` / `#352C29` | 5.0:1 | Models, as text |
+| `model` on `ground` | `#A78CFA` / `#222225` | 5.9:1 | Models, as text |
+| `model` on `surface1` | `#A78CFA` / `#352C29` | 5.0:1 | Models, as text |
+| `error` on `surface2` | `#F3787B` / `#353538` | 4.5:1 | Failed or blocked, as text |
+| `done` on `surface2` | `#5DB8A6` / `#353538` | 5.2:1 | Done or allowed, as text |
+| `link` on `surface2` | `#6AA8FF` / `#353538` | 5.0:1 | Links, as text |
+| `model` on `surface2` | `#A78CFA` / `#353538` | 4.5:1 | Models, as text |
 
 ### Status colors
 
@@ -68,15 +72,15 @@ Write the palette by hand from the versioned token export. Never derive it with 
 | --- | --- | --- | --- |
 | `done` | `--color-done` `#5DB8A6` | Done or allowed | Check and a short word |
 | `waiting` | `--color-ember` `#FF7A1A` | Waiting on the person | Clock or question icon and a short word. One lit focus on a screen |
-| `failed` | `--color-error` `#F2777A` | Failed or blocked | Cross and the plain cause, with Retry in the same place when it can work |
+| `failed` | `--color-error` `#F3787B` | Failed or blocked | Cross and the plain cause, with Retry in the same place when it can work |
 | `link` | `--color-link` `#6AA8FF` | Link or source | Link icon or underline |
-| `model` | `--color-model` `#A78BFA` | AI model | Model icon and its name |
+| `model` | `--color-model` `#A78CFA` | AI model | Model icon and its name |
 
 The rules for using them are in [COMPONENTS.md](./COMPONENTS.md#101-shared-interaction-rules).
 
 ### Optional per-bot light accents (in-app settings)
 
-The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces `ember` in that bot's forge light, state label, caret, and send button. It never tints the marble.
+The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces `ember` in that bot's forge light, ring, caret, text selection and send button. It never tints the marble, a word or a status icon.
 
 | Name | Hex |
 | --- | --- |
@@ -247,10 +251,10 @@ The stage bust measures 150 dp. Use the Forge curve for state (280 ms) and panel
   --color-on-marble: #0a0a0b;
   --color-ember: #ff7a1a;
   --color-on-ember: #0a0a0b;
-  --color-error: #f2777a;
+  --color-error: #f3787b;
   --color-done: #5db8a6;
   --color-link: #6aa8ff;
-  --color-model: #a78bfa;
+  --color-model: #a78cfa;
 
   --font-display: "GFS Didot", "Bodoni Moda", Georgia, "Times New Roman", serif;
   --font-sans: "Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;

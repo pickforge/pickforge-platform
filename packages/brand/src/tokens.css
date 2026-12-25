@@ -22,10 +22,10 @@
   --pf-item-fill: rgba(255, 255, 255, 0.03);
   --pf-done: #5db8a6;
   --pf-link: #6aa8ff;
-  --pf-model: #a78bfa;
+  --pf-model: #a78cfa;
   --pf-connected: var(--pf-done);
   --pf-warning: #f2b53a;
-  --pf-error: #f2777a;
+  --pf-error: #f3787b;
   --pf-info: var(--pf-link);
   --pf-ember-glow: rgba(255, 122, 26, 0.28);
   --pf-winctl-close-hover: color-mix(in srgb, var(--pf-error) 80%, black 12%);

@@ -61,7 +61,7 @@ The default `:root` now uses the v3.3 warm bronze app surfaces and calm app moti
 | `--pf-surface-1` | `#0f0f11` | `#352c29` |
 | `--pf-surface-2` | `#17171a` | `#353538` |
 | `--pf-text-low` | `#8b8b93` | `#bdb6b1` |
-| `--pf-error` | `#ff6b5c` | `#f2777a` |
+| `--pf-error` | `#ff6b5c` | `#f3787b` |
 | `--pf-dur-press` | `140ms` | `190ms` |
 | `--pf-dur-state` | `220ms` | `360ms` |
 | `--pf-dur-panel` | `340ms` | `560ms` |

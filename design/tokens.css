@@ -20,10 +20,10 @@
   --color-on-marble: #0a0a0b;
   --color-ember: #ff7a1a;
   --color-on-ember: #0a0a0b;
-  --color-error: #f2777a;
+  --color-error: #f3787b;
   --color-done: #5db8a6;
   --color-link: #6aa8ff;
-  --color-model: #a78bfa;
+  --color-model: #a78cfa;
   --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
 
   /* Typography */

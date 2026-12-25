@@ -181,7 +181,7 @@ void main() {
       expect(scheme.surfaceContainer, const Color(0xFF352C29));
       expect(scheme.surfaceContainerHigh, const Color(0xFF353538));
       expect(scheme.surfaceContainerHighest, const Color(0xFF47403E));
-      expect(scheme.error, const Color(0xFFF2777A));
+      expect(scheme.error, const Color(0xFFF3787B));
       expect(ForgeColors.field, const Color(0xFF47423F));
       expect(ForgeMotion.easeForge, const Cubic(0.28, 0.76, 0.24, 1));
       expect(ForgeMotion.panel, const Duration(milliseconds: 560));

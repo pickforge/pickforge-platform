@@ -55,10 +55,10 @@
     "onMarble": { "value": "#0A0A0B", "cssVar": "--color-on-marble", "role": "Text and icons on marble" },
     "ember": { "value": "#FF7A1A", "cssVar": "--color-ember", "role": "Forge light, Lasca ember, active attention, caret, fuse line" },
     "onEmber": { "value": "#0A0A0B", "cssVar": "--color-on-ember", "role": "Text and icons on ember seals" },
-    "error": { "value": "#F2777A", "cssVar": "--color-error", "role": "Failed or blocked. The only error color, never ember" },
+    "error": { "value": "#F3787B", "cssVar": "--color-error", "role": "Failed or blocked. The only error color, never ember" },
     "done": { "value": "#5DB8A6", "cssVar": "--color-done", "role": "Done or allowed" },
     "link": { "value": "#6AA8FF", "cssVar": "--color-link", "role": "Links and sources" },
-    "model": { "value": "#A78BFA", "cssVar": "--color-model", "role": "AI models" },
+    "model": { "value": "#A78CFA", "cssVar": "--color-model", "role": "AI models" },
     "scrim": { "value": "rgba(10, 10, 11, 0.64)", "cssValue": "color-mix(in srgb, var(--color-brand-black) 64%, transparent)", "cssVar": "--color-scrim", "role": "Modal and takeover overlay backdrop" }
   },
   "editorial": {
@@ -109,7 +109,11 @@
     { "id": "link-on-ground", "fg": "link", "bg": "ground", "minContrast": 4.5, "use": "Links, as text" },
     { "id": "link-on-surface1", "fg": "link", "bg": "surface1", "minContrast": 4.5, "use": "Links, as text" },
     { "id": "model-on-ground", "fg": "model", "bg": "ground", "minContrast": 4.5, "use": "Models, as text" },
-    { "id": "model-on-surface1", "fg": "model", "bg": "surface1", "minContrast": 4.5, "use": "Models, as text" }
+    { "id": "model-on-surface1", "fg": "model", "bg": "surface1", "minContrast": 4.5, "use": "Models, as text" },
+    { "id": "error-on-surface2", "fg": "error", "bg": "surface2", "minContrast": 4.5, "use": "Failed or blocked, as text" },
+    { "id": "done-on-surface2", "fg": "done", "bg": "surface2", "minContrast": 4.5, "use": "Done or allowed, as text" },
+    { "id": "link-on-surface2", "fg": "link", "bg": "surface2", "minContrast": 4.5, "use": "Links, as text" },
+    { "id": "model-on-surface2", "fg": "model", "bg": "surface2", "minContrast": 4.5, "use": "Models, as text" }
   ],
   "statusRoles": {
     "idle": { "foreground": "muted", "labelRule": "Quiet label or nothing" },

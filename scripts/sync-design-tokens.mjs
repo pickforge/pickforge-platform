@@ -442,7 +442,7 @@ The rules for using them are in [COMPONENTS.md](./COMPONENTS.md#101-shared-inter
 
 ### Optional per-bot light accents (in-app settings)
 
-The default is one ember (\`#FF7A1A\`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces \`ember\` in that bot's forge light, state label, caret, and send button. It never tints the marble.
+The default is one ember (\`#FF7A1A\`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces \`ember\` in that bot's forge light, ring, caret, text selection and send button. It never tints the marble, a word or a status icon.
 
 | Name | Hex |
 | --- | --- |

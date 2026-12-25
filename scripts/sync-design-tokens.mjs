@@ -139,6 +139,30 @@ function buildEditorialCss(spec) {
 }`;
 }
 
+function buildMotionCss(m) {
+  const d = m.durationsMs;
+  return `  /* Motion */
+  ${m.curve.cssVar}: ${m.curve.value};
+  ${m.exitCurve.cssVar}: ${m.exitCurve.value};
+  ${d.press.cssVar}: ${d.press.ms}ms;
+  --dur-press: var(${d.press.cssVar});
+  ${d.exit.cssVar}: ${d.exit.ms}ms;
+  ${d.state.cssVar}: ${d.state.ms}ms;
+  --dur-state: var(${d.state.cssVar});
+  ${d.panel.cssVar}: ${d.panel.ms}ms;
+  --dur-glide: var(${d.panel.cssVar});
+  ${d.compact.cssVar}: ${d.compact.ms}ms;
+  ${d.media.cssVar}: ${d.media.ms}ms;
+  ${d.reveal.cssVar}: ${d.reveal.ms}ms;
+  --dur-reveal: var(${d.reveal.cssVar});
+  ${d.hero.cssVar}: ${d.hero.ms}ms;
+  --dur-hero: var(${d.hero.cssVar});
+  ${d.stagger.cssVar}: ${d.stagger.ms}ms;
+  ${d.copyFeedback.cssVar}: ${d.copyFeedback.ms}ms;
+  ${m.marble.cssVarFps}: ${m.marble.fps};
+  ${m.marble.cssVarBodyTau}: ${m.marble.bodyTauMs}ms;`;
+}
+
 function buildCss(spec) {
   const c = spec.colors;
   const f = spec.typography.families;
@@ -214,26 +238,7 @@ function buildCss(spec) {
   ${spec.shadows.float.cssVar}: ${spec.shadows.float.value};
   ${spec.shadows.bustFloor.cssVar}: ${spec.shadows.bustFloor.value};
 
-  /* Motion */
-  ${m.curve.cssVar}: ${m.curve.value};
-  ${m.exitCurve.cssVar}: ${m.exitCurve.value};
-  ${d.press.cssVar}: ${d.press.ms}ms;
-  --dur-press: var(${d.press.cssVar});
-  ${d.exit.cssVar}: ${d.exit.ms}ms;
-  ${d.state.cssVar}: ${d.state.ms}ms;
-  --dur-state: var(${d.state.cssVar});
-  ${d.panel.cssVar}: ${d.panel.ms}ms;
-  --dur-glide: var(${d.panel.cssVar});
-  ${d.compact.cssVar}: ${d.compact.ms}ms;
-  ${d.media.cssVar}: ${d.media.ms}ms;
-  ${d.reveal.cssVar}: ${d.reveal.ms}ms;
-  --dur-reveal: var(${d.reveal.cssVar});
-  ${d.hero.cssVar}: ${d.hero.ms}ms;
-  --dur-hero: var(${d.hero.cssVar});
-  ${d.stagger.cssVar}: ${d.stagger.ms}ms;
-  ${d.copyFeedback.cssVar}: ${d.copyFeedback.ms}ms;
-  ${m.marble.cssVarFps}: ${m.marble.fps};
-  ${m.marble.cssVarBodyTau}: ${m.marble.bodyTauMs}ms;
+${buildMotionCss(spec.motion)}
 }
 
 ${buildEditorialCss(spec)}

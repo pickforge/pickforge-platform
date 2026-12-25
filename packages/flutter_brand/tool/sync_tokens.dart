@@ -38,28 +38,7 @@ void writeBrasaEditorial(StringBuffer out, Map pack) {
 }""");
 }
 
-String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.5.0')
-    throw FormatException('Expected Pontilhado 3.5.0');
-  final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.5.0 by tool/sync_tokens.dart.
-import 'package:flutter/widgets.dart';
-''',
-  );
-  void group(String name, Map values) {
-    out.writeln('\nabstract final class Forge$name {');
-    values.forEach((key, v) {
-      final type = v is num ? 'double ' : '';
-      out.writeln('  static const $type$key = $v;');
-    });
-    out.writeln('}');
-  }
-
-  group('Colors', {
-    for (final e in data['colors'].entries) e.key: color(e.value['value']),
-  });
-  writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
-  final typography = data['typography'];
+void writeAppScale(StringBuffer out, Map typography) {
   out.writeln('\nabstract final class ForgeAppScale {');
   final roles = <String, Map>{};
   typography['appScale'].forEach((name, style) {
@@ -94,6 +73,30 @@ import 'package:flutter/widgets.dart';
     out.writeln('  );');
   }
   out.writeln('}');
+}
+
+String generate(Map<String, dynamic> data) {
+  if (data['version'] != '3.5.0')
+    throw FormatException('Expected Pontilhado 3.5.0');
+  final out = StringBuffer(
+    '''// Generated from design-tokens.v3.json v3.5.0 by tool/sync_tokens.dart.
+import 'package:flutter/widgets.dart';
+''',
+  );
+  void group(String name, Map values) {
+    out.writeln('\nabstract final class Forge$name {');
+    values.forEach((key, v) {
+      final type = v is num ? 'double ' : '';
+      out.writeln('  static const $type$key = $v;');
+    });
+    out.writeln('}');
+  }
+
+  group('Colors', {
+    for (final e in data['colors'].entries) e.key: color(e.value['value']),
+  });
+  writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
+  writeAppScale(out, data['typography']);
   group('Accents', {
     for (final a in data['botAccents']) a['id']: color(a['hex']),
   });

@@ -10,6 +10,8 @@ import {
   jsonResponse,
   withCors,
 } from "@pickforge/edge-shared";
+import { boundLeaseSeconds, trackAttempt } from "./attempt.ts";
+import { chatComplete, isProviderTimeout } from "./provider.ts";
 
 const requiredEnv = createRequiredEnv(Deno.env);
 const supabaseUrl = requiredEnv("SUPABASE_URL");
@@ -32,20 +34,31 @@ Deno.serve(async (req) => {
     });
   }
 
+  const attemptLeaseSeconds = boundLeaseSeconds(readPositiveIntegerEnv("ROUTER_ATTEMPT_LEASE_SECONDS", 30));
+  const attempt = trackAttempt((fn, args) => serviceSupabase.rpc(fn, args), attemptLeaseSeconds);
+  let providerTimedOut = false;
   const handler = createOperatorRouterHandler({
     supabase: createCallerSupabase(req),
-    serviceSupabase,
+    serviceSupabase: { from: (table) => serviceSupabase.from(table), rpc: attempt.rpc },
     getCreditBalance: (userId) => getCreditBalanceCents({ supabase: serviceSupabase, userId }),
     consumeRateLimit,
-    chatComplete,
+    chatComplete: async (options) => {
+      try {
+        return await chatComplete({ ...options, timeoutMs: attempt.providerTimeLeftMs() });
+      } catch (error) {
+        providerTimedOut = isProviderTimeout(error);
+        throw error;
+      }
+    },
     model: Deno.env.get("OPENAI_ROUTER_MODEL") ?? "gpt-5.4-mini",
     apiKey,
     baseUrl: Deno.env.get("OPENAI_BASE_URL") ?? "https://api.openai.com/v1",
     creditCostCents: readPositiveIntegerEnv("ROUTER_CREDIT_COST_CENTS", 2),
-    attemptLeaseSeconds: readPositiveIntegerEnv("ROUTER_ATTEMPT_LEASE_SECONDS", 30),
+    attemptLeaseSeconds,
   });
 
-  return withCors(handler(req));
+  const handled = await withCors(handler(req));
+  return attempt.finish(providerTimedOut ? respond(504, { error: "provider_timeout" }) : handled);
 });
 
 async function consumeRateLimit(userId: string): Promise<boolean> {
@@ -64,47 +77,6 @@ async function consumeRateLimit(userId: string): Promise<boolean> {
 
 function respond(status: number, body: unknown): Response {
   return jsonResponse(status, body, corsHeaders());
-}
-
-async function chatComplete({
-  model,
-  apiKey,
-  baseUrl,
-  systemPrompt,
-  userPrompt,
-}: {
-  model: string;
-  apiKey: string;
-  baseUrl: string;
-  systemPrompt: string;
-  userPrompt: string;
-}) {
-  const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0,
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`OpenAI chat completion failed with ${response.status}`);
-  }
-
-  const body = await response.json();
-  const text = body?.choices?.[0]?.message?.content;
-  const input = body?.usage?.prompt_tokens;
-  const output = body?.usage?.completion_tokens;
-  if (typeof text !== "string" || !Number.isSafeInteger(input) || !Number.isSafeInteger(output)) {
-    throw new Error("OpenAI chat completion returned an invalid response");
-  }
-
-  return { text, usage: { input, output } };
 }
 
 function readPositiveIntegerEnv(name: string, fallback: number): number {

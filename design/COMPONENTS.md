@@ -182,3 +182,22 @@ The 2 dp ember line at the top shows the fraction of time left. It replaces the 
 Always show the deadline in text. Keep the heading, question and optional details together.
 Place the marble action and secondary action directly below them. Allow scrolling on short screens.
 The caller supplies the bust, text, remaining fraction and callbacks.
+
+### 11.4 Page frame (Panteão only)
+
+Every full page has the same top, ground and reading width. Panteão keeps the widgets in `app/lib/theme/page_frame.dart` (`PageFrame`, `PageBar`, `PageTitle`, `SectionLabel`), because they use its fold layout and icons. Another app that needs this frame moves it to `pickforge_brand` first.
+
+| Part | Rule |
+| --- | --- |
+| Back | One round `48dp` control on `surface2`, floating alone at `10dp` from the edge. An arrow goes back. A × only closes a column that stands beside another page |
+| Title | GFS Didot `26` beside the back control, `22` at compact density, `20` from text scale `1.6`. It shrinks before a word breaks. The first page has no back control and its title starts at the `18dp` inset |
+| Actions | At most three `48dp` icons in one floating `surface2` pill at the end. The rest goes into the ⋯ menu |
+| Height | `64dp`, or `56dp` at compact density. Large text may grow it. Tabs go under it as `ForgeUnderlineTabs` |
+| Ground | `ground` when the page fills the screen. `surfaceNeutral` for a panel beside or over another page |
+| Width | At most `748dp`, centered, bar included. Pages with panes of their own take the window |
+| Section label | Geist `label` (`13/500`) in `muted`, sentence case, never capitals. A count stands at the end of the same line |
+| Rows | Things such as bots, notices and days lie on the ground. Settings sit in a rounded group |
+| Nothing to show | `ForgeNotice.empty` in the middle of the free space. In a page with other groups, one muted row in a group |
+| Failed | `ForgeNotice.error` with a direct retry at the top of the content, never together with an empty message |
+
+Conversations keep the bot in the middle of their top bar. Their floating controls stand at the same height as the ones here. Sheets, dialogs and full-screen viewers keep their own heads.

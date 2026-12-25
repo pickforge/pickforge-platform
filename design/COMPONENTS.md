@@ -193,7 +193,7 @@ Every full page has the same top, ground and reading width. Panteão keeps the w
 | Title | GFS Didot `26` beside the back control, `22` at compact density, `20` from text scale `1.6`. It shrinks before a word breaks. The first page has no back control and its title starts at the `18dp` inset |
 | Actions | At most three `48dp` icons in one floating `surface2` pill at the end. The rest goes into the ⋯ menu |
 | Height | `64dp`, or `56dp` at compact density. Large text may grow it. Tabs go under it as `ForgeUnderlineTabs` |
-| Ground | `ground` when the page fills the screen. `surface1` for a panel beside or over another page |
+| Ground | `ground` when the page fills the screen. `surfaceNeutral` for a panel beside or over another page |
 | Width | At most `748dp`, centered, bar included. Pages with panes of their own take the window |
 | Section label | Geist `label` (`13/500`) in `muted`, sentence case, never capitals. A count stands at the end of the same line |
 | Rows | Things such as bots, notices and days lie on the ground. Settings sit in a rounded group |

@@ -51,52 +51,73 @@ const TOKENS = {
   ".kt": [String.raw`"""[\s\S]*?"""`, DOUBLE, CHAR, COMMENT, LINE],
 };
 
+/** The end of a comment or of a string that starts at `from`. */
+function closing(text, from, mark) {
+  if (mark === "*/" || mark === "\n") {
+    const end = text.indexOf(mark, from + 2);
+    // A mark that never closes, such as a path with stars, is not a comment.
+    if (end < 0) return mark === "\n" ? text.length : from;
+    return mark === "\n" ? end : end + 2;
+  }
+  let end = from + 1;
+  while (end < text.length && text[end] !== mark && text[end] !== "\n") end += text[end] === "\\" ? 2 : 1;
+  return end + 1;
+}
+
+/** What starts at `at` outside a template: a comment, a string, or nothing. */
+function opening(text, at, last) {
+  const pair = text.slice(at, at + 2);
+  if (pair === "//") return { comment: true, mark: "\n" };
+  if (pair === "/*") return { comment: true, mark: "*/" };
+  if (text[at] === '"' || text[at] === "'") return { mark: text[at] };
+  // After one of these a slash starts a regular expression.
+  if (text[at] === "/" && /[(,=:[!&|?{};\n]|^$/.test(last)) return { mark: "/" };
+  return null;
+}
+
+const styleComment = (text, at) => (text.startsWith("/*", at) ? { comment: true, mark: "*/" } : null);
+
+/** The next comment, string or character: its text and what a later slash has to know. */
+function piece(text, at, stack, last) {
+  const inside = stack.at(-1) === "`";
+  const found = inside ? styleComment(text, at) : opening(text, at, last);
+  const end = found ? closing(text, at, found.mark) : at;
+  if (end === at) {
+    const part = text.slice(at, at + nest(text, at, stack, inside));
+    return { part, out: part, last: /\S|\n/.test(part[0]) ? part[0] : last };
+  }
+  const part = text.slice(at, end);
+  return found.comment ? { part, out: blank(part), last } : { part, out: part, last: "x" };
+}
+
 /** Blanks the comments of a script. Templates may hold CSS, so its comments go too. */
 function script(text) {
-  const out = [...text.matchAll(/[\s\S]/g)].map((match) => match[0]);
   const stack = [];
+  let out = "";
   let last = "";
-  let i = 0;
-  const hide = (mark, from) => {
-    const end = text.indexOf(mark, from + 2);
-    if (end < 0 && mark === "*/") return from + 2;
-    const to = end < 0 ? text.length : end + (mark === "*/" ? 2 : 0);
-    for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
-    return to;
-  };
-  const skip = (from, mark) => {
-    let k = from + 1;
-    for (; k < text.length && text[k] !== mark && text[k] !== "\n"; k++) if (text[k] === "\\") k++;
-    return k + 1;
-  };
-  while (i < text.length) {
-    const char = text[i];
-    const pair = text.slice(i, i + 2);
-    if (stack.at(-1) === "`") {
-      if (pair === "/*") i = hide("*/", i);
-      else if (pair === "${") {
-        stack.push("{");
-        i += 2;
-      } else {
-        if (char === "`") stack.pop();
-        i += char === "\\" ? 2 : 1;
-      }
-      continue;
-    }
-    if (pair === "//") i = hide("\n", i);
-    else if (pair === "/*") i = hide("*/", i);
-    // After one of these a slash starts a regular expression.
-    else if (char === "/" && /[(,=:[!&|?{};\n]|^$/.test(last)) i = skip(i, "/");
-    else if (char === '"' || char === "'") i = skip(i, char);
-    else {
-      if (char === "`") stack.push("`");
-      else if (char === "{" && stack.length) stack.push("{");
-      else if (char === "}" && stack.length) stack.pop();
-      i++;
-    }
-    if (!/[^\S\n]/.test(char)) last = char;
+  for (let at = 0; at < text.length; ) {
+    const next = piece(text, at, stack, last);
+    out += next.out;
+    last = next.last;
+    at += next.part.length;
   }
-  return out.join("");
+  return out;
+}
+
+/** Follows templates and the braces inside them. Returns how far to move. */
+function nest(text, at, stack, inside) {
+  const char = text[at];
+  if (inside) {
+    if (char === "\\") return 2;
+    if (char === "`") stack.pop();
+    if (!text.startsWith("${", at)) return 1;
+    stack.push("{");
+    return 2;
+  }
+  if (char === "`") stack.push("`");
+  else if (char === "{" && stack.length) stack.push("{");
+  else if (char === "}") stack.pop();
+  return 1;
 }
 
 /** Keeps the tags, the styles and the scripts of a page. Its prose holds no design values. */

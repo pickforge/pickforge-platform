@@ -51,6 +51,7 @@ Use the compact drawing at 24 px and in lists. Set `animate: false` for static p
 The Flutter pack `ForgeTheme.brasaEditorial()` opts into [Brasa editorial](./DESIGN-TOKENS.md#brasa-editorial-panteão-only).
 Use `ForgeBrasaEditorial.softFloat` on the composer.
 [Compact buttons and the full decision stage](./COMPONENTS.md#113-panteão-only) are explicit choices.
+Every full page uses the same [page frame](./COMPONENTS.md#114-page-frame-panteão-only).
 The interactive examples still show Pontilhado.
 
 ## Verification controls

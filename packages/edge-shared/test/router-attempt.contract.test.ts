@@ -295,16 +295,11 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
   /** The old function passes the claim RPCs through; the new one wraps them in `trackAttempt`. */
   function createRouter(tx: SQL, userId: string) {
     const service = createPostgresRouterClient(tx);
-    return (version: Version, chatComplete: ChatComplete) =>
-      createOperatorRouterHandler({
+    return async (version: Version, chatComplete: ChatComplete) => {
+      const attempt = trackAttempt((fn, args) => service.rpc(fn, args), 30);
+      const response = await createOperatorRouterHandler({
         supabase: { auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) } },
-        serviceSupabase:
-          version === "old"
-            ? service
-            : {
-                from: (table) => service.from(table),
-                rpc: trackAttempt((fn, args) => service.rpc(fn, args), 30).rpc,
-              },
+        serviceSupabase: version === "old" ? service : { from: (table) => service.from(table), rpc: attempt.rpc },
         getCreditBalance: async () => 100,
         consumeRateLimit: async () => true,
         chatComplete,
@@ -319,6 +314,8 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
           body: JSON.stringify({ commandText: "open project Billing" }),
         }),
       );
+      return version === "old" ? response : attempt.finish(response);
+    };
   }
 
   it.each<[Version, Version, "failure" | "success"]>([
@@ -379,7 +376,7 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
     }
   });
 
-  it("serves the new version before the migration, and finishes its claim if the migration lands mid-request", async () => {
+  it("refuses the new version before the migration, and lets the old version finish a claim when the migration lands mid-request", async () => {
     const migration = (name: string) =>
       Bun.file(new URL(`../../../supabase/migrations/${name}`, import.meta.url)).text();
     const claimMigration = await migration("20260722000000_router_attempt_claim.sql");
@@ -396,25 +393,33 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
         drop function public.router_attempt_fail(uuid, text, uuid);
       `);
       await tx.unsafe(claimMigration);
-      const userId = await createUser(tx, "reverse-deploy");
+      const userId = await createUser(tx, "deploy-order");
       await grantCredits(tx, userId, 100);
       const route = createRouter(tx, userId);
 
-      const failed = await route("new", async () => {
-        throw new Error("provider failed");
-      });
-      expect(failed.status).toBe(500);
+      let newProviderCalls = 0;
+      const routeNew = () =>
+        route("new", async () => {
+          newProviderCalls += 1;
+          return { text: "{}", usage: { input: 1, output: 1 } };
+        });
 
-      const migrated = await route("new", async () => {
+      const refused = await routeNew();
+      expect(refused.status).toBe(503);
+      expect(refused.headers.get("retry-after")).toBe("5");
+      expect(await tx.unsafe("select 1 from public.router_attempts where user_id = $1", [userId])).toHaveLength(0);
+
+      const migrated = await route("old", async () => {
         await tx.unsafe(tokenMigration);
         // The claim has no stored expiry, so the caller's lease still decides.
-        const other = await route("new", async () => {
-          throw new Error("must not be called");
-        });
-        expect(other.status).toBe(409);
+        expect((await routeNew()).status).toBe(409);
         return { text: "{}", usage: { input: 4, output: 6 } };
       });
       expect(migrated.status).toBe(200);
+      expect(newProviderCalls).toBe(0);
+      expect(
+        await tx.unsafe("select 1 from public.credit_ledger where user_id = $1 and kind = 'usage'", [userId]),
+      ).toHaveLength(1);
     });
   });
 });

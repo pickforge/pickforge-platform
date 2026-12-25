@@ -2,6 +2,7 @@ import { providerTimeoutMs } from "./provider.ts";
 
 const MIN_LEASE_SECONDS = 10;
 const MAX_LEASE_SECONDS = 120;
+const UNAVAILABLE_RETRY_SECONDS = 5;
 
 /** Keeps the provider timeout above zero and below the 150 s Edge Runtime idle limit. */
 export function boundLeaseSeconds(seconds: number): number {
@@ -18,29 +19,30 @@ type Rpc = <T>(fn: string, args?: Record<string, unknown>) => PromiseLike<RpcRes
 /**
  * Wraps the claim RPCs for one request. It claims with a token and sends it
  * again when the attempt completes or fails, so a late request cannot change a
- * newer claim, and measures the lease from before the claim was sent.
+ * newer claim, and measures the lease from before the claim was sent. Without
+ * the claim token migration it claims nothing and `finish` answers 503.
  */
 export function trackAttempt(callRpc: Rpc, leaseSeconds: number) {
-  let claimToken: string | undefined;
+  const claimToken = crypto.randomUUID();
   let claimSentAt = 0;
   let claimReceivedAt = 0;
   let retryAfterSeconds: number | undefined;
+  let unavailable = false;
 
   async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<RpcResult<T>> {
     if (fn === "router_attempt_claim") {
       claimSentAt = performance.now();
-      claimToken = crypto.randomUUID();
-      let result = await callRpc<T>(fn, { ...args, new_claim_token: claimToken });
-      if (result.error?.code === "PGRST202") {
-        // PostgREST does not know the overload: the claim token migration is not applied yet.
-        claimToken = undefined;
-        result = await callRpc<T>(fn, args);
-      }
+      const result = await callRpc<T>(fn, { ...args, new_claim_token: claimToken });
       claimReceivedAt = performance.now();
+      if (result.error?.code === "PGRST202") {
+        // The claim token migration is not applied, or PostgREST has not reloaded
+        // its schema. A claim without a token could be released by another caller.
+        unavailable = true;
+        retryAfterSeconds = UNAVAILABLE_RETRY_SECONDS;
+      }
       return result;
     }
-    // A claim made without a token can only be changed by the original RPCs.
-    const fencedArgs = claimToken === undefined ? args : { ...args, expected_claim_token: claimToken };
+    const fencedArgs = { ...args, expected_claim_token: claimToken };
     if (fn === "router_attempt_complete") {
       return callRpc(fn, fencedArgs);
     }
@@ -69,7 +71,19 @@ export function trackAttempt(callRpc: Rpc, leaseSeconds: number) {
     rpc,
     providerTimeLeftMs: () =>
       Math.floor(claimSentAt + providerTimeoutMs(leaseSeconds) - performance.now()),
-    /** Set only when the claim was not released, so an immediate retry would get 409. */
-    retryAfterSeconds: () => retryAfterSeconds,
+    /** Adds `Retry-After` when an immediate retry would fail, and answers 503 if no claim could be made. */
+    finish(handled: Response): Response {
+      const response = unavailable
+        ? new Response(JSON.stringify({ error: "hosted_routing_unavailable" }), {
+            status: 503,
+            headers: handled.headers,
+          })
+        : handled;
+      if (retryAfterSeconds !== undefined) {
+        response.headers.set("retry-after", String(retryAfterSeconds));
+        response.headers.set("access-control-expose-headers", "retry-after");
+      }
+      return response;
+    },
   };
 }

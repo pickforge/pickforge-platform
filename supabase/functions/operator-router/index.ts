@@ -58,13 +58,7 @@ Deno.serve(async (req) => {
   });
 
   const handled = await withCors(handler(req));
-  const response = providerTimedOut ? respond(504, { error: "provider_timeout" }) : handled;
-  const retryAfterSeconds = attempt.retryAfterSeconds();
-  if (retryAfterSeconds !== undefined) {
-    response.headers.set("retry-after", String(retryAfterSeconds));
-    response.headers.set("access-control-expose-headers", "retry-after");
-  }
-  return response;
+  return attempt.finish(providerTimedOut ? respond(504, { error: "provider_timeout" }) : handled);
 });
 
 async function consumeRateLimit(userId: string): Promise<boolean> {

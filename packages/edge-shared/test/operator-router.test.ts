@@ -15,6 +15,7 @@ const FUNCTION_PATH = "../../../supabase/functions/operator-router/index.ts";
 type RpcAnswer = { data: unknown; error: unknown };
 
 const rpcCalls: Array<{ fn: string; args: Record<string, unknown> }> = [];
+let claim: RpcAnswer;
 let release: RpcAnswer;
 let claimTakesMs: number;
 let clockSkewMs: number;
@@ -28,7 +29,7 @@ const fakeSupabase = {
     if (fn === "consume_router_rate_limit") return { data: true, error: null };
     if (fn === "router_attempt_claim") {
       clockSkewMs += claimTakesMs;
-      return { data: { outcome: "claimed" }, error: null };
+      return claim;
     }
     if (fn === "router_attempt_fail") return release;
     return { data: null, error: { message: `Unexpected rpc: ${fn}` } };
@@ -44,6 +45,7 @@ describe("operator-router function", () => {
 
   beforeEach(async () => {
     rpcCalls.length = 0;
+    claim = { data: { outcome: "claimed" }, error: null };
     release = { data: true, error: null };
     // Leaves the provider 200 ms of the default 25 seconds.
     claimTakesMs = 24_800;
@@ -124,6 +126,20 @@ describe("operator-router function", () => {
     expect(response.status).toBe(504);
     expect(response.headers.get("retry-after")).toBe("30");
     expect(response.headers.get("access-control-expose-headers")).toBe("retry-after");
+  });
+
+  it("answers 503 without claiming or calling the provider when the database has no claim tokens", async () => {
+    claim = { data: null, error: { code: "PGRST202", message: "Could not find the function" } };
+
+    const response = await route();
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ error: "hosted_routing_unavailable" });
+    expect(response.headers.get("retry-after")).toBe("5");
+    expect(response.headers.get("access-control-expose-headers")).toBe("retry-after");
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(providerCalls).toBe(0);
+    expect(rpcCalls.map((call) => call.fn)).toEqual(["consume_router_rate_limit", "router_attempt_claim"]);
   });
 
   it("closes the provider connection after an error answer", async () => {

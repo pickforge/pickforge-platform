@@ -12,7 +12,8 @@
 -- The claim also stores when it expires. Before, the lease of the caller that
 -- wanted the key decided whether the current claim was still valid.
 --
--- Safe for a rolling deploy: nothing is dropped, and the token has no default,
+-- Apply this before deploying the function that sends tokens: without these
+-- overloads it answers 503. Nothing is dropped, and the token has no default,
 -- so a call without it still resolves to the original signature.
 alter table public.router_attempts
   add column claim_token uuid,
@@ -233,3 +234,6 @@ grant execute on function public.router_attempt_complete(uuid, text, text, integ
 
 revoke execute on function public.router_attempt_fail(uuid, text, uuid) from public, anon, authenticated;
 grant execute on function public.router_attempt_fail(uuid, text, uuid) to service_role;
+
+-- The function answers 503 until PostgREST knows the overloads.
+notify pgrst, 'reload schema';

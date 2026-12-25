@@ -20,6 +20,7 @@ HTTP responses:
 - `409`: `attempt_in_progress` (another active claim owns this key; retry later).
 - `429`: `rate_limited`.
 - `4xx`: authentication or request boundary errors.
+- `503`: `hosted_routing_unavailable` from the hosted `operator-router` when the database does not have the claim token migration yet, or PostgREST has not loaded it (nothing is claimed or debited, and the provider is not called; retry after the seconds in `Retry-After`).
 - `504`: `provider_timeout` from the hosted `operator-router` (nothing is debited; retry with the same key).
 - `5xx`: server or provider failures.
 
@@ -76,7 +77,7 @@ Deno.serve(async (req) => {
 
 ## Prerequisites
 
-- Apply the platform Supabase migrations, including `20260712193633_checkout_deletion_lifecycle.sql`. Apply `20261225000000_router_attempt_claim_token.sql` before deploying `operator-router`.
+- Apply the platform Supabase migrations, including `20260712193633_checkout_deletion_lifecycle.sql`. Apply `20261225000000_router_attempt_claim_token.sql` before deploying `operator-router`: until then the new function answers `503`. The function deployed before it keeps working on the migrated database.
 - Use `SUPABASE_SERVICE_ROLE_KEY` only inside server-side Edge Functions.
 - Deploy app Edge Functions with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configured.
 

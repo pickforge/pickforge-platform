@@ -30,7 +30,7 @@ In Flutter, read `state` and `panel` from `ForgeTheme.of(context)`. A theme pack
 ### Restraint rules
 
 - Nothing bounces more than once.
-- Nothing loops except the text caret, the approval fuse line, visible busts, and visible large or active Lasca marks.
+- Nothing loops except the text caret, the open-ended ring while work runs, the approval fuse line, visible busts, and visible large or active Lasca marks.
 - Animate `transform` and `opacity` only. Stop offscreen loops (`IntersectionObserver` or visibility checks).
 - A single orange focus indicates activity or attention; never light two competing embers.
 - Reverse transitions cleanly from the current visible state when interrupted mid-flight (such as closing a panel or collapsing a row before it settles).

@@ -23,6 +23,10 @@ In Downloads, show a ring, percentage and transferred MB together. Cancel or Esc
 
 Let the selector and tab underline stretch toward the new choice. A second input redirects the indicator from its current position. Keep labels still and keyboard focus visible. With reduced motion, show the destination and feedback immediately without running decorative animations.
 
+## Waits, sheets and notices
+
+Open Ring, Sheet and Notice in the [Flutter gallery](../packages/flutter_brand/example). They replace stock spinners, stock sheets and private banners. Rules are in [COMPONENTS.md](./COMPONENTS.md#103-waits-sheets-and-notices-flutter).
+
 ## Flutter assistant characters
 
 Use `ForgeFennec` from `pickforge_brand` for an assistant inside a product. Keep the product mark on launchers and brand surfaces. Keep existing bust choices available where the product supports them.

@@ -390,6 +390,18 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     }
   });
+  testWidgets('The open ring turns, and stands still under reduced motion', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const ForgeProgressRing(label: 'Carregando')));
+    expect(tester.hasRunningAnimations, isTrue);
+    expect(find.bySemanticsLabel('Carregando'), findsOneWidget);
+    await tester.pumpWidget(
+      host(const ForgeProgressRing(label: 'Carregando'), reduced: true),
+    );
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
   testWidgets('Reduced motion swaps state and reveals the body immediately', (
     tester,
   ) async {
@@ -634,8 +646,13 @@ void main() {
     await tester.tap(find.text('Retry'));
     expect(retries, 1);
   });
-  for (final reduced in [false, true]) {
-    testWidgets('Panel restores focus after Escape, reduced=$reduced', (
+  for (final (name, show, reduced) in [
+    ('Panel', ForgePanel.show<void>, false),
+    ('Panel', ForgePanel.show<void>, true),
+    ('Sheet', ForgePanel.sheet<void>, false),
+    ('Sheet', ForgePanel.sheet<void>, true),
+  ]) {
+    testWidgets('$name restores focus after Escape, reduced=$reduced', (
       tester,
     ) async {
       final node = FocusNode();
@@ -647,7 +664,7 @@ void main() {
               label: 'Open',
               focusNode: node,
               autofocus: true,
-              onPressed: () => ForgePanel.show(
+              onPressed: () => show(
                 context,
                 builder: (context) => ForgeButton(
                   label: 'Back',
@@ -664,7 +681,7 @@ void main() {
       expect(node.hasFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 200));
       final y = tester.getCenter(find.text('Back')).dy;
       expect(node.hasFocus, isFalse);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -1066,7 +1083,7 @@ void main() {
     expect(find.text('ForgeButton'), findsOneWidget);
     await tester.tap(find.text('All components'));
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(17));
+    expect(find.byType(ListTile), findsNWidgets(20));
     await tester.ensureVisible(find.text('Expandable row'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Expandable row'));

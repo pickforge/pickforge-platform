@@ -392,43 +392,147 @@ class _Wave extends CustomPainter {
       (t, point, forward, on, off);
 }
 
-/// Determinate progress. A completed transfer draws a check over the center.
+/// One ring for every wait. With a [value] it shows how much is done, and a
+/// finished one draws a check. Without a [value] a short arc turns until the
+/// work ends. Under reduced motion the arc stands still, so say in words what
+/// is loading when the wait can be long.
 class ForgeProgressRing extends StatelessWidget {
-  const ForgeProgressRing({super.key, required this.value, this.child})
-    : assert(value >= 0 && value <= 1);
-  final double value;
+  const ForgeProgressRing({
+    super.key,
+    this.value,
+    this.size = 46,
+    this.label,
+    this.child,
+  }) : assert(value == null || (value >= 0 && value <= 1));
+
+  /// Null while nobody knows how much is left.
+  final double? value;
+
+  /// 46 for a transfer, 28 for a page or a section, 20 inside a row or button.
+  final double size;
+
+  /// What a screen reader hears. Leave null when visible text says it.
+  final String? label;
+
+  /// A small mark or action in the middle, such as cancel.
   final Widget? child;
+
+  double get _stroke => (size * 3 / 46).clamp(2, 3).toDouble();
+
+  Widget _line(BuildContext context) {
+    final track = ForgeTheme.of(context).group;
+    if (value == null) {
+      final arc = _Turning(stroke: _stroke, track: track);
+      return label == null
+          ? ExcludeSemantics(child: arc)
+          : Semantics(container: true, label: label, child: arc);
+    }
+    return CircularProgressIndicator(
+      value: value,
+      semanticsLabel: label,
+      strokeWidth: _stroke,
+      backgroundColor: track,
+      color: ForgeColors.marble,
+      constraints: const BoxConstraints(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final reduced = forgeReducedMotion(context);
     return SizedBox.square(
-      dimension: 46,
+      dimension: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Positioned.fill(
-            child: CircularProgressIndicator(
-              value: value,
-              strokeWidth: 3,
-              backgroundColor: ForgeTheme.of(context).surface2,
-              color: ForgeColors.marble,
-            ),
-          ),
-          if (value < 1 && child != null) child!,
+          Positioned.fill(child: _line(context)),
+          if (value != 1 && child != null) child!,
           if (value == 1)
             TweenAnimationBuilder<double>(
               key: ValueKey(reduced),
               tween: Tween(begin: reduced ? 1.0 : 0.0, end: 1.0),
               duration: forgeDuration(context, ForgeTheme.of(context).panel),
               curve: Curves.easeOutCubic,
-              builder: (_, t, _) =>
-                  CustomPaint(size: const Size.square(28), painter: _Check(t)),
+              builder: (_, t, _) => SizedBox.square(
+                dimension: size * 28 / 46,
+                child: FittedBox(
+                  child: CustomPaint(
+                    size: const Size.square(28),
+                    painter: _Check(t),
+                  ),
+                ),
+              ),
             ),
         ],
       ),
     );
   }
+}
+
+class _Turning extends StatefulWidget {
+  const _Turning({required this.stroke, required this.track});
+  final double stroke;
+  final Color track;
+  @override
+  State<_Turning> createState() => _TurningState();
+}
+
+class _TurningState extends State<_Turning>
+    with SingleTickerProviderStateMixin {
+  // One steady turn. A loop, not a transition, so it has no motion token.
+  late final turn = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (forgeReducedMotion(context)) {
+      turn.value = 0;
+    } else if (!turn.isAnimating) {
+      turn.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(painter: _Arc(turn, widget.stroke, widget.track)),
+  );
+}
+
+class _Arc extends CustomPainter {
+  _Arc(this.turn, this.stroke, this.track) : super(repaint: turn);
+  final Animation<double> turn;
+  final double stroke;
+  final Color track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = track;
+    canvas.drawOval(rect, line);
+    canvas.drawArc(
+      rect,
+      math.pi * (2 * turn.value - .5),
+      math.pi / 2,
+      false,
+      line..color = ForgeColors.marble,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Arc old) => old.stroke != stroke || old.track != track;
 }
 
 // The package does not require hosts to bundle Material Icons.

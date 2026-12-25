@@ -129,7 +129,19 @@ Canonical interaction rules approved on 2026-12-16 and demonstrated in [`CATALOG
 | **Copyable commands** | `surface2` pill (`22px` or `14px` radius), muted `$ ` prompt, `IBM Plex Mono` text, `marble` Copy pill | idle, copied (`ember` pill for `1400ms`), failed fallback notice | Keyboard-focusable Copy button + live status announcement |
 | **Portraits & Lasca** | Bayer 4x4 1-bit canvas (`8 fps`) for editorial surfaces; **living marble relief** (`relief`, `ForgeLivingStatue`) with normal-mapped forge bounce, 2.5D gaze catchlight, depth-sorted orbital ember arc, and `0 fps` idle caching for app lists (`46–56 dp`); solid Lasca `< 64px` | 6 bust states (`idle`, `thinking`, `writing`, `needs-you`, `error`, `sleeping`) plus one-shot completion beat, reduced-motion still | Decorative `aria-hidden="true"` when paired with text label; idle rows never tick; offscreen loops stop |
 
-### 10.3 Terminal and installer contract
+### 10.3 Waits, sheets and notices (Flutter)
+
+Use these instead of a stock spinner, a stock sheet or a private banner. The caller passes every string.
+
+| Component | Use | Motion | Reduced motion | Accessibility |
+| --- | --- | --- | --- | --- |
+| **ForgeProgressRing** | Every wait. With a `value` it fills and ends in a check. Without one, a quarter arc turns until the work ends. Sizes: `46` for a transfer, `28` for a page or a section, `20` inside a row or a button | One steady turn every `900ms`. The check draws with the theme's `panel` time | The arc stands still and the check appears at once | Pass `label` when no visible text says what is loading |
+| **ForgePanel.sheet** | A choice or a short form from the bottom edge. Same surface, corners and scrim as `ForgePanel.show`, at most `560dp` wide. Set `ownScroll` for a list | Rises with the theme's `panel` time and `--ease-forge`, leaves in `--duration-exit` with `--ease-exit` | Opens and closes at once | Drag, `Escape`, back and a tap outside close it. Focus returns to the control that opened it. Content stays above the keyboard |
+| **ForgeNotice** | `empty` centers a title, one next step and an action. `error` shows a red cross, the plain cause and Retry in the place of the content. `offline` stays muted, because it is not a failure | None. While `busy`, the ring takes the place of the cross | The ring stands still | The message is a live region. The button moves under long text |
+
+`ForgeRetry` stays for a failure inside a control that already has its own row.
+
+### 10.4 Terminal and installer contract
 
 - **Interactive install and first interactive launch:** render the studio Lasca beside the product name in plain text on narrow terminals, and beside the product name in ASCII art on wide terminals when it fits without wrapping or clipping. Fall back to a single legible line when columns are too narrow.
 - **Everyday commands:** stay compact with zero decorative banner.

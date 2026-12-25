@@ -1,5 +1,5 @@
 name: pickforge_brand
-version: 0.3.17
+version: 0.3.18
 description: Offline Pontilhado theme and controls for Pickforge Flutter apps.
 publish_to: none
 environment:

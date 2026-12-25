@@ -101,6 +101,8 @@ Required across web and apps:
 ## Panteão only
 
 Brasa editorial uses the Forge curve with 280 ms for state changes and 300 ms for panels.
+The owner chose these times on 2026-12-25, after a side by side video against the default 360 and 560 ms. Every Panteão screen uses them.
+A guard against accidental taps keeps its own time. Do not shorten it with the animation.
 The full decision stage keeps the 8 dp rise and fade. Its fuse tracks the supplied fraction directly.
 Under reduced motion, show the final state immediately. Keep the deadline and actions visible.
 Underline tabs retain their shared timing.

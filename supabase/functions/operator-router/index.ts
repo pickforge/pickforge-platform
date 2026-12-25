@@ -10,7 +10,8 @@ import {
   jsonResponse,
   withCors,
 } from "@pickforge/edge-shared";
-import { chatComplete, isProviderTimeout, providerTimeoutMs } from "./provider.ts";
+import { boundLeaseSeconds, trackAttempt } from "./attempt.ts";
+import { chatComplete, isProviderTimeout } from "./provider.ts";
 
 const requiredEnv = createRequiredEnv(Deno.env);
 const supabaseUrl = requiredEnv("SUPABASE_URL");
@@ -33,16 +34,17 @@ Deno.serve(async (req) => {
     });
   }
 
-  const attemptLeaseSeconds = readPositiveIntegerEnv("ROUTER_ATTEMPT_LEASE_SECONDS", 30);
+  const attemptLeaseSeconds = boundLeaseSeconds(readPositiveIntegerEnv("ROUTER_ATTEMPT_LEASE_SECONDS", 30));
+  const attempt = trackAttempt((fn, args) => serviceSupabase.rpc(fn, args), attemptLeaseSeconds);
   let providerTimedOut = false;
   const handler = createOperatorRouterHandler({
     supabase: createCallerSupabase(req),
-    serviceSupabase,
+    serviceSupabase: { from: (table) => serviceSupabase.from(table), rpc: attempt.rpc },
     getCreditBalance: (userId) => getCreditBalanceCents({ supabase: serviceSupabase, userId }),
     consumeRateLimit,
     chatComplete: async (options) => {
       try {
-        return await chatComplete({ ...options, timeoutMs: providerTimeoutMs(attemptLeaseSeconds) });
+        return await chatComplete({ ...options, timeoutMs: attempt.providerTimeLeftMs() });
       } catch (error) {
         providerTimedOut = isProviderTimeout(error);
         throw error;
@@ -55,8 +57,14 @@ Deno.serve(async (req) => {
     attemptLeaseSeconds,
   });
 
-  const response = await withCors(handler(req));
-  return providerTimedOut ? respond(504, { error: "provider_timeout" }) : response;
+  const handled = await withCors(handler(req));
+  const response = providerTimedOut ? respond(504, { error: "provider_timeout" }) : handled;
+  const retryAfterSeconds = attempt.retryAfterSeconds();
+  if (retryAfterSeconds !== undefined) {
+    response.headers.set("retry-after", String(retryAfterSeconds));
+    response.headers.set("access-control-expose-headers", "retry-after");
+  }
+  return response;
 });
 
 async function consumeRateLimit(userId: string): Promise<boolean> {

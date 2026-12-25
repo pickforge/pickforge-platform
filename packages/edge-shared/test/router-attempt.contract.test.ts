@@ -25,6 +25,7 @@ import {
   failRouteAttempt,
   findDebitedRouteResult,
 } from "../src/index.js";
+import { trackAttempt } from "../../../supabase/functions/operator-router/attempt.js";
 import { createPostgresRouterClient } from "./postgres-router-client.js";
 import {
   cleanupRouterFixtures,
@@ -281,6 +282,60 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
       );
       expect(ledgerRows).toHaveLength(1);
       expect(ledgerRows[0]).toMatchObject({ amount_cents: -2 });
+    } finally {
+      await cleanupRouterFixtures(db, { userIds: [userId] });
+    }
+  });
+
+  it("keeps a newer claim when the expired owner fails late", async () => {
+    const userId = crypto.randomUUID();
+    await insertAuthUser(db, { id: userId, email: `${uniqueId("late-failure")}@example.invalid` });
+    await grantCredits(db, userId, 100);
+
+    try {
+      const service = createPostgresRouterClient(db);
+      const createHandler = (chatComplete: () => Promise<{ text: string; usage: { input: number; output: number } }>) =>
+        createOperatorRouterHandler({
+          supabase: { auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) } },
+          serviceSupabase: {
+            from: (table) => service.from(table),
+            rpc: trackAttempt((fn, args) => service.rpc(fn, args), 30).rpc,
+          },
+          getCreditBalance: async () => 100,
+          consumeRateLimit: async () => true,
+          chatComplete,
+          model: "gpt-5.4-mini",
+          apiKey: "key",
+          baseUrl: "https://api.openai.com/v1",
+          creditCostCents: 2,
+        });
+      const request = () =>
+        new Request("https://edge.test", {
+          method: "POST",
+          headers: { Authorization: "Bearer token", "x-idempotency-key": "late-failure" },
+          body: JSON.stringify({ commandText: "open project Billing" }),
+        });
+
+      const firstCanFail = Promise.withResolvers<void>();
+      const firstCalled = Promise.withResolvers<void>();
+      const first = createHandler(async () => {
+        firstCalled.resolve();
+        await firstCanFail.promise;
+        throw new Error("provider failed");
+      })(request());
+      await firstCalled.promise;
+      await db.unsafe(
+        "update public.router_attempts set claimed_at = now() - interval '1 hour' where user_id = $1",
+        [userId],
+      );
+      const second = await createHandler(async () => {
+        firstCanFail.resolve();
+        await first;
+        return { text: "{}", usage: { input: 4, output: 6 } };
+      })(request());
+
+      expect((await first).status).toBe(500);
+      expect(second.status).toBe(200);
     } finally {
       await cleanupRouterFixtures(db, { userIds: [userId] });
     }

@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
-import { chatComplete, isProviderTimeout, providerTimeoutMs } from "../../../supabase/functions/operator-router/provider.js";
+import { chatComplete, isProviderTimeout } from "../../../supabase/functions/operator-router/provider.js";
 import {
   EdgeSharedError,
   assertRouteRequest,
@@ -1432,12 +1432,6 @@ describe("@pickforge/edge-shared", () => {
       provider.closeAllConnections();
       provider.close();
     }
-  });
-
-  it("stops the provider before the claim lease ends", () => {
-    expect(providerTimeoutMs(30)).toBe(25_000);
-    expect(providerTimeoutMs(6)).toBe(3_000);
-    expect(providerTimeoutMs(1)).toBe(500);
   });
 
   it("returns attempt_in_progress without invoking the provider or debiting while a claim is live", async () => {

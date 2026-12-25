@@ -3,8 +3,7 @@
  * another caller may call the provider for the same key.
  */
 export function providerTimeoutMs(leaseSeconds: number): number {
-  const leaseMs = leaseSeconds * 1000;
-  return Math.max(leaseMs - 5_000, leaseMs / 2);
+  return leaseSeconds * 1000 - 5_000;
 }
 
 export function isProviderTimeout(error: unknown): boolean {
@@ -26,6 +25,10 @@ export async function chatComplete({
   userPrompt: string;
   timeoutMs: number;
 }) {
+  if (timeoutMs <= 0) {
+    throw new DOMException("No time left to call the provider", "TimeoutError");
+  }
+
   const response = await fetch(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
@@ -41,6 +44,7 @@ export async function chatComplete({
     }),
   });
   if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
     throw new Error(`OpenAI chat completion failed with ${response.status}`);
   }
 

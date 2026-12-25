@@ -1,6 +1,6 @@
 begin;
 
-select plan(23);
+select plan(35);
 
 -- Only service_role can claim/complete/fail router attempts.
 select ok(
@@ -50,7 +50,7 @@ values (
 
 -- The first claim for a key durably owns provider invocation.
 select is(
-  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-1'),
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-1') - 'claim_token',
   jsonb_build_object('outcome', 'claimed'),
   'the first claim for an absent key is durably claimed'
 );
@@ -109,7 +109,7 @@ select is(
 select public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-2');
 select public.router_attempt_fail('00000000-0000-0000-0000-000000000401', 'router:attempt-2');
 select is(
-  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-2'),
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-2') - 'claim_token',
   jsonb_build_object('outcome', 'claimed'),
   'a failed attempt can be re-claimed immediately, without waiting out a lease'
 );
@@ -120,7 +120,7 @@ set claimed_at = now() - interval '1 hour'
 where user_id = '00000000-0000-0000-0000-000000000401'
   and idempotency_key = 'router:attempt-2';
 select is(
-  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-2', 30),
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:attempt-2', 30) - 'claim_token',
   jsonb_build_object('outcome', 'claimed'),
   'a claim past its lease is recoverable by a later caller'
 );
@@ -149,7 +149,7 @@ values (
   'router-attempt-claim-b@example.invalid', '{}'::jsonb, '{}'::jsonb, false, now(), now()
 );
 select is(
-  public.router_attempt_claim('00000000-0000-0000-0000-000000000402', 'router:attempt-1'),
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000402', 'router:attempt-1') - 'claim_token',
   jsonb_build_object('outcome', 'claimed'),
   'a different user can independently claim the same literal idempotency key'
 );
@@ -178,6 +178,99 @@ select throws_ok(
   '22023',
   'new_usage_input and new_usage_output must be non-negative integers',
   'complete rejects negative usage'
+);
+
+-- Each claim is fenced by its own token. An expired owner that wakes up late
+-- cannot release or complete the claim that replaced it.
+select ok(
+  not has_function_privilege('anon', 'public.router_attempt_complete(uuid, text, text, integer, integer, uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.router_attempt_complete(uuid, text, text, integer, integer, uuid)', 'execute'),
+  'clients cannot complete a fenced router attempt'
+);
+select ok(
+  has_function_privilege('service_role', 'public.router_attempt_complete(uuid, text, text, integer, integer, uuid)', 'execute'),
+  'service_role can complete a fenced router attempt'
+);
+select ok(
+  not has_function_privilege('anon', 'public.router_attempt_fail(uuid, text, uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.router_attempt_fail(uuid, text, uuid)', 'execute'),
+  'clients cannot fail a fenced router attempt'
+);
+select ok(
+  has_function_privilege('service_role', 'public.router_attempt_fail(uuid, text, uuid)', 'execute'),
+  'service_role can fail a fenced router attempt'
+);
+
+create temporary table claims as
+select 'first' as owner,
+  (public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:fenced') ->> 'claim_token')::uuid as token;
+update public.router_attempts
+set claimed_at = now() - interval '1 hour'
+where user_id = '00000000-0000-0000-0000-000000000401'
+  and idempotency_key = 'router:fenced';
+insert into claims
+select 'second',
+  (public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:fenced') ->> 'claim_token')::uuid;
+select ok(
+  (select count(distinct token) = 2 from claims),
+  'a reclaim gets a new token'
+);
+select is(
+  public.router_attempt_fail(
+    '00000000-0000-0000-0000-000000000401', 'router:fenced', (select token from claims where owner = 'first')
+  ),
+  false,
+  'an expired owner is told it released nothing'
+);
+select is(
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:fenced'),
+  jsonb_build_object('outcome', 'in_progress'),
+  'the newer claim survives the late failure'
+);
+select throws_ok(
+  $$select public.router_attempt_complete(
+    '00000000-0000-0000-0000-000000000401', 'router:fenced', 'late', 1, 1,
+    (select token from claims where owner = 'first')
+  )$$,
+  '55000',
+  'router attempt for user 00000000-0000-0000-0000-000000000401 and key router:fenced is not claimed by this caller',
+  'an expired owner cannot complete the newer claim'
+);
+
+-- During a rolling deploy the older function still fails without a token. The
+-- owner can complete as long as nobody has reclaimed the key.
+select public.router_attempt_fail('00000000-0000-0000-0000-000000000401', 'router:fenced');
+select is(
+  public.router_attempt_complete(
+    '00000000-0000-0000-0000-000000000401', 'router:fenced', 'answer', 4, 2,
+    (select token from claims where owner = 'second')
+  ) ->> 'proposal_json',
+  'answer',
+  'the owner completes its claim even after an unfenced release'
+);
+select is(
+  public.router_attempt_complete(
+    '00000000-0000-0000-0000-000000000401', 'router:fenced', 'late', 1, 1,
+    (select token from claims where owner = 'first')
+  ) ->> 'proposal_json',
+  'answer',
+  'a late completion returns the stored answer'
+);
+
+insert into claims
+select 'released',
+  (public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:released') ->> 'claim_token')::uuid;
+select is(
+  public.router_attempt_fail(
+    '00000000-0000-0000-0000-000000000401', 'router:released', (select token from claims where owner = 'released')
+  ),
+  true,
+  'the owner releases its own claim'
+);
+select is(
+  public.router_attempt_claim('00000000-0000-0000-0000-000000000401', 'router:released') ->> 'outcome',
+  'claimed',
+  'a fenced release allows an immediate reclaim'
 );
 
 select finish();

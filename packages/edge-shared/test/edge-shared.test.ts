@@ -1,4 +1,8 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
+import { chatComplete, isProviderTimeout, providerTimeoutMs } from "../../../supabase/functions/operator-router/provider.js";
 import {
   EdgeSharedError,
   assertRouteRequest,
@@ -1377,6 +1381,63 @@ describe("@pickforge/edge-shared", () => {
       "debit_credits",
     ]);
     expect(chatComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["never answers", false],
+    ["stalls after sending headers", true],
+  ])("stops a provider that %s, releases the claim and lets a retry succeed", async (_name, sendHeaders) => {
+    let calls = 0;
+    const provider = createServer((_req, res) => {
+      calls += 1;
+      if (calls > 1) {
+        res.end(JSON.stringify({
+          choices: [{ message: { content: "{}" } }],
+          usage: { prompt_tokens: 1, completion_tokens: 1 },
+        }));
+      } else if (sendHeaders) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.write("{");
+      }
+    }).listen(0, "127.0.0.1");
+    await once(provider, "listening");
+    const serviceSupabase = new FakeRouterServiceSupabase({ [USER_ID]: 100 });
+    const errors: unknown[] = [];
+    const handler = createOperatorRouterHandler({
+      supabase: new MemorySupabase(),
+      serviceSupabase,
+      consumeRateLimit: vi.fn(async () => true),
+      getCreditBalance: vi.fn(async () => 100),
+      chatComplete: (options) =>
+        chatComplete({ ...options, timeoutMs: 200 }).catch((error: unknown) => {
+          errors.push(error);
+          throw error;
+        }),
+      model: "gpt-5.4-mini",
+      apiKey: "key",
+      baseUrl: `http://127.0.0.1:${(provider.address() as AddressInfo).port}/v1`,
+      creditCostCents: 2,
+    });
+
+    try {
+      await expect(handler(routeRequest("open project Billing"))).resolves.toMatchObject({ status: 500 });
+      expect(errors.map(isProviderTimeout)).toEqual([true]);
+      expect(serviceSupabase.rpcCalls.map((call) => call.fn)).toEqual([
+        "router_attempt_claim",
+        "router_attempt_fail",
+      ]);
+      await expect(handler(routeRequest("open project Billing"))).resolves.toMatchObject({ status: 200 });
+      expect(serviceSupabase.rpcCalls.filter((call) => call.fn === "debit_credits")).toHaveLength(1);
+    } finally {
+      provider.closeAllConnections();
+      provider.close();
+    }
+  });
+
+  it("stops the provider before the claim lease ends", () => {
+    expect(providerTimeoutMs(30)).toBe(25_000);
+    expect(providerTimeoutMs(6)).toBe(3_000);
+    expect(providerTimeoutMs(1)).toBe(500);
   });
 
   it("returns attempt_in_progress without invoking the provider or debiting while a claim is live", async () => {

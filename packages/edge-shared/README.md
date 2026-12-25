@@ -20,6 +20,7 @@ HTTP responses:
 - `409`: `attempt_in_progress` (another active claim owns this key; retry later).
 - `429`: `rate_limited`.
 - `4xx`: authentication or request boundary errors.
+- `504`: `provider_timeout` from the hosted `operator-router` (the claim is released and nothing is debited; retry with the same key).
 - `5xx`: server or provider failures.
 
 ## Usage
@@ -79,7 +80,7 @@ Deno.serve(async (req) => {
 
 ## Hosted function environment
 
-- **`operator-router`:** Requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`. Optional variables: `OPENAI_ROUTER_MODEL` (default `gpt-5.4-mini`), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), and `ROUTER_CREDIT_COST_CENTS` (default `2`). It sets `verify_jwt = false` because `getUserFromRequest` verifies the bearer token inside the handler; the service-role client is used only for the debit RPC.
+- **`operator-router`:** Requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`. Optional variables: `OPENAI_ROUTER_MODEL` (default `gpt-5.4-mini`), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `ROUTER_CREDIT_COST_CENTS` (default `2`), and `ROUTER_ATTEMPT_LEASE_SECONDS` (default `30`; the provider call stops 5 seconds before the lease ends). It sets `verify_jwt = false` because `getUserFromRequest` verifies the bearer token inside the handler; the service-role client is used only for the debit RPC.
 - **`create-credit-checkout`:** Requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PACK_10`, `STRIPE_PRICE_PACK_25`, `STRIPE_PRICE_PACK_50`, `CHECKOUT_SUCCESS_URL`, and `CHECKOUT_CANCEL_URL`. Accepts `{ "pack": "p10" | "p25" | "p50" }`.
 - **`delete-account`:** Also requires `STRIPE_SECRET_KEY`. It fences checkout first, expires all collected registered and customer-scoped open Sessions, and runs a bounded registry discovery fixpoint. Once discovery stabilizes, a database finalizer acquires the same per-user advisory lock used by registration and reconciliation, rejects any unsafe row, and prevents later registrations from creating pending work. Stripe customers are deleted only after locked finalization; if stabilization or finalization fails, both Stripe customers and auth records stay intact and the endpoint returns a retryable `deletion_incomplete` error.
   - Requesting deletion is terminal: once fenced, checkout stays disabled and the endpoint is retry-only until all cleanup or refunds finish and auth deletion succeeds.

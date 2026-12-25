@@ -9,36 +9,116 @@ import { fileURLToPath } from "node:url";
 
 const brand = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HEX = String.raw`#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])`;
-const WEB = [".css", ".scss", ".svelte", ".astro", ".html", ".vue", ".ts", ".tsx", ".js", ".mjs", ".jsx"];
+const MARKUP = [".html", ".svelte", ".astro", ".vue"];
+const SCRIPT = [".ts", ".tsx", ".js", ".mjs", ".jsx"];
+const WEB = [".css", ".scss", ...MARKUP, ...SCRIPT];
 const DART = [".dart"];
 
-/** One regular expression per rule and language. Group 1, when present, is the value. */
+/** One regular expression per rule and language. Group 1 is the value. */
 export const RULES = [
-  { id: "raw-color", ext: DART, use: "a ForgeColors, ForgeStatus or theme color", find: /(?<![\w.])((?:Color\s*\(\s*0x[0-9a-fA-F]+\s*\))|(?:Color\.from\w+\s*\([^)]*\))|(?:(?:Cupertino)?Colors\.(?!transparent\b)\w+))/g },
-  // `#add {` is a selector, not a color.
-  { id: "raw-color", ext: WEB, use: "a --color-* token", find: new RegExp(String.raw`(?<=[:,(\s"'\x60=\[])(${HEX}(?!\s*[{>~+.:])|(?:rgb|hsl)a?\(\s*[\d.][^)]*\))`, "gi") },
-  { id: "raw-color", ext: [".rs"], use: "pickforge_ui_tokens::Colors", find: new RegExp(String.raw`((?:Rgb::new|from_rgb\w*)\s*\(\s*(?:0x)?[\da-f][^)]*\)|(?<=[\s"':])${HEX})`, "gi") },
-  { id: "raw-color", ext: [".kt", ".qml"], use: "the generated token file", find: new RegExp(String.raw`(\b0x[0-9a-f]{8}\b|(?<=["'])${HEX})`, "gi") },
+  { id: "raw-color", ext: DART, use: "a ForgeColors, ForgeStatus or theme color", find: /(?<![\w$])(Color\s*\(\s*0[xX][\da-fA-F_]+\s*,?\s*\)|Color\.from\w+\s*\([^)]*\)|(?:Cupertino)?Colors\.(?!transparent\b)\w+)/g },
+  // A value of a declaration. `a:hover #add {` ends in a brace, so it is a selector.
+  { id: "raw-color", ext: WEB, use: "a --color-* token", find: new RegExp(String.raw`(?<=:[^;{}"'\x60<>]{0,300})(?<![\w/])(${HEX})(?![^;{}"'\x60<>]{0,200}\{)`, "gi") },
+  // A quoted value, but not a link or a lookup by id.
+  { id: "raw-color", ext: WEB, use: "a --color-* token", find: new RegExp(String.raw`(?<=["'\x60])(?<!(?:href|id|for)=["'])(?<!(?:querySelector|querySelectorAll|closest|matches|\$)\(\s*["'\x60])(${HEX})(?=["'\x60])`, "gi") },
+  { id: "raw-color", ext: WEB, use: "a --color-* token", find: /(?<![\w-])((?:rgb|hsl)a?\(\s*[\d.][^)]*\))/gi },
+  { id: "raw-color", ext: [".rs"], use: "pickforge_ui_tokens::Colors", find: new RegExp(String.raw`(\bRgb::new\s*\(\s*(?:0x)?[\da-f][^)]*\)|\bfrom_rgb\w*\s*\(\s*(?:0x)?[\da-f][^)]*\)|(?<=[\s"':])${HEX})`, "gi") },
+  { id: "raw-color", ext: [".kt"], use: "the generated token file", find: new RegExp(String.raw`(\bColor\s*\(\s*0x[\da-f_]+[lu]*\s*\)|\b0x[\da-f]{8}(?=\.toInt\(\))|(?<=")${HEX}(?="))`, "gi") },
+  { id: "raw-color", ext: [".qml"], use: "the generated token file", find: new RegExp(String.raw`(?<=["'])(${HEX})(?=["'])`, "gi") },
   { id: "raw-font-size", ext: DART, use: "a ForgeAppScale role", find: /(?<!\w)fontSize\s*:\s*(\d[\d.]*)/g },
-  { id: "raw-font-size", ext: WEB, use: "a shared text class or role", find: /(?<![\w-])(font-size\s*:\s*[\d.]+[a-z%]+|font\s*:[^;{}]*?(?<![\w.])[\d.]+(?:px|rem|em|pt)\b)/gi },
-  { id: "stock-icon", ext: DART, use: "a Lasca or shared icon", find: /(?<![\w.])((?:Cupertino)?Icons\.\w+)/g },
-  { id: "stock-spinner", ext: DART, use: "ForgeProgressRing or ForgeProgress", find: /(?<![\w.])((?:Circular|Linear|Refresh)ProgressIndicator|CupertinoActivityIndicator)(?:\.adaptive)?\s*\(/g },
-  { id: "stock-sheet", ext: DART, use: "ForgePanel.sheet", find: /(?<![\w.])(show(?:Modal|Cupertino)\w*(?:Sheet|Popup))\s*[<(]/g },
+  // `/20px` is a line height.
+  { id: "raw-font-size", ext: WEB, use: "a shared text class or role", find: /(?<![\w-])(font-size\s*:\s*[\d.]+[a-z%]+|font\s*:[^;{}\n,]*?(?<![\w./])[\d.]+(?:px|rem|em|pt)\b)/gi },
+  { id: "raw-font-size", ext: [...SCRIPT, ...MARKUP], use: "a shared text class or role", find: /(?<!\w)(fontSize\s*:\s*["']?[\d.]+)/g },
+  { id: "stock-icon", ext: DART, use: "a Lasca or shared icon", find: /(?<![\w$])((?:Cupertino)?Icons\.\w+)/g },
+  { id: "stock-spinner", ext: DART, use: "ForgeProgressRing or ForgeProgress", find: /(?<![\w$])((?:Circular|Linear|Refresh)ProgressIndicator|CupertinoActivityIndicator)(?:\.\w+)?\s*\(/g },
+  { id: "stock-sheet", ext: DART, use: "ForgePanel.sheet", find: /(?<![\w$])(show(?:Modal|Cupertino)\w*(?:Sheet|Popup))\s*[<(]/g },
 ];
 
 const blank = (text) => text.replace(/[^\n]/g, " ");
 
-/** Blanks comments, and Dart strings too. Line numbers stay the same. */
+const DOUBLE = String.raw`"(?:\\.|[^"\\\n])*"`;
+const SINGLE = String.raw`'(?:\\.|[^'\\\n])*'`;
+const CHAR = String.raw`'(?:\\.|[^'\\\n])'`;
+const COMMENT = String.raw`/\*[\s\S]*?\*/`;
+const LINE = String.raw`(?<!https?:)//[^\n]*`;
+
+// Strings come first, so a comment mark inside one is not a comment.
+const TOKENS = {
+  ".css": [DOUBLE, SINGLE, COMMENT],
+  ".scss": [DOUBLE, SINGLE, COMMENT, LINE],
+  ".dart": [String.raw`r'''[\s\S]*?'''|r"""[\s\S]*?"""|r'[^'\n]*'|r"[^"\n]*"`, String.raw`'''(?:\\[\s\S]|(?!''')[^\\])*'''|"""(?:\\[\s\S]|(?!""")[^\\])*"""`, DOUBLE, SINGLE, COMMENT, LINE],
+  ".rs": [String.raw`r#+"[\s\S]*?"#+`, String.raw`"(?:\\[\s\S]|[^"\\])*"`, CHAR, COMMENT, LINE],
+  ".kt": [String.raw`"""[\s\S]*?"""`, DOUBLE, CHAR, COMMENT, LINE],
+};
+
+/** Blanks the comments of a script. Templates may hold CSS, so its comments go too. */
+function script(text) {
+  const out = [...text.matchAll(/[\s\S]/g)].map((match) => match[0]);
+  const stack = [];
+  let last = "";
+  let i = 0;
+  const hide = (mark, from) => {
+    const end = text.indexOf(mark, from + 2);
+    if (end < 0 && mark === "*/") return from + 2;
+    const to = end < 0 ? text.length : end + (mark === "*/" ? 2 : 0);
+    for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+    return to;
+  };
+  const skip = (from, mark) => {
+    let k = from + 1;
+    for (; k < text.length && text[k] !== mark && text[k] !== "\n"; k++) if (text[k] === "\\") k++;
+    return k + 1;
+  };
+  while (i < text.length) {
+    const char = text[i];
+    const pair = text.slice(i, i + 2);
+    if (stack.at(-1) === "`") {
+      if (pair === "/*") i = hide("*/", i);
+      else if (pair === "${") {
+        stack.push("{");
+        i += 2;
+      } else {
+        if (char === "`") stack.pop();
+        i += char === "\\" ? 2 : 1;
+      }
+      continue;
+    }
+    if (pair === "//") i = hide("\n", i);
+    else if (pair === "/*") i = hide("*/", i);
+    // After one of these a slash starts a regular expression.
+    else if (char === "/" && /[(,=:[!&|?{};\n]|^$/.test(last)) i = skip(i, "/");
+    else if (char === '"' || char === "'") i = skip(i, char);
+    else {
+      if (char === "`") stack.push("`");
+      else if (char === "{" && stack.length) stack.push("{");
+      else if (char === "}" && stack.length) stack.pop();
+      i++;
+    }
+    if (!/[^\S\n]/.test(char)) last = char;
+  }
+  return out.join("");
+}
+
+/** Keeps the tags, the styles and the scripts of a page. Its prose holds no design values. */
+function markup(text) {
+  let at = 0;
+  let out = "";
+  for (const match of text.matchAll(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|^---\n[\s\S]*?\n---|<\/?[a-z][^>]*>/gi)) {
+    out += blank(text.slice(at, match.index));
+    const part = match[0];
+    if (part.startsWith("<!--")) out += blank(part);
+    else if (match[1]?.toLowerCase() === "style") out += code(part, ".css");
+    else out += match[1] || part.startsWith("---") ? script(part) : part;
+    at = match.index + part.length;
+  }
+  return out + blank(text.slice(at));
+}
+
+/** Blanks comments, prose and Dart strings. Line numbers stay the same. */
 export function code(text, ext) {
-  if (ext === ".css") return text.replace(/\/\*[\s\S]*?\*\//g, blank);
-  const strings = ext === ".dart" ? String.raw`r?'''[\s\S]*?'''|r?"""[\s\S]*?"""|` : "";
-  const template = ext === ".rs" ? "" : String.raw`|\x60(?:\\[\s\S]|[^\\\x60])*\x60`;
-  // Strings come first in the source, so a `//` inside one is not a comment.
-  const token = new RegExp(String.raw`${strings}"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'${template}|<!--[\s\S]*?-->|/\*[\s\S]*?\*/|(?<!:)//[^\n]*`, "g");
-  return text.replace(token, (part) => {
-    if (/^(\/[/*]|<!--)/.test(part)) return blank(part);
-    return ext === ".dart" ? blank(part) : part.replace(/\/\*[\s\S]*?\*\//g, blank);
-  });
+  if (MARKUP.includes(ext)) return markup(text);
+  if (SCRIPT.includes(ext) || ext === ".qml") return script(text);
+  return text.replace(new RegExp(TOKENS[ext].join("|"), "g"), (part) => (/^\/[/*]/.test(part) || ext === ".dart" ? blank(part) : part));
 }
 
 const START = "/* pickforge tokens: start. Written by design-check --write. */";
@@ -60,7 +140,7 @@ export function tokenNames() {
   return new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
 }
 
-const normalize = (value) => value.toLowerCase().replace(/\s+/g, " ").replace(/\s*([(),:])\s*/g, "$1").trim();
+const normalize = (value) => value.toLowerCase().replace(/\s+/g, " ").replace(/\s*([(),:=])\s*/g, "$1").replace(/,\)/g, ")").trim();
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
 
 const READ = new Set([...DART, ...WEB, ".rs", ".kt", ".qml"]);
@@ -70,13 +150,26 @@ const MANIFESTS = new Set(["pubspec.yaml", "Cargo.toml", "package.json"]);
 const readable = (path) => (READ.has(extname(path)) || MANIFESTS.has(basename(path)) || path === "design-system.json") && !path.includes("\n");
 
 /** Every use of the platform repository has to be at the revision of this checker. */
-function pins(path, text, platform) {
+function pins(path, source, platform) {
+  const json = path.endsWith(".json");
+  const lines = source.split("\n").map((line) => (json ? line : line.replace(/(^|\s)#.*$/, "$1")));
+  const indent = (line) => line.search(/\S/);
   const found = [];
-  for (const match of text.matchAll(/pickforge-platform(?:\.git)?(?:#|[\s\S]{0,200}?\b(?:ref|rev)\s*[:=]\s*["']?)([0-9a-f]{7,40})\b/g)) {
-    if (match[1] !== platform) {
-      found.push({ rule: "old-pin", path, value: match[1], line: lineAt(text, match.index), use: `${platform.slice(0, 7)}, the revision in design-system.json` });
+  lines.forEach((line, at) => {
+    if (!/pickforge\/pickforge-platform(\.git)?\b/.test(line)) return;
+    let entry = line;
+    if (!json && !/\b(ref|rev)\b/.test(line)) {
+      // The keys of one entry sit beside each other, in any order.
+      const same = (index) => lines[index] !== undefined && indent(lines[index]) === indent(line) && !lines[index].trim().startsWith("[");
+      let from = at;
+      let to = at;
+      while (same(from - 1)) from--;
+      while (same(to + 1)) to++;
+      entry = lines.slice(from, to + 1).join("\n");
     }
-  }
+    const pin = entry.match(json ? /pickforge-platform(?:\.git)?#([\w.-]+)/ : /\b(?:ref|rev)\s*[:=]\s*["']?([\w.-]+)/)?.[1];
+    if (pin && pin !== platform) found.push({ rule: "old-pin", path, value: pin, line: at + 1, use: `${platform.slice(0, 7)}, the revision in design-system.json` });
+  });
   return found;
 }
 
@@ -97,7 +190,7 @@ export function scan(path, source, { platform, names, block }) {
     }
   }
   if (WEB.includes(ext)) {
-    for (const match of text.matchAll(/(?<![\w(-])(--[\w-]+)\s*:\s*([^;}\n]+)/g)) {
+    for (const match of text.matchAll(/(?<![\w(-])(--[\w-]+)["']?\s*[:=]\s*([^;}\n]+)/g)) {
       if (names.has(match[1])) found.push({ rule: "token-shadow", path, value: normalize(match[0]), line: lineAt(text, match.index), use: "the shared token file" });
     }
   }
@@ -126,35 +219,38 @@ export function readConfig(text) {
   return config;
 }
 
-/** Findings of one tree. `files` maps a path to a function that reads it. */
-export function findings(files, config, paths = config.paths) {
+/** The files of a tree that the configuration asks for. */
+export function claimed(files, config, paths = config.paths) {
   const wanted = paths.map(glob);
   const ignored = (config.ignore ?? []).map((entry) => glob(entry.path));
-  const context = { platform: config.platform, names: tokenNames(), block: tokenBlock() };
-  const result = [];
-  for (const [path, read] of files) {
-    if (path === "design-system.json" || ignored.some((pattern) => pattern.test(path))) continue;
-    if (!MANIFESTS.has(basename(path)) && !wanted.some((pattern) => pattern.test(path))) continue;
-    result.push(...scan(path, read(), context));
-  }
-  return result;
+  const keep = (path) => path !== "design-system.json" && !ignored.some((pattern) => pattern.test(path)) && (MANIFESTS.has(basename(path)) || wanted.some((pattern) => pattern.test(path)));
+  return new Map([...files].filter(([path]) => keep(path)));
 }
+
+/** Findings of one tree. `files` maps a path to a function that reads it. */
+export function findings(files, config) {
+  const context = { platform: config.platform, names: tokenNames(), block: tokenBlock() };
+  return [...files].flatMap(([path, read]) => scan(path, read(), context));
+}
+
+const family = (path) => (WEB.includes(extname(path)) ? "web" : extname(path));
 
 /** Pairs a file that is gone with a new one that kept most of its lines, so a move is not new drift. */
 export function moves(base, head) {
   const lines = (read) => new Set(read().split("\n").map((line) => line.trim()).filter((line) => line.length > 3));
-  const gone = [...base].filter(([path]) => !head.has(path)).map(([path, read]) => ({ path, lines: lines(read) }));
+  const only = (one, other) => [...one].filter(([path]) => !other.has(path)).map(([path, read]) => ({ path, lines: lines(read) }));
+  const added = only(head, base);
+  const pairs = only(base, head).flatMap((old) =>
+    added
+      .filter((item) => family(item.path) === family(old.path))
+      .map((item) => ({ from: old.path, to: item.path, share: [...item.lines].filter((line) => old.lines.has(line)).length / Math.max(item.lines.size, old.lines.size, 1) })),
+  );
   const moved = new Map();
-  for (const [path, read] of head) {
-    if (base.has(path) || !gone.length) continue;
-    const mine = lines(read);
-    let best = { share: 0.5 };
-    for (const old of gone) {
-      if (extname(old.path) !== extname(path)) continue;
-      const share = [...mine].filter((line) => old.lines.has(line)).length / Math.max(mine.size, old.lines.size, 1);
-      if (share > best.share) best = { share, path: old.path };
-    }
-    if (best.path) moved.set(best.path, path);
+  const taken = new Set();
+  for (const pair of pairs.filter((item) => item.share > 0.5).sort((a, b) => b.share - a.share)) {
+    if (moved.has(pair.from) || taken.has(pair.to)) continue;
+    moved.set(pair.from, pair.to);
+    taken.add(pair.to);
   }
   return moved;
 }
@@ -175,15 +271,17 @@ export function compare(baseFindings, headFindings, exceptions = [], moved = new
   for (const item of headFindings) {
     const reason = exceptions.find((entry) => entry.rule === item.rule && entry.path === item.path && entry.values.map(normalize).includes(item.value));
     if (reason) {
-      used.add(reason);
+      used.add(key(item));
       excused.push(item);
       continue;
     }
-    const count = left.get(key(item)) ?? 0;
+    // Moving the platform pin makes every other pin old, so those are never grandfathered.
+    const count = item.rule === "old-pin" ? 0 : left.get(key(item)) ?? 0;
     if (count > 0) left.set(key(item), count - 1);
     (count > 0 ? old : fresh).push(item);
   }
-  return { fresh, old, excused, unused: exceptions.filter((entry) => !used.has(entry)) };
+  const unused = exceptions.flatMap((entry) => entry.values.map((value) => ({ rule: entry.rule, path: entry.path, value: normalize(value) }))).filter((entry) => !used.has(key(entry)));
+  return { fresh, old, excused, unused };
 }
 
 const git = (root, ...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
@@ -195,7 +293,7 @@ function directory(root) {
     if (realpathSync(git(root, "rev-parse", "--show-toplevel").trim()) !== realpathSync(root)) throw new Error("not the top folder");
     paths = git(root, "ls-files", "-coz", "--exclude-standard").split("\0");
   } catch {
-    const skip = new Set([".git", "node_modules", "build", "dist", "target", ".dart_tool"]);
+    const skip = new Set([".git", "node_modules", "build", "dist", "target", "coverage", ".dart_tool", ".svelte-kit", ".next", ".nuxt", ".output", ".astro"]);
     paths = readdirSync(root, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join("/"))
@@ -204,12 +302,14 @@ function directory(root) {
   return new Map(paths.filter((path) => readable(path) && existsSync(join(root, path))).map((path) => [path, () => readFileSync(join(root, path), "utf8")]));
 }
 
-/** The files of a commit. Pass the merge base, or the parent on the main branch. */
+/** The files of the merge base, or of the parent on the compared branch itself. */
 function commit(root, ref) {
   let base = git(root, "merge-base", ref, "HEAD").trim();
-  // On the main branch the base is the commit itself. A clean tree is then compared with its parent.
-  if (base === git(root, "rev-parse", "HEAD").trim() && !git(root, "status", "--porcelain").trim()) {
+  if (git(root, "rev-parse", `${ref}^{commit}`).trim() === git(root, "rev-parse", "HEAD").trim()) {
     base = git(root, "rev-list", "--max-count=2", "--first-parent", "HEAD").trim().split("\n").at(-1);
+    if (base === git(root, "rev-parse", "HEAD").trim() && git(root, "rev-parse", "--is-shallow-repository").trim() === "true") {
+      throw new Error("the clone has no parent commit. Fetch a depth of 2 or pass --base-dir");
+    }
   }
   const paths = git(root, "ls-tree", "-rz", "--name-only", base).split("\0").filter(readable);
   // One process for every file. Each answer is a header line, the bytes and a line break.
@@ -258,16 +358,17 @@ export function run(args) {
     return 0;
   }
   if (options.list) {
-    for (const item of findings(head, config)) console.log(show(item));
+    for (const item of findings(claimed(head, config), config)) console.log(show(item));
     return 0;
   }
   const base = options.baseDir ? directory(resolve(options.baseDir)) : commit(root, options.base);
   // A change cannot leave the check by dropping a path from the configuration.
   const before = base.has("design-system.json") ? JSON.parse(base.get("design-system.json")()).paths : [];
   const paths = [...new Set([...config.paths, ...before])];
-  const result = compare(findings(base, config, paths), findings(head, config, paths), config.exceptions, moves(base, head));
+  const [old, now] = [claimed(base, config, paths), claimed(head, config, paths)];
+  const result = compare(findings(old, config), findings(now, config), config.exceptions, moves(old, now));
   for (const item of result.fresh) console.log(`NEW  ${show(item)}`);
-  for (const entry of result.unused) console.log(`UNUSED  ${entry.path}  ${entry.rule}  remove this exception from design-system.json`);
+  for (const entry of result.unused) console.log(`UNUSED  ${entry.path}  ${entry.rule}  ${entry.value}  remove this exception from design-system.json`);
   console.log(`design-check: ${result.fresh.length} new, ${result.old.length} old, ${result.excused.length} with a reason`);
   return result.fresh.length || result.unused.length ? 1 : 0;
 }

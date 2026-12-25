@@ -56,20 +56,55 @@ describe("design-check", () => {
     expect(check().out).toContain("1 new, 2 old");
   });
 
+  it("gives the old drift of a moved file to its closest copy", () => {
+    renameSync(join(root, "lib/a.dart"), join(root, "lib/b.dart"));
+    write("test/copy.dart", old);
+    write("lib/c.dart", `${old.split("\n").slice(1).join("\n")}final x = 1;\n`.replace("CircularProgressIndicator()", "0"));
+    expect(check().out).toContain("0 new, 2 old");
+  });
+
+  it("refuses a clone without a parent instead of passing", () => {
+    const clone = mkdtempSync(join(tmpdir(), "design-clone-"));
+    write("lib/a.dart", `${old}final e = Icons.close;\n`);
+    git("commit", "-qam", "drift");
+    git("branch", "-qf", "main");
+    execFileSync("git", ["clone", "-q", "--depth", "1", "--branch", "main", `file://${root}`, clone]);
+    const main = root;
+    root = clone;
+    expect(check()).toMatchObject({ code: 2, out: expect.stringContaining("depth of 2") });
+    root = main;
+    rmSync(clone, { recursive: true });
+  });
+
   it("keeps checking a path that left the configuration", () => {
     config({ paths: ["web/**"] });
     write("lib/a.dart", `${old}final e = showModalBottomSheet<void>(x);\n`);
     expect(check().out).toContain("stock-sheet");
   });
 
-  it("reads styles inside scripts, and skips comments, strings and selectors", () => {
-    write("web/a.ts", "// #ff0000\nconst u = 'https://x.dev/#add';\nconst s = `a { color: #ABCDEF; /* #111111 */ --color-ember: red }`;\n");
-    write("web/b.css", "#add { color: var(--color-ink) }\n.x { color: var(--color-ember) }\n");
-    write("lib/c.dart", "// Icons.close\nfinal a = 'fontSize: 12, Icons.add';\nfinal b = colors.length;\n");
+  it("finds values in the ways each language writes them", () => {
+    const cases: Record<string, [string, number]> = {
+      "lib/x.dart": ["final a = Color(\n  0xFFFF0000,\n);\nfinal b = ui.Color(0XFF_FF_00_00);\nfinal c = cupertino.CupertinoIcons.add;\nfinal d = [p.endsWith(r'\\'), TextStyle(fontSize: 19), 'z'];\nfinal e = CupertinoActivityIndicator.partiallyRevealed(progress: 1);\n", 5],
+      "web/x.css": ['.a::before { content: "/*"; }\n.b { color: #ff0000; font-size: 20px; }\n.c::before { content: "*/"; }\n', 2],
+      "web/x.ts": ["const s = `a { color: #ABCDEF; /* #111111 */ --color-ember: red }`;\nconst t = { fontSize: '19px', fill: \"#fff\" };\n", 4],
+      "web/x.svelte": ['<div style:--color-ember="red" style="color: #ff0000">Hi</div>\n<style>.a { font: 600 14px var(--font-sans) }</style>\n', 3],
+      "web/x.kt": ["val a = Color(0xFFFF0000L)\n", 1],
+    };
+    for (const [path, [text]] of Object.entries(cases)) write(path, text);
     const { out } = check();
-    expect(out).toContain("raw-color  #abcdef");
-    expect(out).toContain("token-shadow  --color-ember:red");
-    expect(out).toContain("2 new, 2 old");
+    for (const [path, [, count]] of Object.entries(cases)) {
+      expect([path, out.split("\n").filter((line) => line.startsWith(`NEW  ${path}`)).length]).toEqual([path, count]);
+    }
+  });
+
+  it("stays quiet on comments, prose, selectors, links and line heights", () => {
+    write("lib/x.dart", "// Icons.close\nfinal a = 'fontSize: 12, Icons.add';\nfinal b = colors.length;\nfinal c = switch (x) { 1:// Icons.close\n 2 };\n");
+    write("web/x.css", "#add { color: var(--color-ink) }\n  #feed div,\na:hover #fade { color: var(--color-ember) }\n.t { font: 500 var(--size)/20px var(--font-sans) }\n");
+    write("web/x.html", "<p>Order: #1234, don't stop</p><!-- #ff0000 --><a href=\"#fade\">It's #2026</a>\n");
+    write("web/x.ts", "// #ff0000\nconst u = 'https://x.dev/#add';\nconst s = `x ${a.replace(\"`\", \"\")}`;\n// #ff0000\nconst r = /[\"'`]/; // #ff0000\nconst q = root.querySelector(\"#add\");\nconst cfg = {\n  font: \"var(--font-mono)\",\n  width: \"240px\",\n};\n");
+    write("web/x.rs", "fn f<'a>(x: &str) { // Rgb::new(1, 2, 3) isn't used\n}\n");
+    write("web/x.kt", "const val FLAG = 0x00000001\n");
+    expect(check().out).toContain("0 new, 2 old");
   });
 
   it("wants a reason for an exception and reports one that no longer applies", () => {
@@ -81,6 +116,17 @@ describe("design-check", () => {
     expect(check()).toMatchObject({ code: 0, out: expect.stringContaining("1 with a reason") });
     write("lib/a.dart", old);
     expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("UNUSED") });
+  });
+
+  it("never forgives an old pin, also when only the platform moves", () => {
+    write("Cargo.toml", `# Tokens from pickforge/pickforge-platform\n[dependencies]\nother = { git = "https://github.com/x/y.git", rev = "${"c".repeat(40)}" }\ntokens = { rev = "${platform}", git = "https://github.com/pickforge/pickforge-platform.git" }\n`);
+    git("add", "-A");
+    git("commit", "-qm", "pin");
+    git("branch", "-qf", "main");
+    git("commit", "-qm", "next", "--allow-empty");
+    expect(check().code).toBe(0);
+    config({ platform: "b".repeat(40) });
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("NEW  Cargo.toml:4  old-pin") });
   });
 
   it("fails on a pin that is not the revision of the checker", () => {

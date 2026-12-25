@@ -2,6 +2,8 @@
 
 Compact, offline interactive reference in [`catalogue/index.html`](./catalogue/index.html). Open it directly in a browser. It loads only `tokens.css` and `catalogue/assets/` from this folder, with zero network requests.
 
+**On the shared standard**, with the checker in their gate, since 2026-12-25: Panteão and Brontes (its native viewer and Omarchy plugin still use the retired font). **Not yet:** Lalia, Talanton and pickforge.dev, which use older pins or copies and do not run the checker.
+
 ## Shared pilot example: Lalia Small model download
 
 Every stack implementation (Web, Flutter, Terminal, Native Rust/GTK) demonstrates the same flow:

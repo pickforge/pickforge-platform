@@ -35,6 +35,13 @@ New drift fails. Old drift is compared with the merge base by rule, file and val
 }
 ```
 
+A page that cannot load `@pickforge/brand`, such as an offline report, carries the tokens in a block. Add these two comments and run `tools/design-check.sh --write`. The check fails when the block is edited or belongs to another revision.
+
+```css
+/* pickforge tokens: start. Written by design-check --write. */
+/* pickforge tokens: end */
+```
+
 `--base REF` picks another branch to compare with. `--base-dir DIR` compares with a folder where CI has no history. `--list` prints everything found.
 An exception needs a reason, and one that matches nothing fails until it is removed.
 

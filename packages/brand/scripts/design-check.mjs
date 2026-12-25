@@ -3,7 +3,7 @@
 // New drift fails. Old drift is compared with the merge base and can only fall.
 // No dependencies and no network, so the same file runs on a laptop and in private CI.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -41,9 +41,22 @@ export function code(text, ext) {
   });
 }
 
+const START = "/* pickforge tokens: start. Written by design-check --write. */";
+const END = "/* pickforge tokens: end */";
+
+/** The app tokens as CSS, for a page that cannot load the package, such as an offline report. */
+export function tokenBlock() {
+  const css = readFileSync(join(brand, "../../design/tokens.css"), "utf8");
+  const root = css.match(/^:root \{[\s\S]*?\n\}/m)[0].replace(/\n\s*\/\*.*\*\//g, "").replace(/\n{2,}/g, "\n");
+  const still = css.match(/@media \(prefers-reduced-motion: reduce\)[\s\S]*$/)[0].replace(/,\s*\[data-surface="editorial"\]/, "").trim();
+  return `${START}\n${root}\n${still}\n${END}`;
+}
+
+const blocks = () => new RegExp(`${START.replace(/[.*/]/g, "\\$&")}[\\s\\S]*?${END.replace(/[.*/]/g, "\\$&")}`, "g");
+
 /** The names that only the shared token files may define. */
 export function tokenNames() {
-  const css = ["src/tokens.css"].map((file) => readFileSync(join(brand, file), "utf8")).join("\n");
+  const css = ["src/tokens.css", "../../design/tokens.css"].map((file) => readFileSync(join(brand, file), "utf8")).join("\n");
   return new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
 }
 
@@ -67,11 +80,16 @@ function pins(path, text, platform) {
   return found;
 }
 
-export function scan(path, source, { platform, names }) {
+export function scan(path, source, { platform, names, block }) {
   if (MANIFESTS.has(basename(path))) return pins(path, source, platform);
   const ext = extname(path);
-  const text = code(source, ext);
   const found = [];
+  // A generated block is the shared source, as long as it is the one of this revision.
+  const own = source.replace(/\r\n/g, "\n").replace(blocks(), (part, index) => {
+    if (part !== block) found.push({ rule: "stale-tokens", path, value: "token block", line: lineAt(source, index), use: "design-check --write" });
+    return blank(part);
+  });
+  const text = code(own, ext);
   for (const rule of RULES) {
     if (!rule.ext.includes(ext)) continue;
     for (const match of text.matchAll(rule.find)) {
@@ -112,7 +130,7 @@ export function readConfig(text) {
 export function findings(files, config, paths = config.paths) {
   const wanted = paths.map(glob);
   const ignored = (config.ignore ?? []).map((entry) => glob(entry.path));
-  const context = { platform: config.platform, names: tokenNames() };
+  const context = { platform: config.platform, names: tokenNames(), block: tokenBlock() };
   const result = [];
   for (const [path, read] of files) {
     if (path === "design-system.json" || ignored.some((pattern) => pattern.test(path))) continue;
@@ -210,12 +228,13 @@ function commit(root, ref) {
 }
 
 function parse(args) {
-  const options = { root: process.cwd(), base: "origin/main", baseDir: null, list: false };
+  const options = { root: process.cwd(), base: "origin/main", baseDir: null, list: false, write: false };
   const names = { "--root": "root", "--base": "base", "--base-dir": "baseDir" };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--list") options.list = true;
+    else if (args[i] === "--write") options.write = true;
     else if (names[args[i]] && args[i + 1]) options[names[args[i]]] = args[++i];
-    else throw new Error("usage: design-check [--root DIR] [--base REF | --base-dir DIR] [--list]");
+    else throw new Error("usage: design-check [--root DIR] [--base REF | --base-dir DIR] [--list | --write]");
   }
   return options;
 }
@@ -227,6 +246,17 @@ export function run(args) {
   const root = resolve(options.root);
   const config = readConfig(readFileSync(join(root, "design-system.json"), "utf8"));
   const head = directory(root);
+  if (options.write) {
+    for (const [path, read] of head) {
+      const before = read();
+      const after = before.replace(blocks(), tokenBlock());
+      if (after !== before) {
+        writeFileSync(join(root, path), after);
+        console.log(`wrote ${path}`);
+      }
+    }
+    return 0;
+  }
   if (options.list) {
     for (const item of findings(head, config)) console.log(show(item));
     return 0;

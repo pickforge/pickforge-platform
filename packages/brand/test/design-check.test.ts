@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -88,6 +88,17 @@ describe("design-check", () => {
     expect(check().out).toContain("old-pin");
     write("pubspec.yaml", `  git:\n    url: https://github.com/pickforge/pickforge-platform.git\n    ref: ${platform}\n`);
     expect(check().code).toBe(0);
+  });
+
+  it("fills a token block, trusts it and fails when someone edits it", () => {
+    write("web/page.ts", "export const css = `/* pickforge tokens: start. Written by design-check --write. */\n/* pickforge tokens: end */\n.x { color: var(--color-ink) }`;\n");
+    expect(check().out).toContain("stale-tokens");
+    expect(check("--write").out).toContain("wrote web/page.ts");
+    expect(check().code).toBe(0);
+    const filled = readFileSync(join(root, "web/page.ts"), "utf8");
+    expect(filled).toContain("--color-done: #5db8a6;");
+    write("web/page.ts", filled.replace("#5db8a6", "#5db8a7"));
+    expect(check().out).toContain("stale-tokens");
   });
 
   it("compares with the parent on the main branch and with a folder when there is no history", () => {

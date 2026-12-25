@@ -11,7 +11,6 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: () => fakeSupabase }));
 
 // Not a static import: the function needs the Deno global, which tsc does not know.
 const FUNCTION_PATH = "../../../supabase/functions/operator-router/index.ts";
-const CLAIM_TOKEN = "11111111-1111-4111-8111-111111111111";
 
 type RpcAnswer = { data: unknown; error: unknown };
 
@@ -29,7 +28,7 @@ const fakeSupabase = {
     if (fn === "consume_router_rate_limit") return { data: true, error: null };
     if (fn === "router_attempt_claim") {
       clockSkewMs += claimTakesMs;
-      return { data: { outcome: "claimed", claim_token: CLAIM_TOKEN }, error: null };
+      return { data: { outcome: "claimed" }, error: null };
     }
     if (fn === "router_attempt_fail") return release;
     return { data: null, error: { message: `Unexpected rpc: ${fn}` } };
@@ -99,9 +98,11 @@ describe("operator-router function", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
     expect(response.headers.has("retry-after")).toBe(false);
     expect(providerCalls).toBe(1);
+    const claimToken = rpcCalls.find((call) => call.fn === "router_attempt_claim")?.args.new_claim_token;
+    expect(claimToken).toEqual(expect.any(String));
     expect(rpcCalls.at(-1)).toMatchObject({
       fn: "router_attempt_fail",
-      args: { expected_claim_token: CLAIM_TOKEN },
+      args: { expected_claim_token: claimToken },
     });
   });
 

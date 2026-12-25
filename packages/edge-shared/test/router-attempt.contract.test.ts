@@ -5,8 +5,9 @@
 // and the full `createOperatorRouterHandler` composition built from them,
 // against the REAL durable `router_attempt_claim` / `router_attempt_complete`
 // / `router_attempt_fail` SQL functions in
-// supabase/migrations/20260722000000_router_attempt_claim.sql, running on a
-// local Supabase Postgres. The claim/complete/fail decision lives entirely
+// supabase/migrations/20260722000000_router_attempt_claim.sql and
+// 20261225000000_router_attempt_claim_token.sql, running on a local Supabase
+// Postgres. The claim/complete/fail decision lives entirely
 // behind the `SupabaseClientLike` boundary — this file never reimplements
 // that policy, it only asserts on outcomes, including genuine concurrent
 // races between independently committing Postgres transactions.
@@ -141,7 +142,8 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
 
       await claimRouteAttempt({ supabase: client, userId, idempotencyKey: key, leaseSeconds: 30 });
       await tx.unsafe(
-        `update public.router_attempts set claimed_at = now() - interval '1 hour'
+        `update public.router_attempts
+         set claimed_at = now() - interval '1 hour', claim_expires_at = now() - interval '1 hour'
          where user_id = $1 and idempotency_key = $2`,
         [userId, key],
       );
@@ -287,57 +289,132 @@ describe.skipIf(sql === null)("@pickforge/edge-shared router attempt claim contr
     }
   });
 
-  it("keeps a newer claim when the expired owner fails late", async () => {
+  type Version = "old" | "new";
+  type ChatComplete = () => Promise<{ text: string; usage: { input: number; output: number } }>;
+
+  /** The old function passes the claim RPCs through; the new one wraps them in `trackAttempt`. */
+  function createRouter(tx: SQL, userId: string) {
+    const service = createPostgresRouterClient(tx);
+    return (version: Version, chatComplete: ChatComplete) =>
+      createOperatorRouterHandler({
+        supabase: { auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) } },
+        serviceSupabase:
+          version === "old"
+            ? service
+            : {
+                from: (table) => service.from(table),
+                rpc: trackAttempt((fn, args) => service.rpc(fn, args), 30).rpc,
+              },
+        getCreditBalance: async () => 100,
+        consumeRateLimit: async () => true,
+        chatComplete,
+        model: "gpt-5.4-mini",
+        apiKey: "key",
+        baseUrl: "https://api.openai.com/v1",
+        creditCostCents: 2,
+      })(
+        new Request("https://edge.test", {
+          method: "POST",
+          headers: { Authorization: "Bearer token", "x-idempotency-key": "rolling-deploy" },
+          body: JSON.stringify({ commandText: "open project Billing" }),
+        }),
+      );
+  }
+
+  it.each<[Version, Version, "failure" | "success"]>([
+    ["new", "new", "failure"],
+    ["new", "new", "success"],
+    ["old", "new", "failure"],
+    ["old", "new", "success"],
+    ["new", "old", "failure"],
+    ["new", "old", "success"],
+  ])("an expired claim of the %s version cannot change a newer claim of the %s version (late %s)", async (first, second, late) => {
     const userId = crypto.randomUUID();
-    await insertAuthUser(db, { id: userId, email: `${uniqueId("late-failure")}@example.invalid` });
+    await insertAuthUser(db, { id: userId, email: `${uniqueId("late-owner")}@example.invalid` });
     await grantCredits(db, userId, 100);
 
     try {
-      const service = createPostgresRouterClient(db);
-      const createHandler = (chatComplete: () => Promise<{ text: string; usage: { input: number; output: number } }>) =>
-        createOperatorRouterHandler({
-          supabase: { auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) } },
-          serviceSupabase: {
-            from: (table) => service.from(table),
-            rpc: trackAttempt((fn, args) => service.rpc(fn, args), 30).rpc,
-          },
-          getCreditBalance: async () => 100,
-          consumeRateLimit: async () => true,
-          chatComplete,
-          model: "gpt-5.4-mini",
-          apiKey: "key",
-          baseUrl: "https://api.openai.com/v1",
-          creditCostCents: 2,
-        });
-      const request = () =>
-        new Request("https://edge.test", {
-          method: "POST",
-          headers: { Authorization: "Bearer token", "x-idempotency-key": "late-failure" },
-          body: JSON.stringify({ commandText: "open project Billing" }),
-        });
-
-      const firstCanFail = Promise.withResolvers<void>();
+      const route = createRouter(db, userId);
+      const firstCanFinish = Promise.withResolvers<void>();
       const firstCalled = Promise.withResolvers<void>();
-      const first = createHandler(async () => {
+      const firstResponse = route(first, async () => {
         firstCalled.resolve();
-        await firstCanFail.promise;
-        throw new Error("provider failed");
-      })(request());
+        await firstCanFinish.promise;
+        if (late === "failure") throw new Error("provider failed");
+        return { text: "{\"from\":\"first\"}", usage: { input: 1, output: 1 } };
+      });
       await firstCalled.promise;
       await db.unsafe(
-        "update public.router_attempts set claimed_at = now() - interval '1 hour' where user_id = $1",
+        `update public.router_attempts
+         set claimed_at = now() - interval '1 hour', claim_expires_at = now() - interval '1 hour'
+         where user_id = $1`,
         [userId],
       );
-      const second = await createHandler(async () => {
-        firstCanFail.resolve();
-        await first;
-        return { text: "{}", usage: { input: 4, output: 6 } };
-      })(request());
 
-      expect((await first).status).toBe(500);
-      expect(second.status).toBe(200);
+      let thirdProviderCalls = 0;
+      let thirdStatus: number | undefined;
+      const secondResponse = await route(second, async () => {
+        firstCanFinish.resolve();
+        await firstResponse;
+        const third = await route(second, async () => {
+          thirdProviderCalls += 1;
+          return { text: "{\"from\":\"third\"}", usage: { input: 3, output: 3 } };
+        });
+        thirdStatus = third.status;
+        return { text: "{\"from\":\"second\"}", usage: { input: 2, output: 2 } };
+      });
+
+      expect((await firstResponse).status).toBe(500);
+      expect(thirdStatus).toBe(409);
+      expect(thirdProviderCalls).toBe(0);
+      expect(secondResponse.status).toBe(200);
+      const ledgerRows = await db.unsafe(
+        "select metadata ->> 'proposalJson' as proposal from public.credit_ledger where user_id = $1 and kind = 'usage'",
+        [userId],
+      );
+      expect(ledgerRows).toHaveLength(1);
+      expect(ledgerRows[0]).toMatchObject({ proposal: "{\"from\":\"second\"}" });
     } finally {
       await cleanupRouterFixtures(db, { userIds: [userId] });
     }
+  });
+
+  it("serves the new version before the migration, and finishes its claim if the migration lands mid-request", async () => {
+    const migration = (name: string) =>
+      Bun.file(new URL(`../../../supabase/migrations/${name}`, import.meta.url)).text();
+    const claimMigration = await migration("20260722000000_router_attempt_claim.sql");
+    const tokenMigration = await migration("20261225000000_router_attempt_claim_token.sql");
+
+    await withRollback(db, async (tx) => {
+      await tx.unsafe(`
+        drop table public.router_attempts;
+        drop function public.router_attempt_claim(uuid, text, integer);
+        drop function public.router_attempt_claim(uuid, text, integer, uuid);
+        drop function public.router_attempt_complete(uuid, text, text, integer, integer);
+        drop function public.router_attempt_complete(uuid, text, text, integer, integer, uuid);
+        drop function public.router_attempt_fail(uuid, text);
+        drop function public.router_attempt_fail(uuid, text, uuid);
+      `);
+      await tx.unsafe(claimMigration);
+      const userId = await createUser(tx, "reverse-deploy");
+      await grantCredits(tx, userId, 100);
+      const route = createRouter(tx, userId);
+
+      const failed = await route("new", async () => {
+        throw new Error("provider failed");
+      });
+      expect(failed.status).toBe(500);
+
+      const migrated = await route("new", async () => {
+        await tx.unsafe(tokenMigration);
+        // The claim has no stored expiry, so the caller's lease still decides.
+        const other = await route("new", async () => {
+          throw new Error("must not be called");
+        });
+        expect(other.status).toBe(409);
+        return { text: "{}", usage: { input: 4, output: 6 } };
+      });
+      expect(migrated.status).toBe(200);
+    });
   });
 });

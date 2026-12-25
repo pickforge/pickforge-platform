@@ -16,12 +16,12 @@ interface RpcResult<T> {
 type Rpc = <T>(fn: string, args?: Record<string, unknown>) => PromiseLike<RpcResult<T>>;
 
 /**
- * Wraps the claim RPCs for one request. It sends the claim token back when the
- * attempt completes or fails, so a late request cannot change a newer claim,
- * and measures the lease from before the claim was sent.
+ * Wraps the claim RPCs for one request. It claims with a token and sends it
+ * again when the attempt completes or fails, so a late request cannot change a
+ * newer claim, and measures the lease from before the claim was sent.
  */
 export function trackAttempt(callRpc: Rpc, leaseSeconds: number) {
-  let claimToken: unknown;
+  let claimToken: string | undefined;
   let claimSentAt = 0;
   let claimReceivedAt = 0;
   let retryAfterSeconds: number | undefined;
@@ -29,12 +29,17 @@ export function trackAttempt(callRpc: Rpc, leaseSeconds: number) {
   async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<RpcResult<T>> {
     if (fn === "router_attempt_claim") {
       claimSentAt = performance.now();
-      const result = await callRpc<T>(fn, args);
+      claimToken = crypto.randomUUID();
+      let result = await callRpc<T>(fn, { ...args, new_claim_token: claimToken });
+      if (result.error?.code === "PGRST202") {
+        // PostgREST does not know the overload: the claim token migration is not applied yet.
+        claimToken = undefined;
+        result = await callRpc<T>(fn, args);
+      }
       claimReceivedAt = performance.now();
-      claimToken = (result.data as { claim_token?: unknown } | null)?.claim_token;
       return result;
     }
-    // Without the claim token migration there is no token, and the original RPCs apply.
+    // A claim made without a token can only be changed by the original RPCs.
     const fencedArgs = claimToken === undefined ? args : { ...args, expected_claim_token: claimToken };
     if (fn === "router_attempt_complete") {
       return callRpc(fn, fencedArgs);

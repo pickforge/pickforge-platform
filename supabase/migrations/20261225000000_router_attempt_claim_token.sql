@@ -4,20 +4,25 @@
 -- `router_attempt_complete` then changed the second caller's claim, because
 -- both matched on status alone.
 --
--- Every claim now gets its own token. The new `complete` and `fail` overloads
--- require it and only act on that claim.
+-- Each RPC gets an overload with a claim token chosen by the caller. Completing
+-- or releasing a claim now requires the token it was made with. The original
+-- signatures keep working for the deployed function: they pass a null token, so
+-- they only act on claims made without one.
 --
--- Safe for a rolling deploy: `router_attempt_claim` keeps its signature and
--- only adds a field to its answer, and the overloads without a token are not
--- changed, so the deployed function keeps working before, during and after the
--- new one ships. The overloads take the token without a default, so a call
--- without it still resolves to the original functions.
-alter table public.router_attempts add column claim_token uuid;
+-- The claim also stores when it expires. Before, the lease of the caller that
+-- wanted the key decided whether the current claim was still valid.
+--
+-- Safe for a rolling deploy: nothing is dropped, and the token has no default,
+-- so a call without it still resolves to the original signature.
+alter table public.router_attempts
+  add column claim_token uuid,
+  add column claim_expires_at timestamptz;
 
-create or replace function public.router_attempt_claim(
+create function public.router_attempt_claim(
   target_user uuid,
   idem_key text,
-  lease_seconds integer default 30
+  lease_seconds integer,
+  new_claim_token uuid
 )
 returns jsonb
 language plpgsql
@@ -26,7 +31,7 @@ set search_path = public
 as $$
 declare
   current_row public.router_attempts%rowtype;
-  new_token uuid := gen_random_uuid();
+  new_expires_at timestamptz;
 begin
   if idem_key is null or btrim(idem_key) = '' then
     raise exception 'idem_key must be a non-empty string'
@@ -38,13 +43,15 @@ begin
       using errcode = '22023';
   end if;
 
-  insert into public.router_attempts (user_id, idempotency_key, status, claimed_at, claim_token)
-  values (target_user, idem_key, 'claimed', now(), new_token)
+  new_expires_at := now() + make_interval(secs => lease_seconds);
+
+  insert into public.router_attempts (user_id, idempotency_key, status, claimed_at, claim_token, claim_expires_at)
+  values (target_user, idem_key, 'claimed', now(), new_claim_token, new_expires_at)
   on conflict (user_id, idempotency_key) do nothing
   returning * into current_row;
 
   if found then
-    return jsonb_build_object('outcome', 'claimed', 'claim_token', new_token);
+    return jsonb_build_object('outcome', 'claimed');
   end if;
 
   -- Lost the insert race (or a prior attempt already exists): lock the row
@@ -65,13 +72,19 @@ begin
     );
   end if;
 
+  -- Claims made before this migration have no stored expiry, so the lease of
+  -- this caller decides, as it did then.
   if current_row.status = 'failed'
-    or current_row.claimed_at <= now() - make_interval(secs => lease_seconds)
+    or coalesce(
+      current_row.claim_expires_at,
+      current_row.claimed_at + make_interval(secs => lease_seconds)
+    ) <= now()
   then
     update public.router_attempts
     set status = 'claimed',
         claimed_at = now(),
-        claim_token = new_token,
+        claim_token = new_claim_token,
+        claim_expires_at = new_expires_at,
         proposal_json = null,
         usage_input = null,
         usage_output = null,
@@ -79,16 +92,13 @@ begin
     where user_id = target_user
       and idempotency_key = idem_key;
 
-    return jsonb_build_object('outcome', 'claimed', 'claim_token', new_token);
+    return jsonb_build_object('outcome', 'claimed');
   end if;
 
   return jsonb_build_object('outcome', 'in_progress');
 end;
 $$;
 
--- Same contract as the overload without a token, but only for the caller's own
--- claim. A matching token on a `failed` row is still accepted: nobody has
--- reclaimed the key, so the release came from an older function without a token.
 create function public.router_attempt_complete(
   target_user uuid,
   idem_key text,
@@ -123,8 +133,8 @@ begin
       completed_at = now()
   where user_id = target_user
     and idempotency_key = idem_key
-    and claim_token = expected_claim_token
-    and status in ('claimed', 'failed')
+    and claim_token is not distinct from expected_claim_token
+    and status = 'claimed'
   returning * into current_row;
 
   if not found then
@@ -149,7 +159,7 @@ begin
 end;
 $$;
 
--- Releases only the caller's own claim. Returns whether it was released.
+-- Returns whether the caller's claim was released.
 create function public.router_attempt_fail(
   target_user uuid,
   idem_key text,
@@ -165,12 +175,58 @@ begin
   set status = 'failed'
   where user_id = target_user
     and idempotency_key = idem_key
-    and claim_token = expected_claim_token
+    and claim_token is not distinct from expected_claim_token
     and status = 'claimed';
 
   return found;
 end;
 $$;
+
+-- The original signatures, for callers that do not send a token.
+create or replace function public.router_attempt_claim(
+  target_user uuid,
+  idem_key text,
+  lease_seconds integer default 30
+)
+returns jsonb
+language sql
+security invoker
+set search_path = public
+as $$
+  select public.router_attempt_claim(target_user, idem_key, lease_seconds, null::uuid);
+$$;
+
+create or replace function public.router_attempt_complete(
+  target_user uuid,
+  idem_key text,
+  new_proposal_json text,
+  new_usage_input integer,
+  new_usage_output integer
+)
+returns jsonb
+language sql
+security invoker
+set search_path = public
+as $$
+  select public.router_attempt_complete(
+    target_user, idem_key, new_proposal_json, new_usage_input, new_usage_output, null::uuid
+  );
+$$;
+
+create or replace function public.router_attempt_fail(
+  target_user uuid,
+  idem_key text
+)
+returns void
+language sql
+security invoker
+set search_path = public
+as $$
+  select public.router_attempt_fail(target_user, idem_key, null::uuid);
+$$;
+
+revoke execute on function public.router_attempt_claim(uuid, text, integer, uuid) from public, anon, authenticated;
+grant execute on function public.router_attempt_claim(uuid, text, integer, uuid) to service_role;
 
 revoke execute on function public.router_attempt_complete(uuid, text, text, integer, integer, uuid) from public, anon, authenticated;
 grant execute on function public.router_attempt_complete(uuid, text, text, integer, integer, uuid) to service_role;

@@ -41,11 +41,14 @@ mod tests {
         assert_eq!(
             (
                 DurationsMs::PRESS,
+                DurationsMs::EXIT,
                 DurationsMs::STATE,
                 DurationsMs::PANEL,
-                DurationsMs::MEDIA
+                DurationsMs::COMPACT,
+                DurationsMs::MEDIA,
+                DurationsMs::COPY_FEEDBACK
             ),
-            (190.0, 360.0, 560.0, 460.0)
+            (190.0, 140.0, 360.0, 560.0, 220.0, 460.0, 1400.0)
         );
     }
 

@@ -51,14 +51,15 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
   /// Apply to uppercase text. TextStyle does not change the caller's casing.
   static const sectionLabel = ForgeAppScale.sectionLabel;
   static const code = ForgeAppScale.code;
-  static TextStyle _title(double size, double height) => TextStyle(
-    fontFamily: 'GFS Didot',
-    package: _package,
-    fontSize: size,
-    height: height,
-    color: ForgeColors.ink,
-    fontWeight: FontWeight.w400,
-  );
+
+  /// Long text people read, such as chat messages. Touch platforms get the
+  /// larger size. The system text scale still applies on top.
+  static TextStyle reading(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => ForgeAppScale.readingDesktop,
+    _ => ForgeAppScale.reading,
+  };
   ThemeData get data {
     final colors = ColorScheme.dark(
       primary: ForgeColors.marble,
@@ -95,19 +96,17 @@ class ForgeTheme extends ThemeExtension<ForgeTheme> {
     );
     return base.copyWith(
       textTheme: base.textTheme.copyWith(
-        headlineLarge: _title(28, 1.08),
-        headlineMedium: _title(26, 1.1),
-        titleLarge: _title(21, 1.12),
-        titleMedium: base.textTheme.titleMedium!.copyWith(
-          fontSize: 15,
-          height: 1.3,
-          fontWeight: FontWeight.w500,
+        headlineLarge: ForgeAppScale.screenTitle.copyWith(
+          color: ForgeColors.ink,
         ),
-        bodyMedium: base.textTheme.bodyMedium!.copyWith(
-          fontSize: 15,
-          height: 1.45,
-          color: ForgeColors.body,
+        headlineMedium: ForgeAppScale.approvalTitle.copyWith(
+          color: ForgeColors.ink,
         ),
+        titleLarge: ForgeAppScale.headerTitle.copyWith(color: ForgeColors.ink),
+        titleMedium: base.textTheme.titleMedium!.merge(ForgeAppScale.rowTitle),
+        bodyMedium: base.textTheme.bodyMedium!
+            .merge(ForgeAppScale.body)
+            .copyWith(color: ForgeColors.body),
         labelLarge: label.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
         labelMedium: label,
         labelSmall: stateLabel,

@@ -1,6 +1,6 @@
-<!-- Generated from packages/brand/tokens/design-tokens.v3.json (v3.4.0). Run `node scripts/sync-design-tokens.mjs --write` after editing the JSON source. -->
+<!-- Generated from packages/brand/tokens/design-tokens.v3.json (v3.5.0). Run `node scripts/sync-design-tokens.mjs --write` after editing the JSON source. -->
 
-# Design Tokens (v3.4.0)
+# Design Tokens (v3.5.0)
 
 Single source of truth for Pickforge v3 ("Marble and Ember") visual values, reconciled with [pickforge.dev](https://pickforge.dev/) on 2026-12-16.
 
@@ -77,6 +77,25 @@ The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot i
 | `--tracking-display` | `-0.012em` | Display headlines (GFS Didot) |
 | `--tracking-section` (`--tracking-widest`) | `0.08em` | Uppercase Geist section labels (11px web, 11sp app) |
 
+### App text roles
+
+Pick a role by name and never type a size. A line height above 10 is in sp, otherwise it multiplies the size. `reading` is for long text people read, such as chat messages. Everything inside that text sizes itself from it. The system text scale applies on top of every role.
+
+| Role | Face | Size / line height |
+| --- | --- | --- |
+| `screenTitle` | GFS Didot 400 | 28 / 1.08 |
+| `approvalTitle` | GFS Didot 400 | 26 / 1.1 |
+| `headerTitle` | GFS Didot 400 | 21 / 1.12 |
+| `reading` | Geist 400 | 17 / 24; desktop 15 / 21.3 |
+| `body` | Geist 400 | 15 / 1.45 |
+| `rowTitle` | Geist 500 | 15 / 1.3 |
+| `preview` | Geist 400 | 13 / 1.4 |
+| `command` | IBM Plex Mono 400 | 13 / 1.45 |
+| `label` | Geist 500 | 13 / 1.35 |
+| `value` | Geist 400 | 14 / 1.3 |
+| `stateLabel` | Geist 400 | 12 / 1.3 |
+| `sectionLabel` | Geist 500 | 11 / 1.3 |
+
 ## 3. Shape and radii tokens
 
 | Token | Value | Role |
@@ -139,9 +158,12 @@ Do not put ember box-shadow glows on buttons or cards. The ember speaks through 
 | Token | Value | Role |
 | --- | --- | --- |
 | `--ease-forge` | `cubic-bezier(0.28, 0.76, 0.24, 1)` | All UI entrances, state transitions, and movement |
-| `--duration-press` | `190ms` | Button and control press feedback in apps |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Surfaces on the way out |
+| `--duration-press` | `190ms` | Button and control press feedback, one value in every app |
+| `--duration-exit` | `140ms` | Menus, sheets and notices on the way out, with ease-exit |
 | `--duration-state` | `360ms` | Color, pill selection and state transitions in apps |
 | `--duration-panel` | `560ms` | Message bubbles, panels, row focus, selector indicator in apps |
+| `--duration-compact` | `220ms` | Panels in the compact desktop density |
 | `--duration-media` | `460ms` | Image unfold inside bubbles and click pulse ripple |
 | `--duration-reveal` | `720ms` | Site scroll reveal entrances only |
 | `--duration-hero` | `820ms` | Site portrait entrance only |
@@ -224,9 +246,12 @@ The stage bust measures 150 dp. Use the Forge curve for state (280 ms) and panel
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   --ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --duration-press: 190ms;
+  --duration-exit: 140ms;
   --duration-state: 360ms;
   --duration-panel: 560ms;
+  --duration-compact: 220ms;
   --duration-media: 460ms;
   --duration-reveal: 720ms;
   --duration-hero: 820ms;

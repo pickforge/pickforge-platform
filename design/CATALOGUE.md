@@ -48,6 +48,10 @@ Use the compact drawing at 24 px and in lists. Set `animate: false` for static p
 - **Status and lights**: the five status colors on an icon and a word, beside characters that wear the same hues as light.
 - **Status, empty state, portraits, and Lasca (`v3.4.2`)**: all 6 bust states (`idle`, `thinking`, `writing`, `needs-you`, `error`, `sleeping`) in both **living marble relief** (`relief`, `0 fps` idle, normal-mapped forge bounce, gaze catchlight, and orbital ember arc) and `8 fps` stepped 1-bit dither, plus the `8 fps` dithered Lasca, pausing offscreen and freezing under reduced motion.
 
+## Screen atlas
+
+Panteão keeps a picture of every screen, state and movement, drawn from its real widgets, and its tests fail when one is missing. The helper and its guide live in the app for now. When a second Flutter app needs it, move the helper here and let both apps use that one. Do not copy it.
+
 ## Panteão only
 
 The Flutter pack `ForgeTheme.brasaEditorial()` opts into [Brasa editorial](./DESIGN-TOKENS.md#brasa-editorial-panteão-only).

@@ -1,4 +1,4 @@
-// Generated from design-tokens.v3.json v3.5.0 by tool/sync_tokens.dart.
+// Generated from design-tokens.v3.json v3.6.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 
 abstract final class ForgeColors {
@@ -17,7 +17,10 @@ abstract final class ForgeColors {
   static const onMarble = Color(0xFF0A0A0B);
   static const ember = Color(0xFFFF7A1A);
   static const onEmber = Color(0xFF0A0A0B);
-  static const error = Color(0xFFF2777A);
+  static const error = Color(0xFFF3787B);
+  static const done = Color(0xFF5DB8A6);
+  static const link = Color(0xFF6AA8FF);
+  static const model = Color(0xFFA78CFA);
   static const scrim = Color(0xA30A0A0B);
 }
 
@@ -142,6 +145,28 @@ abstract final class ForgeAppScale {
     fontFeatures: [FontFeature.tabularFigures()],
     letterSpacing: 11 * 0.08,
   );
+}
+
+/// What a small icon or a short word means. Never a fill or a card edge, and
+/// never the light of a character, which is `ForgeTheme.accent`.
+enum ForgeStatus {
+  /// Done or allowed.
+  done(ForgeColors.done),
+
+  /// Waiting on the person.
+  waiting(ForgeColors.ember),
+
+  /// Failed or blocked.
+  failed(ForgeColors.error),
+
+  /// Link or source.
+  link(ForgeColors.link),
+
+  /// AI model.
+  model(ForgeColors.model);
+
+  const ForgeStatus(this.color);
+  final Color color;
 }
 
 abstract final class ForgeAccents {

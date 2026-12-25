@@ -76,10 +76,10 @@ void writeAppScale(StringBuffer out, Map typography) {
 }
 
 String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.5.0')
-    throw FormatException('Expected Pontilhado 3.5.0');
+  if (data['version'] != '3.6.0')
+    throw FormatException('Expected Pontilhado 3.6.0');
   final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.5.0 by tool/sync_tokens.dart.
+    '''// Generated from design-tokens.v3.json v3.6.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 ''',
   );
@@ -97,6 +97,25 @@ import 'package:flutter/widgets.dart';
   });
   writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
   writeAppScale(out, data['typography']);
+  final roles = (data['statusRoles'] as Map).entries.where(
+    (role) => role.value['meaning'] != null,
+  );
+  out.writeln('''
+
+/// What a small icon or a short word means. Never a fill or a card edge, and
+/// never the light of a character, which is `ForgeTheme.accent`.
+enum ForgeStatus {''');
+  for (final role in roles) {
+    if (role.key != roles.first.key) out.writeln();
+    out.writeln('  /// ${role.value['meaning']}.');
+    final end = role.key == roles.last.key ? ';' : ',';
+    out.writeln('  ${role.key}(ForgeColors.${role.value['foreground']})$end');
+  }
+  out.writeln('''
+
+  const ForgeStatus(this.color);
+  final Color color;
+}''');
   group('Accents', {
     for (final a in data['botAccents']) a['id']: color(a['hex']),
   });

@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "pickforge-ui-tokens"
-version = "0.2.2"
+version = "0.2.3"
 
 [[package]]
 name = "pin-project-lite"

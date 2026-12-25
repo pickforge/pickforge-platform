@@ -288,7 +288,7 @@ const STYLES = `
   .tick { color: var(--pf-text-low, #bdb6b1); }
   .status { min-height: 20px; }
   .notes { background: transparent; color: var(--pf-text-body, #dfdcdd); font: 400 13px/1.5 var(--pf-font-sans, system-ui); margin: var(--pf-space-lg, 16px) 0 0; max-height: min(180px, 28vh); overflow: auto; white-space: pre-wrap; }
-  .error { color: var(--pf-ember, #ff7a1a); font-size: 13px; margin: var(--pf-space-lg, 16px) 0 0; }
+  .error { color: var(--pf-error, #f3787b); font-size: 13px; margin: var(--pf-space-lg, 16px) 0 0; }
   .progress-wrap { display: grid; gap: var(--pf-space-sm, 8px); margin-top: var(--pf-space-lg, 16px); }
   .progress-wrap span { color: var(--pf-text-low, #bdb6b1); font: 400 12px var(--pf-font-sans, system-ui); font-variant-numeric: tabular-nums; }
   progress { accent-color: var(--pf-marble, #e9e6df); height: 3px; width: 100%; }

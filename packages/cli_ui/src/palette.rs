@@ -1,10 +1,12 @@
-//! Marble and Ember (v3.5.0) terminal palette and environment detection.
+//! Marble and Ember (v3.6.0) terminal palette and environment detection.
 //!
-//! All colors match `tokens/design-tokens.v3.json` v3.5.0:
+//! All colors match `tokens/design-tokens.v3.json` v3.6.0:
 //! - ember:  #FF7A1A
 //! - marble: #E9E6DF
 //! - muted:  #BDB6B1 (warm sand)
 //! - ink:    #F2F2F3
+//! - done:   #5DB8A6
+//! - error:  #F3787B
 
 use std::env;
 use std::ffi::OsStr;
@@ -15,11 +17,15 @@ pub const EMBER_RGB: (u8, u8, u8) = (255, 122, 26);
 pub const MARBLE_RGB: (u8, u8, u8) = (233, 230, 223);
 pub const MUTED_RGB: (u8, u8, u8) = (189, 182, 177);
 pub const INK_RGB: (u8, u8, u8) = (242, 242, 243);
+pub const DONE_RGB: (u8, u8, u8) = (93, 184, 166);
+pub const ERROR_RGB: (u8, u8, u8) = (243, 120, 123);
 
 const ANSI_EMBER: &str = "\x1b[1;38;2;255;122;26m";
 const ANSI_MARBLE: &str = "\x1b[38;2;233;230;223m";
 const ANSI_MUTED: &str = "\x1b[38;2;189;182;177m";
 const ANSI_INK: &str = "\x1b[38;2;242;242;243m";
+const ANSI_DONE: &str = "\x1b[38;2;93;184;166m";
+const ANSI_ERROR: &str = "\x1b[1;38;2;243;120;123m";
 const ANSI_RESET: &str = "\x1b[0m";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -139,10 +145,18 @@ impl Palette {
         self.paint(ANSI_INK, text)
     }
 
+    pub fn done(self, text: &str) -> String {
+        self.paint(ANSI_DONE, text)
+    }
+
+    pub fn error(self, text: &str) -> String {
+        self.paint(ANSI_ERROR, text)
+    }
+
     pub fn status_label(self, label: &str) -> String {
         match label {
-            "FAIL" | "ERROR" => self.ember(label),
-            "PASS" | "OK" => self.marble(label),
+            "FAIL" | "ERROR" => self.error(label),
+            "PASS" | "OK" => self.done(label),
             "WARN" | "UNVERIFIED" | "SKIP" => self.muted(label),
             _ => label.to_owned(),
         }

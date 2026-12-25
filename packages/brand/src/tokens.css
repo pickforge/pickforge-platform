@@ -20,10 +20,13 @@
   --pf-hairline: rgba(255, 255, 255, 0.1);
   --pf-hairline-strong: rgba(255, 255, 255, 0.14);
   --pf-item-fill: rgba(255, 255, 255, 0.03);
-  --pf-connected: #3dd68c;
+  --pf-done: #5db8a6;
+  --pf-link: #6aa8ff;
+  --pf-model: #a78cfa;
+  --pf-connected: var(--pf-done);
   --pf-warning: #f2b53a;
-  --pf-error: #f2777a;
-  --pf-info: #7aa2ff;
+  --pf-error: #f3787b;
+  --pf-info: var(--pf-link);
   --pf-ember-glow: rgba(255, 122, 26, 0.28);
   --pf-winctl-close-hover: color-mix(in srgb, var(--pf-error) 80%, black 12%);
   --pf-glow-ember-soft: 0 0 30px -8px rgba(255, 122, 26, 0.25);
@@ -138,6 +141,9 @@
   --color-ember: var(--pf-ember);
   --color-on-ember: var(--pf-on-ember);
   --color-error: var(--pf-error);
+  --color-done: var(--pf-done);
+  --color-link: var(--pf-link);
+  --color-model: var(--pf-model);
   --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
   --font-display: var(--pf-font-display);
   --font-mono: var(--pf-font-mono);

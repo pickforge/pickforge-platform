@@ -22,7 +22,7 @@ mod tests {
         assert!(json.contains(&format!("\"version\": \"{TOKENS_VERSION}\"")));
         for hex in [
             "#0A0A0B", "#222225", "#352C29", "#353538", "#47403E", "#47423F", "#51423B", "#DFDCDD",
-            "#BDB6B1", "#E9E6DF", "#FF7A1A", "#F2777A",
+            "#BDB6B1", "#E9E6DF", "#FF7A1A", "#F3787B", "#5DB8A6", "#6AA8FF", "#A78CFA",
         ] {
             assert!(json.contains(hex), "missing {hex}");
         }
@@ -37,7 +37,10 @@ mod tests {
         assert_eq!(Colors::BODY.as_u32(), 0xDFDCDD);
         assert_eq!(Colors::MUTED.as_u32(), 0xBDB6B1);
         assert_eq!(Colors::EMBER.as_u32(), 0xFF7A1A);
-        assert_eq!(Colors::ERROR.as_u32(), 0xF2777A);
+        assert_eq!(Colors::ERROR.as_u32(), 0xF3787B);
+        assert_eq!(Colors::DONE.as_u32(), 0x5DB8A6);
+        assert_eq!(Colors::LINK.as_u32(), 0x6AA8FF);
+        assert_eq!(Colors::MODEL.as_u32(), 0xA78CFA);
         assert_eq!(
             (
                 DurationsMs::PRESS,

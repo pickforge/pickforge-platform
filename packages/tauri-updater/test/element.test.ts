@@ -77,7 +77,7 @@ describe("pickforge-update-dialog", () => {
   it("styles the dialog with v3.3 marble pills, ease-forge motion, and a reduced-motion path", () => {
     const { root } = setup();
     const styles = root.querySelector("style")?.textContent ?? "";
-    for (const token of ["#352c29", "#353538", "#47403e", "#e9e6df", "#0a0a0b", "#bdb6b1", "#ff7a1a", "border-radius: 22px", "border-radius: 999px", "cubic-bezier(0.28, 0.76, 0.24, 1)", "560ms", "scale(0.94)"])
+    for (const token of ["#352c29", "#353538", "#47403e", "#e9e6df", "#0a0a0b", "#bdb6b1", "#f3787b", "border-radius: 22px", "border-radius: 999px", "cubic-bezier(0.28, 0.76, 0.24, 1)", "560ms", "scale(0.94)"])
       expect(styles).toContain(token);
     expect(styles).toMatch(/prefers-reduced-motion: reduce\) \{ \.card \{ animation: none; \} button \{ transition: none; \}/);
     expect(styles).not.toMatch(/#6e6e75|#15100c/);

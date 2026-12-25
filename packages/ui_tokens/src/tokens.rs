@@ -1,6 +1,6 @@
-//! Canonical Marble and Ember (v3.5.0) tokens for native Rust/GTK surfaces.
+//! Canonical Marble and Ember (v3.6.0) tokens for native Rust/GTK surfaces.
 //!
-//! Values match `packages/brand/tokens/design-tokens.v3.json` v3.5.0.
+//! Values match `packages/brand/tokens/design-tokens.v3.json` v3.6.0.
 //! Colors are the warm bronze app surfaces; motion is the calm app rhythm.
 //! Zero GUI toolkit, windowing, or CLI dependencies.
 
@@ -37,7 +37,7 @@ impl Rgb {
     }
 }
 
-pub const TOKENS_VERSION: &str = "3.5.0";
+pub const TOKENS_VERSION: &str = "3.6.0";
 
 pub struct Colors;
 impl Colors {
@@ -56,6 +56,9 @@ impl Colors {
     pub const EMBER: Rgb = Rgb::new(0xFF, 0x7A, 0x1A);
     pub const ON_EMBER: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
     pub const ERROR: Rgb = Rgb::new(0xF2, 0x77, 0x7A);
+    pub const DONE: Rgb = Rgb::new(0x5D, 0xB8, 0xA6);
+    pub const LINK: Rgb = Rgb::new(0x6A, 0xA8, 0xFF);
+    pub const MODEL: Rgb = Rgb::new(0xA7, 0x8B, 0xFA);
     pub const HAIRLINE_ALPHA: f32 = 0.10;
     pub const SCRIM_ALPHA: f32 = 0.64;
     pub const OVERLAY_SURFACE_ALPHA: f64 = 0.96;

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const snapshotPath = join(packageRoot, "tokens/design-tokens.v3.json");
 const tokensPath = join(packageRoot, "src/tokens.css");
-export const PINNED_VERSION = "3.5.0";
+export const PINNED_VERSION = "3.6.0";
 
 /** Reads the custom properties of the first `:root {}` block. */
 export function rootProperties(css) {

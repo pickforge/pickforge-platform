@@ -58,9 +58,8 @@ function validateLocalFiles(errors) {
 function validateSemanticContrast(spec, errors) {
   const surfaces = spec.themePacks["brasa-editorial"].colors;
   const pairs = Object.keys(surfaces).flatMap((bg) =>
-    ["ink", "body", "muted"].map((fg) => ({ fg, bg }))
+    ["ink", "body", "muted", "done", "ember", "error", "link", "model"].map((fg) => ({ fg, bg }))
   );
-  pairs.push({ fg: "ember", bg: "selection" });
   for (const { fg, bg } of pairs) {
     const text = spec.colors[fg]?.value;
     if (!text || !surfaces[bg] || contrastRatio(text, surfaces[bg]) < 4.5) {
@@ -195,6 +194,9 @@ function buildCss(spec) {
   ${c.ember.cssVar}: ${c.ember.value.toLowerCase()};
   ${c.onEmber.cssVar}: ${c.onEmber.value.toLowerCase()};
   ${c.error.cssVar}: ${c.error.value.toLowerCase()};
+  ${c.done.cssVar}: ${c.done.value.toLowerCase()};
+  ${c.link.cssVar}: ${c.link.value.toLowerCase()};
+  ${c.model.cssVar}: ${c.model.value.toLowerCase()};
   ${c.scrim.cssVar}: ${c.scrim.cssValue};
 
   /* Typography */
@@ -287,6 +289,11 @@ function buildMarkdownTables(spec) {
     .map(([name, r]) => `| \`${name}\` | ${spec.typography.families[r.family].primary} ${r.weight} | ${roleSize(r)}${r.desktop ? `; desktop ${roleSize(r.desktop)}` : ""} |`)
     .join("\n");
 
+  const statusRows = Object.entries(spec.statusRoles)
+    .filter(([, role]) => role.meaning)
+    .map(([name, role]) => `| \`${name}\` | \`${spec.colors[role.foreground].cssVar}\` \`${spec.colors[role.foreground].value}\` | ${role.meaning} | ${role.labelRule} |`)
+    .join("\n");
+
   const radiiRows = Object.values(spec.radii)
     .map((r) => `| \`${r.cssVar}\` | \`${r.px}px\` | ${r.role} |`)
     .join("\n");
@@ -312,7 +319,7 @@ function buildMarkdownTables(spec) {
     .map((e) => `| ${e.surface} | ${e.difference} | ${e.reason} |`)
     .join("\n");
 
-  return { colorRows, pairRows, accentRows, roleRows, radiiRows, densityRows, motionRows, exceptionRows };
+  return { colorRows, pairRows, accentRows, roleRows, statusRows, radiiRows, densityRows, motionRows, exceptionRows };
 }
 
 function buildThemeReferenceBlock(spec) {
@@ -338,6 +345,9 @@ function buildThemeReferenceBlock(spec) {
   --color-ember: ${spec.colors.ember.value.toLowerCase()};
   --color-on-ember: ${spec.colors.onEmber.value.toLowerCase()};
   --color-error: ${spec.colors.error.value.toLowerCase()};
+  --color-done: ${spec.colors.done.value.toLowerCase()};
+  --color-link: ${spec.colors.link.value.toLowerCase()};
+  --color-model: ${spec.colors.model.value.toLowerCase()};
 
   --font-display: ${f.display.value};
   --font-sans: ${f.sans.value};
@@ -393,7 +403,7 @@ The stage bust measures ${pack.stageBust} dp. Use the Forge curve for state (${p
 }
 
 function buildMarkdown(spec) {
-  const { colorRows, pairRows, accentRows, roleRows, radiiRows, densityRows, motionRows, exceptionRows } =
+  const { colorRows, pairRows, accentRows, roleRows, statusRows, radiiRows, densityRows, motionRows, exceptionRows } =
     buildMarkdownTables(spec);
   const pg = spec.iconSizes.portraitGeometry;
   const f = spec.typography.families;
@@ -421,6 +431,14 @@ ${colorRows}
 | Pair | Values | Ratio | Use |
 | --- | --- | --- | --- |
 ${pairRows}
+
+### Status colors
+
+| Status | Color | Means | Shown with |
+| --- | --- | --- | --- |
+${statusRows}
+
+The rules for using them are in [COMPONENTS.md](./COMPONENTS.md#101-shared-interaction-rules).
 
 ### Optional per-bot light accents (in-app settings)
 

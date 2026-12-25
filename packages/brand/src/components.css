@@ -229,8 +229,8 @@ textarea.pf-field-input {
   padding: 0 var(--pf-space-lg);
 }
 .pf-command-copy[data-state="failed"] {
-  background: var(--pf-error);
-  color: var(--pf-brand-black);
+  background: var(--pf-surface-1);
+  color: var(--pf-error);
 }
 .pf-command-copy[data-state="copied"] {
   background: var(--pf-ember);
@@ -264,7 +264,7 @@ textarea.pf-field-input {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--pf-space-sm) var(--pf-space-md);
-  color: var(--pf-ember);
+  color: var(--pf-error);
   font: 12px/1.4 var(--pf-font-sans);
   font-variant-numeric: tabular-nums;
 }

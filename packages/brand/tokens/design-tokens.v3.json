@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "3.5.0",
+  "version": "3.6.0",
   "releaseDate": "2026-12-25",
   "theme": {
     "id": "pontilhado",
@@ -55,7 +55,10 @@
     "onMarble": { "value": "#0A0A0B", "cssVar": "--color-on-marble", "role": "Text and icons on marble" },
     "ember": { "value": "#FF7A1A", "cssVar": "--color-ember", "role": "Forge light, Lasca ember, active attention, caret, fuse line" },
     "onEmber": { "value": "#0A0A0B", "cssVar": "--color-on-ember", "role": "Text and icons on ember seals" },
-    "error": { "value": "#F2777A", "cssVar": "--color-error", "role": "Calm error red (~5.8:1 on ground) where an app separates semantic error text from ember focus" },
+    "error": { "value": "#F2777A", "cssVar": "--color-error", "role": "Failed or blocked. The only error color, never ember" },
+    "done": { "value": "#5DB8A6", "cssVar": "--color-done", "role": "Done or allowed" },
+    "link": { "value": "#6AA8FF", "cssVar": "--color-link", "role": "Links and sources" },
+    "model": { "value": "#A78BFA", "cssVar": "--color-model", "role": "AI models" },
     "scrim": { "value": "rgba(10, 10, 11, 0.64)", "cssValue": "color-mix(in srgb, var(--color-brand-black) 64%, transparent)", "cssVar": "--color-scrim", "role": "Modal and takeover overlay backdrop" }
   },
   "editorial": {
@@ -95,18 +98,27 @@
     { "id": "ink-on-field", "fg": "ink", "bg": "field", "minContrast": 8.5, "use": "Composers and input fields" },
     { "id": "muted-on-field", "fg": "muted", "bg": "field", "minContrast": 4.5, "use": "Placeholders inside composers and text inputs" },
     { "id": "ink-on-selection", "fg": "ink", "bg": "selection", "minContrast": 8.0, "use": "Selected rows and active conversations" },
-    { "id": "ember-on-ground", "fg": "ember", "bg": "ground", "minContrast": 6.0, "use": "Single active attention cue, needs-you label, inline error cue" },
+    { "id": "ember-on-ground", "fg": "ember", "bg": "ground", "minContrast": 6.0, "use": "Single active attention cue, needs-you label" },
     { "id": "ember-on-surface1", "fg": "ember", "bg": "surface1", "minContrast": 5.0, "use": "Active attention cue on elevated sheet or tile" },
     { "id": "ember-on-surface2", "fg": "ember", "bg": "surface2", "minContrast": 4.5, "use": "Active attention cue inside secondary surface" },
-    { "id": "on-ember-on-ember", "fg": "onEmber", "bg": "ember", "minContrast": 7.0, "use": "Failure or blocked verdict seals" },
-    { "id": "error-on-ground", "fg": "error", "bg": "ground", "minContrast": 5.5, "use": "Calm semantic error text on app ground" }
+    { "id": "on-ember-on-ember", "fg": "onEmber", "bg": "ember", "minContrast": 7.0, "use": "Ember buttons and the short copy confirmation" },
+    { "id": "error-on-ground", "fg": "error", "bg": "ground", "minContrast": 5.5, "use": "Failed or blocked, as text" },
+    { "id": "error-on-surface1", "fg": "error", "bg": "surface1", "minContrast": 4.5, "use": "Failed or blocked, as text" },
+    { "id": "done-on-ground", "fg": "done", "bg": "ground", "minContrast": 4.5, "use": "Done or allowed, as text" },
+    { "id": "done-on-surface1", "fg": "done", "bg": "surface1", "minContrast": 4.5, "use": "Done or allowed, as text" },
+    { "id": "link-on-ground", "fg": "link", "bg": "ground", "minContrast": 4.5, "use": "Links, as text" },
+    { "id": "link-on-surface1", "fg": "link", "bg": "surface1", "minContrast": 4.5, "use": "Links, as text" },
+    { "id": "model-on-ground", "fg": "model", "bg": "ground", "minContrast": 4.5, "use": "Models, as text" },
+    { "id": "model-on-surface1", "fg": "model", "bg": "surface1", "minContrast": 4.5, "use": "Models, as text" }
   ],
   "statusRoles": {
-    "idle": { "foreground": "muted", "ember": false, "labelRule": "Quiet Geist label or no indicator; never lit" },
-    "working": { "foreground": "ink", "ember": false, "labelRule": "Progress bar in marble or animated thinking portrait with thin rim; single ember only when active focus" },
-    "success": { "foreground": "marble", "ember": false, "labelRule": "Plain status word plus marble seal or check glyph; no traffic-light green" },
-    "attention": { "foreground": "ember", "ember": true, "labelRule": "Single orange focus on screen plus explicit action label" },
-    "error": { "foreground": "ember", "ember": true, "labelRule": "In-place error text, icon or label, and direct Retry action; never rely on color alone" }
+    "idle": { "foreground": "muted", "labelRule": "Quiet label or nothing" },
+    "working": { "foreground": "ink", "labelRule": "Marble ring or bar, or the working character" },
+    "done": { "foreground": "done", "meaning": "Done or allowed", "labelRule": "Check and a short word" },
+    "waiting": { "foreground": "ember", "meaning": "Waiting on the person", "labelRule": "Clock or question icon and a short word. One lit focus on a screen" },
+    "failed": { "foreground": "error", "meaning": "Failed or blocked", "labelRule": "Cross and the plain cause, with Retry in the same place when it can work" },
+    "link": { "foreground": "link", "meaning": "Link or source", "labelRule": "Link icon or underline" },
+    "model": { "foreground": "model", "meaning": "AI model", "labelRule": "Model icon and its name" }
   },
   "botAccents": [
     { "id": "brasa", "name": "Brasa", "hex": "#FF7A1A", "default": true },

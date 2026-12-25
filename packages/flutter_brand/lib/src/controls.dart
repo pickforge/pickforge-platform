@@ -354,7 +354,7 @@ class ForgeField extends StatelessWidget {
             liveRegion: true,
             child: Text(
               error!,
-              style: const TextStyle(color: ForgeColors.ember),
+              style: const TextStyle(color: ForgeColors.error),
             ),
           );
     final input = TextField(
@@ -515,7 +515,7 @@ class ForgeRetry extends StatelessWidget {
     children: [
       Semantics(
         liveRegion: true,
-        child: Text(message, style: const TextStyle(color: ForgeColors.ember)),
+        child: Text(message, style: const TextStyle(color: ForgeColors.error)),
       ),
       ForgeButton(label: label, onPressed: onRetry),
     ],
@@ -597,7 +597,7 @@ class ForgeModelRow extends StatelessWidget {
                       liveRegion: true,
                       child: Text(
                         error,
-                        style: const TextStyle(color: ForgeColors.ember),
+                        style: const TextStyle(color: ForgeColors.error),
                       ),
                     ),
                   const SizedBox(height: ForgeSpacing.xs),

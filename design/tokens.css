@@ -1,4 +1,4 @@
-/* Generated from packages/brand/tokens/design-tokens.v3.json (v3.5.0). Do not edit by hand. */
+/* Generated from packages/brand/tokens/design-tokens.v3.json (v3.6.0). Do not edit by hand. */
 :root {
   color-scheme: dark;
 
@@ -21,6 +21,9 @@
   --color-ember: #ff7a1a;
   --color-on-ember: #0a0a0b;
   --color-error: #f2777a;
+  --color-done: #5db8a6;
+  --color-link: #6aa8ff;
+  --color-model: #a78bfa;
   --color-scrim: color-mix(in srgb, var(--color-brand-black) 64%, transparent);
 
   /* Typography */

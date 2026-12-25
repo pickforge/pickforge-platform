@@ -88,27 +88,35 @@ abstract final class ForgePanel {
               // The controller runs backwards on the way out.
               reverseCurve: ForgeMotion.easeExit.flipped,
             ),
-      builder: (context) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-        child: Builder(
-          builder: (context) => Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
+      builder: (context) {
+        final media = MediaQuery.of(context);
+        // The sheet clears the keyboard and the system bar once, so its content
+        // must not see the keyboard again.
+        return Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: MediaQuery(
+            data: media
+                .copyWith(disableAnimations: reduced)
+                .removeViewInsets(removeBottom: true),
+            child: SafeArea(
+              top: false,
+              child: Builder(
+                builder: (context) => ownScroll
+                    ? builder(context)
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(
+                          ForgeSpacing.inset,
+                          0,
+                          ForgeSpacing.inset,
+                          ForgeSpacing.xl,
+                        ),
+                        child: builder(context),
+                      ),
+              ),
             ),
-            child: ownScroll
-                ? builder(context)
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      ForgeSpacing.inset,
-                      0,
-                      ForgeSpacing.inset,
-                      ForgeSpacing.xl,
-                    ),
-                    child: builder(context),
-                  ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

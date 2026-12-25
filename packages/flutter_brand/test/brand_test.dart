@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -389,6 +390,46 @@ void main() {
       await tester.pump(const Duration(milliseconds: 40));
       expect(tester.hasRunningAnimations, isFalse);
     }
+  });
+  testWidgets('A sheet clears the system bar or the keyboard, never both', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(369, 905);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 34);
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    addTearDown(tester.view.reset);
+    late BuildContext page;
+    double? seen;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: const ForgeTheme().data,
+        home: Builder(
+          builder: (context) {
+            page = context;
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+    );
+    unawaited(
+      ForgePanel.sheet<void>(
+        page,
+        ownScroll: true,
+        builder: (context) {
+          seen = MediaQuery.viewInsetsOf(context).bottom;
+          return const SizedBox(key: ValueKey('body'), height: 200);
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    double bottom() =>
+        tester.getBottomLeft(find.byKey(const ValueKey('body'))).dy;
+    expect(bottom(), 905 - 34);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.view.padding = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect((bottom(), seen), (905 - 300, 0));
   });
   testWidgets('The open ring turns, and stands still under reduced motion', (
     tester,

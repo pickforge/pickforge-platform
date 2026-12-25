@@ -1,4 +1,4 @@
-/* Generated from packages/brand/tokens/design-tokens.v3.json (v3.4.0). Do not edit by hand. */
+/* Generated from packages/brand/tokens/design-tokens.v3.json (v3.5.0). Do not edit by hand. */
 :root {
   color-scheme: dark;
 
@@ -66,12 +66,15 @@
 
   /* Motion */
   --ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --duration-press: 190ms;
   --dur-press: var(--duration-press);
+  --duration-exit: 140ms;
   --duration-state: 360ms;
   --dur-state: var(--duration-state);
   --duration-panel: 560ms;
   --dur-glide: var(--duration-panel);
+  --duration-compact: 220ms;
   --duration-media: 460ms;
   --duration-reveal: 720ms;
   --dur-reveal: var(--duration-reveal);
@@ -107,8 +110,10 @@
   :root,
   [data-surface="editorial"] {
     --duration-press: 0ms;
+    --duration-exit: 0ms;
     --duration-state: 0ms;
     --duration-panel: 0ms;
+    --duration-compact: 0ms;
     --duration-media: 0ms;
     --duration-reveal: 0ms;
     --duration-hero: 0ms;

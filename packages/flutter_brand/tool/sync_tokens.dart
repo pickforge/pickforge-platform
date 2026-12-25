@@ -39,10 +39,10 @@ void writeBrasaEditorial(StringBuffer out, Map pack) {
 }
 
 String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.4.0')
-    throw FormatException('Expected Pontilhado 3.4.0');
+  if (data['version'] != '3.5.0')
+    throw FormatException('Expected Pontilhado 3.5.0');
   final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.4.0 by tool/sync_tokens.dart.
+    '''// Generated from design-tokens.v3.json v3.5.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 ''',
   );
@@ -61,16 +61,25 @@ import 'package:flutter/widgets.dart';
   writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
   final typography = data['typography'];
   out.writeln('\nabstract final class ForgeAppScale {');
-  for (final role in ['label', 'value', 'stateLabel', 'sectionLabel', 'code']) {
-    final style = typography['appScale'][role == 'code' ? 'command' : role];
+  final roles = <String, Map>{};
+  typography['appScale'].forEach((name, style) {
+    // `code` is the Dart name of the command role.
+    roles[name == 'command' ? 'code' : name] = style;
+    if (style['desktop'] != null) {
+      roles['${name}Desktop'] = {...style, ...style['desktop']};
+    }
+  });
+  for (final MapEntry(key: role, value: style) in roles.entries) {
     final family = typography['families'][style['family']]['primary'];
     final tracking = style['tracking'] as String?;
-    out.writeln('''  static const $role = TextStyle(
+    out.writeln(
+      '''  static const $role = TextStyle(
     fontFamily: '$family',
     package: 'pickforge_brand',
     fontSize: ${style['sizeSp']},
     fontWeight: FontWeight.w${style['weight']},
-    height: ${style['lineHeight']},''');
+    height: ${style['lineHeight'] ?? '${style['lineHeightSp']} / ${style['sizeSp']}'},''',
+    );
     if (style['features']?.contains('tnum') == true) {
       out.writeln('    fontFeatures: [FontFeature.tabularFigures()],');
     }
@@ -126,7 +135,16 @@ import 'package:flutter/widgets.dart';
   String duration(int ms) => 'Duration(milliseconds: $ms)';
   group('Motion', {
     'easeForge': "Cubic(${m['curve']['cubicBezier'].join(', ')})",
-    for (final k in ['press', 'state', 'panel', 'media'])
+    'easeExit': "Cubic(${m['exitCurve']['cubicBezier'].join(', ')})",
+    for (final k in [
+      'press',
+      'exit',
+      'state',
+      'panel',
+      'compact',
+      'media',
+      'copyFeedback',
+    ])
       k: duration(m['durationsMs'][k]['ms']),
     'bustFps': b['fps'].toString(),
     'bustStep': duration(b['stepMs']),

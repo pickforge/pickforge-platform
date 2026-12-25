@@ -21,7 +21,7 @@ All buttons are pills (`border-radius: 999px`) using `Geist 600`. No borders, no
 | **Secondary** | `surface2` (`#17171A`) | `ink` (`#F2F2F3`) | Parallel or cancel action |
 | **Circle icon / send** | `surface2` or `marble` | `ink` or `onMarble` | `44-48px` circle; touch target `>= 48px` |
 
-- **Press feedback:** scale to `0.94` (`160ms`, `--ease-forge`). Circle send button presses to `0.82` and springs back.
+- **Press feedback:** scale to `0.94` (`--duration-press`, `--ease-forge`). Circle send button presses to `0.82` and springs back.
 - **Approval and takeover CTAs (apps):** `64px` high pills (`marble` primary, `surface2` secondary).
 - **Hero ember link:** hovering the hero primary button lights Hephaestus's forge light rather than coloring the button orange.
 
@@ -58,7 +58,7 @@ Approved studio standard for desktop and mobile shells and live viewers (Brontes
 - **Human control ("the cyclops steps back"):**
   - Bust shrinks to a calm `24px` grayscale `idle` nameplate showing `YOU · desk-1a2b3c · 04:32` (live tabular-nums lease countdown), paired with a `Hand back` marble pill and a **2 px ember fuse** burning down along the bottom edge of the window.
 - **Chat and workspace components (Panteão):**
-  - Message bubbles: `radius: 20px` with a `6px` tail corner on the sender side (`marble` / `onMarble` for human; `surface2` / `ink` for agent). Bubble gutter `14px`, gap `8px`.
+  - Message bubbles: `radius: 20px` with a `6px` tail corner on the sender side (`marble` / `onMarble` for human; `surface2` / `ink` for agent). Bubble gutter `14px`, gap `8px`. Text uses the `reading` role.
   - Media tiles inside bubbles: `radius: 14px`.
   - Floating composer: `radius: 28px`, `surface2`, `--shadow-float`, circle send button (`44-48px`).
   - Free bot avatar: `56 x 56` bust cropped around the eyes with edge dissolve and no container.
@@ -109,7 +109,7 @@ Canonical interaction rules approved on 2026-12-16 and demonstrated in [`CATALOG
 
 | Component | Anatomy | Required states | Keyboard and accessibility |
 | --- | --- | --- | --- |
-| **Buttons** | Pill (`999px`), `Geist 600`, `48px` min height (`64px` approval CTA), `marble` primary or `surface2` secondary | default, hover (`-1.5px`), pressed (`scale 0.94`, `140ms`), focus-visible (`2px` ring), disabled (`opacity 0.42`), loading | `Enter`/`Space` activation; disabled stops activation |
+| **Buttons** | Pill (`999px`), `Geist 600`, `48px` min height (`64px` approval CTA), `marble` primary or `surface2` secondary | default, hover (`-1.5px`), pressed (`scale 0.94`, `--duration-press`), focus-visible (`2px` ring), disabled (`opacity 0.42`), loading | `Enter`/`Space` activation; disabled stops activation |
 | **Fields & validation** | Label above `surface2` field (`radius: 14px`, `48px` min height), inline Geist error below | default, focus, invalid (`1px ember` border + plain text error), disabled | `<label for>`, `aria-invalid`, `aria-describedby`, `role="status"` |
 | **Selection** | Sliding-marble `.selector` track (`surface2`, `radius: 999px`), toggle, or radio group | unselected, selected (`marble`/`onMarble`, `340ms` editorial or `360ms` app indicator glide), focus, disabled | `aria-pressed` or `role="radiogroup"`, arrow/Tab navigation |
 | **Navigation** | Sticky masthead (`--mast`), plain Geist links, active indicator, compact mobile collapse | default, hover, active (`aria-current="page"`), focus | Landmark `<nav>`, skip/return links, min `44px` hit height |

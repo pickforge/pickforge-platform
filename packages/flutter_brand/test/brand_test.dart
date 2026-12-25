@@ -370,6 +370,26 @@ void main() {
     }
   });
 
+  testWidgets('The finished ring follows the motion of the active theme', (
+    tester,
+  ) async {
+    for (final theme in [
+      const ForgeTheme(),
+      const ForgeTheme.brasaEditorial(),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(theme.panel),
+          theme: theme.data,
+          home: const Center(child: ForgeProgressRing(value: 1)),
+        ),
+      );
+      await tester.pump(theme.panel - const Duration(milliseconds: 20));
+      expect(tester.hasRunningAnimations, isTrue);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(tester.hasRunningAnimations, isFalse);
+    }
+  });
   testWidgets('Reduced motion swaps state and reveals the body immediately', (
     tester,
   ) async {

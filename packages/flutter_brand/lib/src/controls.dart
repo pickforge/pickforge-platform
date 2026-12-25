@@ -203,7 +203,7 @@ class _ButtonState extends State<ForgeButton> {
                 duration: reduced
                     ? Duration.zero
                     : widget.scale != null && !down
-                    ? ForgeMotion.state
+                    ? ForgeTheme.of(context).state
                     : ForgeMotion.press,
                 curve: widget.scale != null && !down
                     ? Curves.easeOutBack

@@ -59,7 +59,7 @@ class ForgeElasticSelector extends StatelessWidget {
     return TweenAnimationBuilder<Rect>(
       key: ValueKey((count, reduced)),
       tween: _Stretch(target),
-      duration: forgeDuration(context, ForgeMotion.state),
+      duration: forgeDuration(context, ForgeTheme.of(context).state),
       builder: (context, rect, child) => ClipRRect(
         clipper: _Selection(rect, Directionality.of(context), underline),
         child: child,
@@ -420,7 +420,7 @@ class ForgeProgressRing extends StatelessWidget {
             TweenAnimationBuilder<double>(
               key: ValueKey(reduced),
               tween: Tween(begin: reduced ? 1.0 : 0.0, end: 1.0),
-              duration: forgeDuration(context, ForgeMotion.panel),
+              duration: forgeDuration(context, ForgeTheme.of(context).panel),
               curve: Curves.easeOutCubic,
               builder: (_, t, _) =>
                   CustomPaint(size: const Size.square(28), painter: _Check(t)),

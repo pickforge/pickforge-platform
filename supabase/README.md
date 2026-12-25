@@ -10,6 +10,12 @@ Apply migrations to the target Supabase project before integrating apps. Deploy 
 supabase functions deploy stripe-webhook --no-verify-jwt
 ```
 
+Pin `npm:` imports only to versions already on npm. CI runs this check:
+
+```sh
+node scripts/check-edge-function-imports.mjs
+```
+
 ## Local database tests
 
 Run the local database test suite and security advisors:

@@ -59,7 +59,7 @@ impl Action {
         match self.phase {
             Phase::Idle => Colors::MUTED,
             Phase::Loading | Phase::Done => Colors::MARBLE,
-            Phase::Failed => Colors::EMBER,
+            Phase::Failed => Colors::ERROR,
         }
     }
 
@@ -123,7 +123,7 @@ mod tests {
         action.finish(false);
         assert_eq!(
             (action.phase(), action.accent()),
-            (Phase::Failed, Colors::EMBER)
+            (Phase::Failed, Colors::ERROR)
         );
         action.start();
         action.finish(true);

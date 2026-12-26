@@ -38,11 +38,48 @@ void writeBrasaEditorial(StringBuffer out, Map pack) {
 }""");
 }
 
+void writeAppScale(StringBuffer out, Map typography) {
+  out.writeln('\nabstract final class ForgeAppScale {');
+  final roles = <String, Map>{};
+  typography['appScale'].forEach((name, style) {
+    // `code` is the Dart name of the command role.
+    roles[name == 'command' ? 'code' : name] = style;
+    if (style['desktop'] != null) {
+      roles['${name}Desktop'] = {...style, ...style['desktop']};
+    }
+  });
+  for (final MapEntry(key: role, value: style) in roles.entries) {
+    final family = typography['families'][style['family']]['primary'];
+    final tracking = style['tracking'] as String?;
+    out.writeln(
+      '''  static const $role = TextStyle(
+    fontFamily: '$family',
+    package: 'pickforge_brand',
+    fontSize: ${style['sizeSp']},
+    fontWeight: FontWeight.w${style['weight']},
+    height: ${style['lineHeight'] ?? '${style['lineHeightSp']} / ${style['sizeSp']}'},''',
+    );
+    if (style['features']?.contains('tnum') == true) {
+      out.writeln('    fontFeatures: [FontFeature.tabularFigures()],');
+    }
+    if (tracking != null) {
+      out.writeln(
+        "    letterSpacing: ${style['sizeSp']} * ${tracking.replaceFirst('em', '')},",
+      );
+    }
+    if (style['color'] != null || role == 'stateLabel') {
+      out.writeln("    color: ForgeColors.${style['color'] ?? 'muted'},");
+    }
+    out.writeln('  );');
+  }
+  out.writeln('}');
+}
+
 String generate(Map<String, dynamic> data) {
-  if (data['version'] != '3.4.0')
-    throw FormatException('Expected Pontilhado 3.4.0');
+  if (data['version'] != '3.6.0')
+    throw FormatException('Expected Pontilhado 3.6.0');
   final out = StringBuffer(
-    '''// Generated from design-tokens.v3.json v3.4.0 by tool/sync_tokens.dart.
+    '''// Generated from design-tokens.v3.json v3.6.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 ''',
   );
@@ -59,32 +96,26 @@ import 'package:flutter/widgets.dart';
     for (final e in data['colors'].entries) e.key: color(e.value['value']),
   });
   writeBrasaEditorial(out, data['themePacks']['brasa-editorial']);
-  final typography = data['typography'];
-  out.writeln('\nabstract final class ForgeAppScale {');
-  for (final role in ['label', 'value', 'stateLabel', 'sectionLabel', 'code']) {
-    final style = typography['appScale'][role == 'code' ? 'command' : role];
-    final family = typography['families'][style['family']]['primary'];
-    final tracking = style['tracking'] as String?;
-    out.writeln('''  static const $role = TextStyle(
-    fontFamily: '$family',
-    package: 'pickforge_brand',
-    fontSize: ${style['sizeSp']},
-    fontWeight: FontWeight.w${style['weight']},
-    height: ${style['lineHeight']},''');
-    if (style['features']?.contains('tnum') == true) {
-      out.writeln('    fontFeatures: [FontFeature.tabularFigures()],');
-    }
-    if (tracking != null) {
-      out.writeln(
-        "    letterSpacing: ${style['sizeSp']} * ${tracking.replaceFirst('em', '')},",
-      );
-    }
-    if (style['color'] != null || role == 'stateLabel') {
-      out.writeln("    color: ForgeColors.${style['color'] ?? 'muted'},");
-    }
-    out.writeln('  );');
+  writeAppScale(out, data['typography']);
+  final roles = (data['statusRoles'] as Map).entries.where(
+    (role) => role.value['meaning'] != null,
+  );
+  out.writeln('''
+
+/// What a small icon or a short word means. Never a fill or a card edge, and
+/// never the light of a character, which is `ForgeTheme.accent`.
+enum ForgeStatus {''');
+  for (final role in roles) {
+    if (role.key != roles.first.key) out.writeln();
+    out.writeln('  /// ${role.value['meaning']}.');
+    final end = role.key == roles.last.key ? ';' : ',';
+    out.writeln('  ${role.key}(ForgeColors.${role.value['foreground']})$end');
   }
-  out.writeln('}');
+  out.writeln('''
+
+  const ForgeStatus(this.color);
+  final Color color;
+}''');
   group('Accents', {
     for (final a in data['botAccents']) a['id']: color(a['hex']),
   });
@@ -126,7 +157,16 @@ import 'package:flutter/widgets.dart';
   String duration(int ms) => 'Duration(milliseconds: $ms)';
   group('Motion', {
     'easeForge': "Cubic(${m['curve']['cubicBezier'].join(', ')})",
-    for (final k in ['press', 'state', 'panel', 'media'])
+    'easeExit': "Cubic(${m['exitCurve']['cubicBezier'].join(', ')})",
+    for (final k in [
+      'press',
+      'exit',
+      'state',
+      'panel',
+      'compact',
+      'media',
+      'copyFeedback',
+    ])
       k: duration(m['durationsMs'][k]['ms']),
     'bustFps': b['fps'].toString(),
     'bustStep': duration(b['stepMs']),

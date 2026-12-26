@@ -15,17 +15,22 @@ All operational app UI transitions use one calm easing curve (the editorial site
 | Action | Duration | Token | Notes |
 | --- | --- | --- | --- |
 | Button / control press | `190ms` (`140ms` editorial) | `--duration-press` (`--dur-press`) | Pill scales to `0.94`; circle send presses to `0.82` and springs back |
+| Menu, sheet or notice on the way out | `140ms` | `--duration-exit` | `--ease-exit`, `cubic-bezier(0.4, 0, 1, 1)`. Leaving is faster than arriving |
 | Color, pill, and state change | `360ms` (`220ms` editorial) | `--duration-state` (`--dur-state`) | `--ease-forge` |
 | Bubble, panel, active row, selector glide | `560ms` (`340ms` editorial) | `--duration-panel` (`--dur-glide`) | New bubble grows from its tail corner; panels rise `16px -> 0`; selector indicator glides |
+| Panel in the compact desktop density | `220ms` | `--duration-compact` | `--ease-forge` |
 | Image unfold / click pulse | `460ms` | `--duration-media` | `--ease-forge` |
 | Section scroll reveal (web entrances only) | `720ms` | `--duration-reveal` (`--dur-reveal`) | `translateY(22px) -> 0`, blur `6px -> 0`, `90ms` stagger; never for routine app state |
 | Studio portrait entrance (web entrances only) | `820ms` | `--duration-hero` (`--dur-hero`) | Three-portrait home entrance (`85-90ms` stagger); never for routine app state |
 | Copy confirmation window | `1400ms` | `--duration-copy-feedback` | Single-ember copy confirmation before reverting to marble |
 
+Press is `190ms` in every app. Only the editorial site uses `140ms`. Do not type another value.
+In Flutter, read `state` and `panel` from `ForgeTheme.of(context)`. A theme pack may change them, and the `ForgeMotion` constants hold the default pack only.
+
 ### Restraint rules
 
 - Nothing bounces more than once.
-- Nothing loops except the text caret, the approval fuse line, visible busts, and visible large or active Lasca marks.
+- Nothing loops except the text caret, the open-ended ring while work runs, the approval fuse line, visible busts, and visible large or active Lasca marks.
 - Animate `transform` and `opacity` only. Stop offscreen loops (`IntersectionObserver` or visibility checks).
 - A single orange focus indicates activity or attention; never light two competing embers.
 - Reverse transitions cleanly from the current visible state when interrupted mid-flight (such as closing a panel or collapsing a row before it settles).
@@ -96,6 +101,8 @@ Required across web and apps:
 ## Panteão only
 
 Brasa editorial uses the Forge curve with 280 ms for state changes and 300 ms for panels.
+The owner chose these times on 2026-12-25, after a side by side video against the default 360 and 560 ms. Every Panteão screen uses them.
+A guard against accidental taps keeps its own time. Do not shorten it with the animation.
 The full decision stage keeps the 8 dp rise and fade. Its fuse tracks the supplied fraction directly.
 Under reduced motion, show the final state immediately. Keep the deadline and actions visible.
 Underline tabs retain their shared timing.

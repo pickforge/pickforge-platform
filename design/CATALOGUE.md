@@ -1,6 +1,8 @@
-# Pickforge Design System Catalogue (`v3.4.3`)
+# Pickforge Design System Catalogue (`v3.6.0`)
 
 Compact, offline interactive reference in [`catalogue/index.html`](./catalogue/index.html). Open it directly in a browser. It loads only `tokens.css` and `catalogue/assets/` from this folder, with zero network requests.
+
+**On the shared standard**, with the checker in their gate, since 2026-12-25: Panteão and Brontes (its native viewer and Omarchy plugin still use the retired font). **Not yet:** Lalia, Talanton and pickforge.dev, which use older pins or copies and do not run the checker.
 
 ## Shared pilot example: Lalia Small model download
 
@@ -23,6 +25,10 @@ In Downloads, show a ring, percentage and transferred MB together. Cancel or Esc
 
 Let the selector and tab underline stretch toward the new choice. A second input redirects the indicator from its current position. Keep labels still and keyboard focus visible. With reduced motion, show the destination and feedback immediately without running decorative animations.
 
+## Waits, sheets and notices
+
+Open Ring, Sheet and Notice in the [Flutter gallery](../packages/flutter_brand/example). They replace stock spinners, stock sheets and private banners. Rules are in [COMPONENTS.md](./COMPONENTS.md#103-waits-sheets-and-notices-flutter).
+
 ## Flutter assistant characters
 
 Use `ForgeFennec` from `pickforge_brand` for an assistant inside a product. Keep the product mark on launchers and brand surfaces. Keep existing bust choices available where the product supports them.
@@ -39,13 +45,19 @@ Use the compact drawing at 24 px and in lists. Set `animate: false` for static p
 - **Selection and navigation**: sliding-marble segmented selector (`340ms` editorial, `360ms` app, `--ease-forge`), keyboard-accessible tabs/buttons, and compact menu.
 - **Copyable command**: `$ ` IBM Plex Mono install command pill with single-ember copy feedback (`1400ms`), live region announcement, and keyboard focus.
 - **Fila components (`v3.4.1`)**: `step-track`, `sliding-marble` with counts, `underline-tabs` (ForgeUnderlineTabs) with count units and a stacked large-text layout, `marble-toggle`, `row` and `expandable-row`, and `decision-stage`, with live states, reduced motion and the one-ember rule. Spec in [`COMPONENTS.md`](./COMPONENTS.md#11-fila-components-v341).
+- **Status and lights**: the five status colors on an icon and a word, beside characters that wear the same hues as light.
 - **Status, empty state, portraits, and Lasca (`v3.4.2`)**: all 6 bust states (`idle`, `thinking`, `writing`, `needs-you`, `error`, `sleeping`) in both **living marble relief** (`relief`, `0 fps` idle, normal-mapped forge bounce, gaze catchlight, and orbital ember arc) and `8 fps` stepped 1-bit dither, plus the `8 fps` dithered Lasca, pausing offscreen and freezing under reduced motion.
+
+## Screen atlas
+
+Panteão keeps a picture of every screen, state and movement, drawn from its real widgets, and its tests fail when one is missing. The helper and its guide live in the app for now. When a second Flutter app needs it, move the helper here and let both apps use that one. Do not copy it.
 
 ## Panteão only
 
 The Flutter pack `ForgeTheme.brasaEditorial()` opts into [Brasa editorial](./DESIGN-TOKENS.md#brasa-editorial-panteão-only).
 Use `ForgeBrasaEditorial.softFloat` on the composer.
 [Compact buttons and the full decision stage](./COMPONENTS.md#113-panteão-only) are explicit choices.
+Every full page uses the same [page frame](./COMPONENTS.md#114-page-frame-panteão-only).
 The interactive examples still show Pontilhado.
 
 ## Verification controls

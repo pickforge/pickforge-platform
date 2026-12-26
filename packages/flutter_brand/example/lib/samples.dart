@@ -401,8 +401,79 @@ class _RetrySampleState extends State<RetrySample> {
   );
 }
 
+class RingSample extends StatefulWidget {
+  const RingSample({super.key});
+  @override
+  State<RingSample> createState() => _RingSampleState();
+}
+
+class _RingSampleState extends State<RingSample> {
+  int mode = 0;
+  @override
+  Widget build(BuildContext context) {
+    final value = [null, .6, 1.0][mode];
+    return sample(
+      Wrap(
+        spacing: ForgeSpacing.xl,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          for (final size in [46.0, 28.0, 20.0])
+            ForgeProgressRing(value: value, size: size, label: 'Loading'),
+        ],
+      ),
+      [
+        choices(
+          ['Open-ended', '60%', 'Done'],
+          mode,
+          (i) => setState(() => mode = i),
+        ),
+      ],
+    );
+  }
+}
+
+class NoticeSample extends StatefulWidget {
+  const NoticeSample({super.key});
+  @override
+  State<NoticeSample> createState() => _NoticeSampleState();
+}
+
+class _NoticeSampleState extends State<NoticeSample> {
+  int mode = 0;
+  bool busy = false;
+  @override
+  Widget build(BuildContext context) => sample(
+    switch (mode) {
+      0 => ForgeNotice.empty(
+        'No custom words yet',
+        detail: 'Add a name to guide the transcription.',
+        action: 'Add a word',
+        onAction: () {},
+      ),
+      1 => ForgeNotice.error(
+        'The list did not load',
+        retry: 'Retry',
+        busy: busy,
+        onRetry: () => setState(() => busy = true),
+      ),
+      _ => const ForgeNotice.offline('Offline. Showing what was saved.'),
+    },
+    [
+      choices(
+        ['Empty', 'Error', 'Offline'],
+        mode,
+        (i) => setState(() {
+          mode = i;
+          busy = false;
+        }),
+      ),
+    ],
+  );
+}
+
 class PanelSample extends StatefulWidget {
-  const PanelSample({super.key});
+  const PanelSample({super.key, this.sheet = false});
+  final bool sheet;
   @override
   State<PanelSample> createState() => _PanelSampleState();
 }
@@ -411,7 +482,8 @@ class _PanelSampleState extends State<PanelSample> {
   String? result;
 
   Future<void> open() async {
-    final answer = await ForgePanel.show<bool>(
+    final show = widget.sheet ? ForgePanel.sheet<bool> : ForgePanel.show<bool>;
+    final answer = await show(
       context,
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,

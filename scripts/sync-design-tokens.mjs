@@ -58,9 +58,8 @@ function validateLocalFiles(errors) {
 function validateSemanticContrast(spec, errors) {
   const surfaces = spec.themePacks["brasa-editorial"].colors;
   const pairs = Object.keys(surfaces).flatMap((bg) =>
-    ["ink", "body", "muted"].map((fg) => ({ fg, bg }))
+    ["ink", "body", "muted", "done", "ember", "error", "link", "model"].map((fg) => ({ fg, bg }))
   );
-  pairs.push({ fg: "ember", bg: "selection" });
   for (const { fg, bg } of pairs) {
     const text = spec.colors[fg]?.value;
     if (!text || !surfaces[bg] || contrastRatio(text, surfaces[bg]) < 4.5) {
@@ -139,6 +138,30 @@ function buildEditorialCss(spec) {
 }`;
 }
 
+function buildMotionCss(m) {
+  const d = m.durationsMs;
+  return `  /* Motion */
+  ${m.curve.cssVar}: ${m.curve.value};
+  ${m.exitCurve.cssVar}: ${m.exitCurve.value};
+  ${d.press.cssVar}: ${d.press.ms}ms;
+  --dur-press: var(${d.press.cssVar});
+  ${d.exit.cssVar}: ${d.exit.ms}ms;
+  ${d.state.cssVar}: ${d.state.ms}ms;
+  --dur-state: var(${d.state.cssVar});
+  ${d.panel.cssVar}: ${d.panel.ms}ms;
+  --dur-glide: var(${d.panel.cssVar});
+  ${d.compact.cssVar}: ${d.compact.ms}ms;
+  ${d.media.cssVar}: ${d.media.ms}ms;
+  ${d.reveal.cssVar}: ${d.reveal.ms}ms;
+  --dur-reveal: var(${d.reveal.cssVar});
+  ${d.hero.cssVar}: ${d.hero.ms}ms;
+  --dur-hero: var(${d.hero.cssVar});
+  ${d.stagger.cssVar}: ${d.stagger.ms}ms;
+  ${d.copyFeedback.cssVar}: ${d.copyFeedback.ms}ms;
+  ${m.marble.cssVarFps}: ${m.marble.fps};
+  ${m.marble.cssVarBodyTau}: ${m.marble.bodyTauMs}ms;`;
+}
+
 function buildCss(spec) {
   const c = spec.colors;
   const f = spec.typography.families;
@@ -171,6 +194,9 @@ function buildCss(spec) {
   ${c.ember.cssVar}: ${c.ember.value.toLowerCase()};
   ${c.onEmber.cssVar}: ${c.onEmber.value.toLowerCase()};
   ${c.error.cssVar}: ${c.error.value.toLowerCase()};
+  ${c.done.cssVar}: ${c.done.value.toLowerCase()};
+  ${c.link.cssVar}: ${c.link.value.toLowerCase()};
+  ${c.model.cssVar}: ${c.model.value.toLowerCase()};
   ${c.scrim.cssVar}: ${c.scrim.cssValue};
 
   /* Typography */
@@ -214,23 +240,7 @@ function buildCss(spec) {
   ${spec.shadows.float.cssVar}: ${spec.shadows.float.value};
   ${spec.shadows.bustFloor.cssVar}: ${spec.shadows.bustFloor.value};
 
-  /* Motion */
-  ${m.curve.cssVar}: ${m.curve.value};
-  ${d.press.cssVar}: ${d.press.ms}ms;
-  --dur-press: var(${d.press.cssVar});
-  ${d.state.cssVar}: ${d.state.ms}ms;
-  --dur-state: var(${d.state.cssVar});
-  ${d.panel.cssVar}: ${d.panel.ms}ms;
-  --dur-glide: var(${d.panel.cssVar});
-  ${d.media.cssVar}: ${d.media.ms}ms;
-  ${d.reveal.cssVar}: ${d.reveal.ms}ms;
-  --dur-reveal: var(${d.reveal.cssVar});
-  ${d.hero.cssVar}: ${d.hero.ms}ms;
-  --dur-hero: var(${d.hero.cssVar});
-  ${d.stagger.cssVar}: ${d.stagger.ms}ms;
-  ${d.copyFeedback.cssVar}: ${d.copyFeedback.ms}ms;
-  ${m.marble.cssVarFps}: ${m.marble.fps};
-  ${m.marble.cssVarBodyTau}: ${m.marble.bodyTauMs}ms;
+${buildMotionCss(spec.motion)}
 }
 
 ${buildEditorialCss(spec)}
@@ -239,8 +249,10 @@ ${buildEditorialCss(spec)}
   :root,
   [data-surface="editorial"] {
     ${d.press.cssVar}: 0ms;
+    ${d.exit.cssVar}: 0ms;
     ${d.state.cssVar}: 0ms;
     ${d.panel.cssVar}: 0ms;
+    ${d.compact.cssVar}: 0ms;
     ${d.media.cssVar}: 0ms;
     ${d.reveal.cssVar}: 0ms;
     ${d.hero.cssVar}: 0ms;
@@ -272,6 +284,16 @@ function buildMarkdownTables(spec) {
     .map((a) => `| ${a.name}${a.default ? " (default)" : ""} | \`${a.hex}\` |`)
     .join("\n");
 
+  const roleSize = (r) => `${r.sizeSp} / ${r.lineHeightSp ?? r.lineHeight}`;
+  const roleRows = Object.entries(spec.typography.appScale)
+    .map(([name, r]) => `| \`${name}\` | ${spec.typography.families[r.family].primary} ${r.weight} | ${roleSize(r)}${r.desktop ? `; desktop ${roleSize(r.desktop)}` : ""} |`)
+    .join("\n");
+
+  const statusRows = Object.entries(spec.statusRoles)
+    .filter(([, role]) => role.meaning)
+    .map(([name, role]) => `| \`${name}\` | \`${spec.colors[role.foreground].cssVar}\` \`${spec.colors[role.foreground].value}\` | ${role.meaning} | ${role.labelRule} |`)
+    .join("\n");
+
   const radiiRows = Object.values(spec.radii)
     .map((r) => `| \`${r.cssVar}\` | \`${r.px}px\` | ${r.role} |`)
     .join("\n");
@@ -285,6 +307,7 @@ function buildMarkdownTables(spec) {
 
   const motionRows = [
     `| \`${spec.motion.curve.cssVar}\` | \`${spec.motion.curve.value}\` | All UI entrances, state transitions, and movement |`,
+    `| \`${spec.motion.exitCurve.cssVar}\` | \`${spec.motion.exitCurve.value}\` | Surfaces on the way out |`,
     ...Object.values(spec.motion.durationsMs).map(
       (d) => `| \`${d.cssVar}\` | \`${d.ms}ms\` | ${d.role} |`
     ),
@@ -296,7 +319,7 @@ function buildMarkdownTables(spec) {
     .map((e) => `| ${e.surface} | ${e.difference} | ${e.reason} |`)
     .join("\n");
 
-  return { colorRows, pairRows, accentRows, radiiRows, densityRows, motionRows, exceptionRows };
+  return { colorRows, pairRows, accentRows, roleRows, statusRows, radiiRows, densityRows, motionRows, exceptionRows };
 }
 
 function buildThemeReferenceBlock(spec) {
@@ -322,6 +345,9 @@ function buildThemeReferenceBlock(spec) {
   --color-ember: ${spec.colors.ember.value.toLowerCase()};
   --color-on-ember: ${spec.colors.onEmber.value.toLowerCase()};
   --color-error: ${spec.colors.error.value.toLowerCase()};
+  --color-done: ${spec.colors.done.value.toLowerCase()};
+  --color-link: ${spec.colors.link.value.toLowerCase()};
+  --color-model: ${spec.colors.model.value.toLowerCase()};
 
   --font-display: ${f.display.value};
   --font-sans: ${f.sans.value};
@@ -342,9 +368,12 @@ function buildThemeReferenceBlock(spec) {
   --shadow-float: ${spec.shadows.float.value};
 
   --ease-forge: ${spec.motion.curve.value};
+  --ease-exit: ${spec.motion.exitCurve.value};
   --duration-press: ${spec.motion.durationsMs.press.ms}ms;
+  --duration-exit: ${spec.motion.durationsMs.exit.ms}ms;
   --duration-state: ${spec.motion.durationsMs.state.ms}ms;
   --duration-panel: ${spec.motion.durationsMs.panel.ms}ms;
+  --duration-compact: ${spec.motion.durationsMs.compact.ms}ms;
   --duration-media: ${spec.motion.durationsMs.media.ms}ms;
   --duration-reveal: ${spec.motion.durationsMs.reveal.ms}ms;
   --duration-hero: ${spec.motion.durationsMs.hero.ms}ms;
@@ -374,7 +403,7 @@ The stage bust measures ${pack.stageBust} dp. Use the Forge curve for state (${p
 }
 
 function buildMarkdown(spec) {
-  const { colorRows, pairRows, accentRows, radiiRows, densityRows, motionRows, exceptionRows } =
+  const { colorRows, pairRows, accentRows, roleRows, statusRows, radiiRows, densityRows, motionRows, exceptionRows } =
     buildMarkdownTables(spec);
   const pg = spec.iconSizes.portraitGeometry;
   const f = spec.typography.families;
@@ -403,9 +432,17 @@ ${colorRows}
 | --- | --- | --- | --- |
 ${pairRows}
 
+### Status colors
+
+| Status | Color | Means | Shown with |
+| --- | --- | --- | --- |
+${statusRows}
+
+The rules for using them are in [COMPONENTS.md](./COMPONENTS.md#101-shared-interaction-rules).
+
 ### Optional per-bot light accents (in-app settings)
 
-The default is one ember (\`#FF7A1A\`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces \`ember\` in that bot's forge light, state label, caret, and send button. It never tints the marble.
+The default is one ember (\`#FF7A1A\`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces \`ember\` in that bot's forge light, ring, caret, text selection and send button. It never tints the marble, a word or a status icon.
 
 | Name | Hex |
 | --- | --- |
@@ -420,6 +457,14 @@ ${accentRows}
 | \`${f.mono.cssVar}\` | \`${f.mono.value}\` | ${f.mono.role} |
 | \`${t.display.cssVar}\` | \`${t.display.value}\` | ${t.display.role} |
 | \`${t.section.cssVar}\` (\`--tracking-widest\`) | \`${t.section.value}\` | ${t.section.role} |
+
+### App text roles
+
+Pick a role by name and never type a size. A line height above 10 is in sp, otherwise it multiplies the size. \`reading\` is for long text people read, such as chat messages. Everything inside that text sizes itself from it. The system text scale applies on top of every role.
+
+| Role | Face | Size / line height |
+| --- | --- | --- |
+${roleRows}
 
 ## 3. Shape and radii tokens
 

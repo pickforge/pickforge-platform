@@ -1,4 +1,4 @@
-// Generated from design-tokens.v3.json v3.4.0 by tool/sync_tokens.dart.
+// Generated from design-tokens.v3.json v3.6.0 by tool/sync_tokens.dart.
 import 'package:flutter/widgets.dart';
 
 abstract final class ForgeColors {
@@ -17,7 +17,10 @@ abstract final class ForgeColors {
   static const onMarble = Color(0xFF0A0A0B);
   static const ember = Color(0xFFFF7A1A);
   static const onEmber = Color(0xFF0A0A0B);
-  static const error = Color(0xFFF2777A);
+  static const error = Color(0xFFF3787B);
+  static const done = Color(0xFF5DB8A6);
+  static const link = Color(0xFF6AA8FF);
+  static const model = Color(0xFFA78CFA);
   static const scrim = Color(0xA30A0A0B);
 }
 
@@ -44,6 +47,69 @@ abstract final class ForgeBrasaEditorial {
 }
 
 abstract final class ForgeAppScale {
+  static const screenTitle = TextStyle(
+    fontFamily: 'GFS Didot',
+    package: 'pickforge_brand',
+    fontSize: 28,
+    fontWeight: FontWeight.w400,
+    height: 1.08,
+  );
+  static const approvalTitle = TextStyle(
+    fontFamily: 'GFS Didot',
+    package: 'pickforge_brand',
+    fontSize: 26,
+    fontWeight: FontWeight.w400,
+    height: 1.1,
+  );
+  static const headerTitle = TextStyle(
+    fontFamily: 'GFS Didot',
+    package: 'pickforge_brand',
+    fontSize: 21,
+    fontWeight: FontWeight.w400,
+    height: 1.12,
+  );
+  static const reading = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
+    height: 24 / 17,
+  );
+  static const readingDesktop = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 21.3 / 15,
+  );
+  static const body = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+  );
+  static const rowTitle = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    height: 1.3,
+  );
+  static const preview = TextStyle(
+    fontFamily: 'Geist',
+    package: 'pickforge_brand',
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+  );
+  static const code = TextStyle(
+    fontFamily: 'IBM Plex Mono',
+    package: 'pickforge_brand',
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+  );
   static const label = TextStyle(
     fontFamily: 'Geist',
     package: 'pickforge_brand',
@@ -79,13 +145,28 @@ abstract final class ForgeAppScale {
     fontFeatures: [FontFeature.tabularFigures()],
     letterSpacing: 11 * 0.08,
   );
-  static const code = TextStyle(
-    fontFamily: 'IBM Plex Mono',
-    package: 'pickforge_brand',
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-    height: 1.45,
-  );
+}
+
+/// What a small icon or a short word means. Never a fill or a card edge, and
+/// never the light of a character, which is `ForgeTheme.accent`.
+enum ForgeStatus {
+  /// Done or allowed.
+  done(ForgeColors.done),
+
+  /// Waiting on the person.
+  waiting(ForgeColors.ember),
+
+  /// Failed or blocked.
+  failed(ForgeColors.error),
+
+  /// Link or source.
+  link(ForgeColors.link),
+
+  /// AI model.
+  model(ForgeColors.model);
+
+  const ForgeStatus(this.color);
+  final Color color;
 }
 
 abstract final class ForgeAccents {
@@ -148,10 +229,14 @@ enum ForgeDensity {
 
 abstract final class ForgeMotion {
   static const easeForge = Cubic(0.28, 0.76, 0.24, 1);
+  static const easeExit = Cubic(0.4, 0, 1, 1);
   static const press = Duration(milliseconds: 190);
+  static const exit = Duration(milliseconds: 140);
   static const state = Duration(milliseconds: 360);
   static const panel = Duration(milliseconds: 560);
+  static const compact = Duration(milliseconds: 220);
   static const media = Duration(milliseconds: 460);
+  static const copyFeedback = Duration(milliseconds: 1400);
   static const bustFps = 8;
   static const bustStep = Duration(milliseconds: 125);
   static const bustBodyTau = Duration(milliseconds: 110);

@@ -1,6 +1,6 @@
 {
   "name": "@pickforge/tauri-updater",
-  "version": "0.14.4",
+  "version": "0.14.5",
   "description": "Framework-neutral Tauri update controller and Pickforge update dialog.",
   "license": "MIT",
   "repository": {

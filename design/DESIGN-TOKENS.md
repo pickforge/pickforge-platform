@@ -1,6 +1,6 @@
-<!-- Generated from packages/brand/tokens/design-tokens.v3.json (v3.4.0). Run `node scripts/sync-design-tokens.mjs --write` after editing the JSON source. -->
+<!-- Generated from packages/brand/tokens/design-tokens.v3.json (v3.6.0). Run `node scripts/sync-design-tokens.mjs --write` after editing the JSON source. -->
 
-# Design Tokens (v3.4.0)
+# Design Tokens (v3.6.0)
 
 Single source of truth for Pickforge v3 ("Marble and Ember") visual values, reconciled with [pickforge.dev](https://pickforge.dev/) on 2026-12-16.
 
@@ -27,7 +27,10 @@ Write the palette by hand from the versioned token export. Never derive it with 
 | `--color-on-marble` | `#0A0A0B` | Text and icons on marble |
 | `--color-ember` | `#FF7A1A` | Forge light, Lasca ember, active attention, caret, fuse line |
 | `--color-on-ember` | `#0A0A0B` | Text and icons on ember seals |
-| `--color-error` | `#F2777A` | Calm error red (~5.8:1 on ground) where an app separates semantic error text from ember focus |
+| `--color-error` | `#F3787B` | Failed or blocked. The only error color, never ember |
+| `--color-done` | `#5DB8A6` | Done or allowed |
+| `--color-link` | `#6AA8FF` | Links and sources |
+| `--color-model` | `#A78CFA` | AI models |
 | `--color-scrim` | `rgba(10, 10, 11, 0.64)` (`color-mix(in srgb, var(--color-brand-black) 64%, transparent)`) | Modal and takeover overlay backdrop |
 
 ### Semantic contrast pairs
@@ -46,15 +49,38 @@ Write the palette by hand from the versioned token export. Never derive it with 
 | `ink` on `field` | `#F2F2F3` / `#47423F` | 8.9:1 | Composers and input fields |
 | `muted` on `field` | `#BDB6B1` / `#47423F` | 5.0:1 | Placeholders inside composers and text inputs |
 | `ink` on `selection` | `#F2F2F3` / `#51423B` | 8.6:1 | Selected rows and active conversations |
-| `ember` on `ground` | `#FF7A1A` / `#222225` | 6.1:1 | Single active attention cue, needs-you label, inline error cue |
+| `ember` on `ground` | `#FF7A1A` / `#222225` | 6.1:1 | Single active attention cue, needs-you label |
 | `ember` on `surface1` | `#FF7A1A` / `#352C29` | 5.2:1 | Active attention cue on elevated sheet or tile |
 | `ember` on `surface2` | `#FF7A1A` / `#353538` | 4.7:1 | Active attention cue inside secondary surface |
-| `onEmber` on `ember` | `#0A0A0B` / `#FF7A1A` | 7.6:1 | Failure or blocked verdict seals |
-| `error` on `ground` | `#F2777A` / `#222225` | 5.8:1 | Calm semantic error text on app ground |
+| `onEmber` on `ember` | `#0A0A0B` / `#FF7A1A` | 7.6:1 | Ember buttons and the short copy confirmation |
+| `error` on `ground` | `#F3787B` / `#222225` | 5.9:1 | Failed or blocked, as text |
+| `error` on `surface1` | `#F3787B` / `#352C29` | 5.0:1 | Failed or blocked, as text |
+| `done` on `ground` | `#5DB8A6` / `#222225` | 6.7:1 | Done or allowed, as text |
+| `done` on `surface1` | `#5DB8A6` / `#352C29` | 5.7:1 | Done or allowed, as text |
+| `link` on `ground` | `#6AA8FF` / `#222225` | 6.5:1 | Links, as text |
+| `link` on `surface1` | `#6AA8FF` / `#352C29` | 5.6:1 | Links, as text |
+| `model` on `ground` | `#A78CFA` / `#222225` | 5.9:1 | Models, as text |
+| `model` on `surface1` | `#A78CFA` / `#352C29` | 5.0:1 | Models, as text |
+| `error` on `surface2` | `#F3787B` / `#353538` | 4.5:1 | Failed or blocked, as text |
+| `done` on `surface2` | `#5DB8A6` / `#353538` | 5.2:1 | Done or allowed, as text |
+| `link` on `surface2` | `#6AA8FF` / `#353538` | 5.0:1 | Links, as text |
+| `model` on `surface2` | `#A78CFA` / `#353538` | 4.5:1 | Models, as text |
+
+### Status colors
+
+| Status | Color | Means | Shown with |
+| --- | --- | --- | --- |
+| `done` | `--color-done` `#5DB8A6` | Done or allowed | Check and a short word |
+| `waiting` | `--color-ember` `#FF7A1A` | Waiting on the person | Clock or question icon and a short word. One lit focus on a screen |
+| `failed` | `--color-error` `#F3787B` | Failed or blocked | Cross and the plain cause, with Retry in the same place when it can work |
+| `link` | `--color-link` `#6AA8FF` | Link or source | Link icon or underline |
+| `model` | `--color-model` `#A78CFA` | AI model | Model icon and its name |
+
+The rules for using them are in [COMPONENTS.md](./COMPONENTS.md#101-shared-interaction-rules).
 
 ### Optional per-bot light accents (in-app settings)
 
-The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces `ember` in that bot's forge light, state label, caret, and send button. It never tints the marble.
+The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot its own light color in settings, pick from these eight values only. The accent replaces `ember` in that bot's forge light, ring, caret, text selection and send button. It never tints the marble, a word or a status icon.
 
 | Name | Hex |
 | --- | --- |
@@ -76,6 +102,25 @@ The default is one ember (`#FF7A1A`) across the app. When a user assigns a bot i
 | `--font-mono` | `"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace` | Code, commands, install snippets and terminal output only. Labels, values, states, times and metrics use Geist with tabular figures. |
 | `--tracking-display` | `-0.012em` | Display headlines (GFS Didot) |
 | `--tracking-section` (`--tracking-widest`) | `0.08em` | Uppercase Geist section labels (11px web, 11sp app) |
+
+### App text roles
+
+Pick a role by name and never type a size. A line height above 10 is in sp, otherwise it multiplies the size. `reading` is for long text people read, such as chat messages. Everything inside that text sizes itself from it. The system text scale applies on top of every role.
+
+| Role | Face | Size / line height |
+| --- | --- | --- |
+| `screenTitle` | GFS Didot 400 | 28 / 1.08 |
+| `approvalTitle` | GFS Didot 400 | 26 / 1.1 |
+| `headerTitle` | GFS Didot 400 | 21 / 1.12 |
+| `reading` | Geist 400 | 17 / 24; desktop 15 / 21.3 |
+| `body` | Geist 400 | 15 / 1.45 |
+| `rowTitle` | Geist 500 | 15 / 1.3 |
+| `preview` | Geist 400 | 13 / 1.4 |
+| `command` | IBM Plex Mono 400 | 13 / 1.45 |
+| `label` | Geist 500 | 13 / 1.35 |
+| `value` | Geist 400 | 14 / 1.3 |
+| `stateLabel` | Geist 400 | 12 / 1.3 |
+| `sectionLabel` | Geist 500 | 11 / 1.3 |
 
 ## 3. Shape and radii tokens
 
@@ -139,9 +184,12 @@ Do not put ember box-shadow glows on buttons or cards. The ember speaks through 
 | Token | Value | Role |
 | --- | --- | --- |
 | `--ease-forge` | `cubic-bezier(0.28, 0.76, 0.24, 1)` | All UI entrances, state transitions, and movement |
-| `--duration-press` | `190ms` | Button and control press feedback in apps |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Surfaces on the way out |
+| `--duration-press` | `190ms` | Button and control press feedback, one value in every app |
+| `--duration-exit` | `140ms` | Menus, sheets and notices on the way out, with ease-exit |
 | `--duration-state` | `360ms` | Color, pill selection and state transitions in apps |
 | `--duration-panel` | `560ms` | Message bubbles, panels, row focus, selector indicator in apps |
+| `--duration-compact` | `220ms` | Panels in the compact desktop density |
 | `--duration-media` | `460ms` | Image unfold inside bubbles and click pulse ripple |
 | `--duration-reveal` | `720ms` | Site scroll reveal entrances only |
 | `--duration-hero` | `820ms` | Site portrait entrance only |
@@ -203,7 +251,10 @@ The stage bust measures 150 dp. Use the Forge curve for state (280 ms) and panel
   --color-on-marble: #0a0a0b;
   --color-ember: #ff7a1a;
   --color-on-ember: #0a0a0b;
-  --color-error: #f2777a;
+  --color-error: #f3787b;
+  --color-done: #5db8a6;
+  --color-link: #6aa8ff;
+  --color-model: #a78cfa;
 
   --font-display: "GFS Didot", "Bodoni Moda", Georgia, "Times New Roman", serif;
   --font-sans: "Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -224,9 +275,12 @@ The stage bust measures 150 dp. Use the Forge curve for state (280 ms) and panel
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   --ease-forge: cubic-bezier(0.28, 0.76, 0.24, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --duration-press: 190ms;
+  --duration-exit: 140ms;
   --duration-state: 360ms;
   --duration-panel: 560ms;
+  --duration-compact: 220ms;
   --duration-media: 460ms;
   --duration-reveal: 720ms;
   --duration-hero: 820ms;

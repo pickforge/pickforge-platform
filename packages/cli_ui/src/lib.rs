@@ -6,7 +6,8 @@ pub mod signature;
 pub use first_use::{InvocationKind, default_state_dir, should_show_first_launch};
 pub use installer::{generate_posix_sh_snippet, generate_powershell_snippet};
 pub use palette::{
-    ColorChoice, EMBER_RGB, EnvSnapshot, INK_RGB, MARBLE_RGB, MUTED_RGB, Palette, TerminalEnv,
+    ColorChoice, DONE_RGB, EMBER_RGB, ERROR_RGB, EnvSnapshot, INK_RGB, MARBLE_RGB, MUTED_RGB,
+    Palette, TerminalEnv,
 };
 pub use signature::{
     LASCA_WIDTH, Product, SIGNATURE_GAP, SignatureLayout, format_failure, format_installed,
@@ -42,7 +43,7 @@ mod tests {
     #[test]
     fn palette_matches_pinned_v3_3_tokens_json() {
         let json = include_str!("../../brand/tokens/design-tokens.v3.json");
-        assert!(json.contains("\"version\": \"3.4.0\""));
+        assert!(json.contains("\"version\": \"3.6.0\""));
         assert!(json.contains("#FF7A1A"));
         assert!(json.contains("#E9E6DF"));
         assert!(json.contains("#BDB6B1"));
@@ -51,6 +52,10 @@ mod tests {
         assert_eq!(MARBLE_RGB, (233, 230, 223));
         assert_eq!(MUTED_RGB, (189, 182, 177));
         assert_eq!(INK_RGB, (242, 242, 243));
+        assert!(json.contains("#5DB8A6"));
+        assert!(json.contains("#F3787B"));
+        assert_eq!(DONE_RGB, (93, 184, 166));
+        assert_eq!(ERROR_RGB, (243, 120, 123));
     }
 
     #[test]

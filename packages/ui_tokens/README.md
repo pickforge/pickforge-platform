@@ -1,9 +1,9 @@
 # `pickforge-ui-tokens`
 
-Shared Marble and Ember (`v3.4.0`) native visual primitives for Rust desktop apps (Brontes softbuffer viewer and Lalia GTK4 layer-shell overlay).
+Shared Marble and Ember (`v3.6.0`) native visual primitives for Rust desktop apps (Brontes softbuffer viewer and Lalia GTK4 layer-shell overlay).
 
 - Zero GTK, winit, softbuffer, or CLI dependencies (`std` only).
-- Token source: [`design-tokens.v3.json`](../brand/tokens/design-tokens.v3.json) v3.4.0.
+- Token source: [`design-tokens.v3.json`](../brand/tokens/design-tokens.v3.json) v3.6.0.
 - Includes semantic RGB tokens, radii, spacing, `ease-forge` reversible transitions, 8 fps Bayer 4x4 constants, 11-bar voice visual state machine (visual behavior only), Brontes takeover state machine, and single-line live caption tail trimmer.
 
 The opt-in `controls` module supplies `Density` for spacing, type and minimum targets.

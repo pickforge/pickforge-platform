@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pickforge Design System Catalogue · v3.4.3</title>
+  <title>Pickforge Design System Catalogue · v3.6.0</title>
   <link rel="stylesheet" href="../tokens.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -188,7 +188,13 @@
     .model-meta { min-width: 0; flex: 1; }
     .model-meta strong { display: block; font-size: 1rem; font-weight: 600; color: var(--color-ink); }
     .status-line { display: block; font-family: var(--font-sans); font-feature-settings: "tnum"; font-size: 0.8rem; color: var(--color-muted); margin-top: 0.13rem; }
-    .status-line.is-error { color: var(--color-ember); }
+    .status-line.is-error { color: var(--color-error); }
+    .status { display: inline-flex; align-items: center; gap: 0.35rem; font: 500 0.87rem/1.35 var(--font-sans); color: var(--status); }
+    .status svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .status-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.27rem 0.93rem; padding: 0.53rem 0; }
+    .lights { display: flex; flex-wrap: wrap; gap: 0.93rem; margin-top: 0.8rem; }
+    .light { display: grid; justify-items: center; gap: 0.4rem; }
+    .light span:first-child { width: 56px; height: 56px; border-radius: 50%; background: url("assets/bust-caliope.jpg") center 20% / 150%; box-shadow: 0 0 0 2px var(--light), 0 0 18px -2px var(--light); }
     .progress-track {
       height: 3px;
       border-radius: 4px;
@@ -302,8 +308,8 @@
       font: 400 0.93rem/1.4 var(--font-sans);
       transition: border-color var(--duration-state) var(--ease-forge);
     }
-    .field-input[aria-invalid="true"] { border-color: var(--color-ember); }
-    .field-error { font-family: var(--font-sans); font-size: 0.8rem; color: var(--color-ember); min-height: 1.2rem; }
+    .field-input[aria-invalid="true"] { border-color: var(--color-error); }
+    .field-error { font-family: var(--font-sans); font-size: 0.8rem; color: var(--color-error); min-height: 1.2rem; }
 
     /* Menu and confirmation */
     .menu-wrap { position: relative; display: inline-block; }
@@ -570,7 +576,7 @@
       <div class="brand">
         <img src="assets/lasca-mark.svg" width="38" height="38" alt="Pickforge Lasca mark" />
         <div>
-          <span class="section-label">Pickforge Studio · v3.4.3</span>
+          <span class="section-label">Pickforge Studio · v3.6.0</span>
           <h1 class="brand-title">Design System Catalogue</h1>
         </div>
       </div>
@@ -737,6 +743,23 @@
             <p style="margin:0.27rem 0 0;font-size:0.87rem">Steps at 8 fps when visible; freezes to a static frame under reduced motion.</p>
           </div>
           <canvas id="large-lasca" width="72" height="72" aria-label="Animated Lasca mark"></canvas>
+        </div>
+      </article>
+
+      <!-- Status and lights -->
+      <article class="card" aria-labelledby="status-heading">
+        <span class="section-label">Status · v3.6.0</span>
+        <h2 id="status-heading">Status and lights</h2>
+        <p>Status colors an icon and a word. Light stays on the character, even when the hue is the same.</p>
+        <div class="status-row"><span>Backup</span><span class="status" style="--status:var(--color-done)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done</span></div>
+        <div class="status-row"><span>Send the reply</span><span class="status" style="--status:var(--color-ember)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg>Needs you</span></div>
+        <div class="status-row"><span>Upload</span><span class="status" style="--status:var(--color-error)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>No connection</span></div>
+        <div class="status-row"><span>Source</span><span class="status" style="--status:var(--color-link)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6H6v12h12v-3M13 5h6v6M19 5l-8 8"/></svg>Release notes</span></div>
+        <div class="status-row"><span>Written by</span><span class="status" style="--status:var(--color-model)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg>Calliope model</span></div>
+        <div class="lights" role="group" aria-label="Characters wearing light">
+          <div class="light" style="--light:#5DB8A6"><span></span><span class="state-label">Verdete</span></div>
+          <div class="light" style="--light:#6AA8FF"><span></span><span class="state-label">Céu</span></div>
+          <div class="light" style="--light:#A78BFA"><span></span><span class="state-label">Lilás</span></div>
         </div>
       </article>
 

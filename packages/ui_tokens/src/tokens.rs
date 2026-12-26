@@ -1,6 +1,6 @@
-//! Canonical Marble and Ember (v3.4.0) tokens for native Rust/GTK surfaces.
+//! Canonical Marble and Ember (v3.6.0) tokens for native Rust/GTK surfaces.
 //!
-//! Values match `packages/brand/tokens/design-tokens.v3.json` v3.4.0.
+//! Values match `packages/brand/tokens/design-tokens.v3.json` v3.6.0.
 //! Colors are the warm bronze app surfaces; motion is the calm app rhythm.
 //! Zero GUI toolkit, windowing, or CLI dependencies.
 
@@ -37,7 +37,7 @@ impl Rgb {
     }
 }
 
-pub const TOKENS_VERSION: &str = "3.4.0";
+pub const TOKENS_VERSION: &str = "3.6.0";
 
 pub struct Colors;
 impl Colors {
@@ -55,7 +55,10 @@ impl Colors {
     pub const ON_MARBLE: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
     pub const EMBER: Rgb = Rgb::new(0xFF, 0x7A, 0x1A);
     pub const ON_EMBER: Rgb = Rgb::new(0x0A, 0x0A, 0x0B);
-    pub const ERROR: Rgb = Rgb::new(0xF2, 0x77, 0x7A);
+    pub const ERROR: Rgb = Rgb::new(0xF3, 0x78, 0x7B);
+    pub const DONE: Rgb = Rgb::new(0x5D, 0xB8, 0xA6);
+    pub const LINK: Rgb = Rgb::new(0x6A, 0xA8, 0xFF);
+    pub const MODEL: Rgb = Rgb::new(0xA7, 0x8C, 0xFA);
     pub const HAIRLINE_ALPHA: f32 = 0.10;
     pub const SCRIM_ALPHA: f32 = 0.64;
     pub const OVERLAY_SURFACE_ALPHA: f64 = 0.96;
@@ -92,9 +95,12 @@ impl Spacing {
 pub struct DurationsMs;
 impl DurationsMs {
     pub const PRESS: f32 = 190.0;
+    pub const EXIT: f32 = 140.0;
     pub const STATE: f32 = 360.0;
     pub const PANEL: f32 = 560.0;
+    pub const COMPACT: f32 = 220.0;
     pub const MEDIA: f32 = 460.0;
+    pub const COPY_FEEDBACK: f32 = 1400.0;
     pub const BUST_FPS: u32 = 8;
     pub const BUST_STEP_MS: f32 = 125.0;
     pub const BUST_BODY_TAU_MS: f32 = 110.0;

@@ -56,7 +56,7 @@
   background: var(--pf-surface-2);
   color: var(--pf-text-hi);
 }
-/* Ember is reserved for one failure, blocked or copy-confirmed control. */
+/* Ember is reserved for one destructive or copy-confirmed control. */
 .pf-btn--ember {
   background: var(--pf-ember);
   color: var(--pf-on-ember);
@@ -182,7 +182,7 @@ textarea.pf-field-input {
   color: var(--pf-text-low);
 }
 .pf-field-input[aria-invalid="true"] {
-  border-color: var(--pf-ember);
+  border-color: var(--pf-error);
 }
 .pf-field-input:disabled {
   opacity: 0.42;
@@ -190,7 +190,7 @@ textarea.pf-field-input {
 }
 .pf-field-error {
   margin: 0;
-  color: var(--pf-ember);
+  color: var(--pf-error);
   font: 12px/1.4 var(--pf-font-sans);
   font-variant-numeric: tabular-nums;
 }
@@ -229,8 +229,8 @@ textarea.pf-field-input {
   padding: 0 var(--pf-space-lg);
 }
 .pf-command-copy[data-state="failed"] {
-  background: var(--pf-error);
-  color: var(--pf-brand-black);
+  background: var(--pf-surface-1);
+  color: var(--pf-error);
 }
 .pf-command-copy[data-state="copied"] {
   background: var(--pf-ember);
@@ -264,7 +264,7 @@ textarea.pf-field-input {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--pf-space-sm) var(--pf-space-md);
-  color: var(--pf-ember);
+  color: var(--pf-error);
   font: 12px/1.4 var(--pf-font-sans);
   font-variant-numeric: tabular-nums;
 }

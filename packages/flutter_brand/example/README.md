@@ -11,8 +11,8 @@ The browser and display settings determine its physical size.
 | Controls | [Buttons](http://127.0.0.1:7357/?component=button), [Text field](http://127.0.0.1:7357/?component=field), [Toggle](http://127.0.0.1:7357/?component=toggle) |
 | Navigation | [Segmented selector](http://127.0.0.1:7357/?component=selector), [Underline tabs](http://127.0.0.1:7357/?component=tabs), [Two panes](http://127.0.0.1:7357/?component=panes) |
 | Lists | [Row](http://127.0.0.1:7357/?component=row), [Expandable row](http://127.0.0.1:7357/?component=expandable), [Model row](http://127.0.0.1:7357/?component=model) |
-| Feedback | [Progress](http://127.0.0.1:7357/?component=progress), [Step track](http://127.0.0.1:7357/?component=steps), [Retry](http://127.0.0.1:7357/?component=retry) |
-| Decisions | [Panel](http://127.0.0.1:7357/?component=panel), [Decision stage](http://127.0.0.1:7357/?component=decision) |
+| Feedback | [Progress](http://127.0.0.1:7357/?component=progress), [Step track](http://127.0.0.1:7357/?component=steps), [Retry](http://127.0.0.1:7357/?component=retry), [Ring](http://127.0.0.1:7357/?component=ring), [Notice](http://127.0.0.1:7357/?component=notice) |
+| Decisions | [Panel](http://127.0.0.1:7357/?component=panel), [Sheet](http://127.0.0.1:7357/?component=sheet), [Decision stage](http://127.0.0.1:7357/?component=decision) |
 | Artwork | [Portrait](http://127.0.0.1:7357/?component=portrait), [Living statue](http://127.0.0.1:7357/?component=statue), [Lasca](http://127.0.0.1:7357/?component=lasca) |
 
 The portrait and statue use the [Calliope images](https://github.com/pickforge/branding-visual/tree/6a1b1f78161ec9b8e6fb75db146ade498c5565ce/assets/v3/busts/sm) bundled with this example. They work offline.
@@ -38,7 +38,7 @@ Open [In testing](http://127.0.0.1:7357/?scenario=normal) and press Start. The e
 
 Open [Controls](http://127.0.0.1:7357/?view=approved). Save keeps the name and notifications in memory. Cancel restores the last saved values. Downloads simulates a 466 MB transfer. Press Escape to cancel or Replay to start again.
 
-Pass a `ForgeControlScale` to `ForgeButton.scale` and `ForgeField.scale` to opt in. Use the same scale for `ForgeSwitchRow` and `ForgeElasticSelector`. Set `underline: true` for tabs. `ForgeProgressRing` accepts a fraction from 0 to 1 and an optional center widget. At 1 it shows a check.
+Pass a `ForgeControlScale` to `ForgeButton.scale` and `ForgeField.scale` to opt in. Use the same scale for `ForgeSwitchRow` and `ForgeElasticSelector`. Set `underline: true` for tabs. `ForgeProgressRing` accepts a fraction from 0 to 1 and an optional center widget. At 1 it shows a check. Without a fraction it turns until the work ends.
 
 For multi-field forms, `ForgeField` forwards `autofocus`, `textCapitalization`, `textInputAction` and `onSubmitted` to Flutter. Use `TextInputAction.next` to move to the next field and `TextInputAction.done` on the field that submits the form.
 

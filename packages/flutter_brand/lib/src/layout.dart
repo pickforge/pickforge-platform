@@ -54,6 +54,71 @@ abstract final class ForgePanel {
     );
     return navigator.push(route);
   }
+
+  /// The same panel, from the bottom edge. Drag, the back button or a tap
+  /// outside closes it. The content scrolls and stays above the keyboard.
+  /// Set [ownScroll] when [builder] returns a list or another scroll view that
+  /// brings its own padding.
+  static Future<T?> sheet<T>(
+    BuildContext context, {
+    required WidgetBuilder builder,
+    bool ownScroll = false,
+  }) {
+    final theme = ForgeTheme.of(context);
+    final reduced = forgeReducedMotion(context);
+    return showModalBottomSheet<T>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: theme.surfaceNeutral,
+      barrierColor: ForgeColors.scrim,
+      constraints: const BoxConstraints(maxWidth: 560),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(ForgeRadii.card),
+        ),
+      ),
+      sheetAnimationStyle: reduced
+          ? AnimationStyle.noAnimation
+          : AnimationStyle(
+              duration: theme.panel,
+              reverseDuration: ForgeMotion.exit,
+              curve: ForgeMotion.easeForge,
+              // The controller runs backwards on the way out.
+              reverseCurve: ForgeMotion.easeExit.flipped,
+            ),
+      builder: (context) {
+        final media = MediaQuery.of(context);
+        // The sheet clears the keyboard and the system bar once, so its content
+        // must not see the keyboard again.
+        return Padding(
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: MediaQuery(
+            data: media
+                .copyWith(disableAnimations: reduced)
+                .removeViewInsets(removeBottom: true),
+            child: SafeArea(
+              top: false,
+              child: Builder(
+                builder: (context) => ownScroll
+                    ? builder(context)
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(
+                          ForgeSpacing.inset,
+                          0,
+                          ForgeSpacing.inset,
+                          ForgeSpacing.xl,
+                        ),
+                        child: builder(context),
+                      ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// Keep selection in the consumer. Both subtrees stay mounted on resize.

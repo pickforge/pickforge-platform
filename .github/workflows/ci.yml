@@ -54,6 +54,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Check Edge Function imports
+        run: node scripts/check-edge-function-imports.mjs
+
       - name: Test
         run: bun run test
 

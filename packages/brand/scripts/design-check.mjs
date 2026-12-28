@@ -308,6 +308,30 @@ export function compare(baseFindings, headFindings, exceptions = [], moved = new
   return { fresh, old, excused, unused };
 }
 
+/**
+ * What a change stops checking or excuses. Paths are compared by the files they reach, so a wider
+ * path is fine, and a file that moved is followed. Every new ignore and exception counts, also in
+ * the first configuration of an app.
+ */
+export function loosened(before, now, base, head, moved = new Map()) {
+  const kept = claimed(head, now);
+  const checked = claimed(base, before);
+  const gone = new Map([...checked].filter(([path]) => !head.has(path)));
+  const added = new Map([...head].filter(([path]) => !base.has(path)));
+  const reached = [...claimed(head, before).keys(), ...moves(gone, added).values()];
+  const lost = [...new Set(reached)].filter((path) => !kept.has(path));
+  const ignored = new Set((before.ignore ?? []).map((entry) => entry.path));
+  const values = (config, rename = (path) => path) =>
+    (config.exceptions ?? []).flatMap((entry) => entry.values.map((value) => ({ rule: entry.rule, path: rename(entry.path), value: normalize(value) })));
+  const excused = new Set(values(before, (path) => moved.get(path) ?? path).map(key));
+  return [
+    ...lost.slice(0, 5).map((path) => `${path}  is no longer checked`),
+    ...(lost.length > 5 ? [`${lost.length - 5} more files  are no longer checked`] : []),
+    ...(now.ignore ?? []).filter((entry) => !ignored.has(entry.path)).map((entry) => `${entry.path}  is a new ignore`),
+    ...values(now).filter((item) => !excused.has(key(item))).map((item) => `${item.path}  ${item.rule}  ${item.value}  is a new exception`),
+  ];
+}
+
 const git = (root, ...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
 
 /** Tracked and new files. Without git, every file outside build folders. */
@@ -327,7 +351,9 @@ function directory(root) {
 }
 
 /** The files of the merge base, or of the parent on the compared branch itself. */
-function commit(root, ref) {
+function commit(root, name) {
+  // GitHub sends zeros as the previous commit when a push creates the branch.
+  const ref = /^0{40}$/.test(name) ? "HEAD" : name;
   let base = git(root, "merge-base", ref, "HEAD").trim();
   if (git(root, "rev-parse", `${ref}^{commit}`).trim() === git(root, "rev-parse", "HEAD").trim()) {
     base = git(root, "rev-list", "--max-count=2", "--first-parent", "HEAD").trim().split("\n").at(-1);
@@ -352,18 +378,32 @@ function commit(root, ref) {
 }
 
 function parse(args) {
-  const options = { root: process.cwd(), base: "origin/main", baseDir: null, list: false, write: false };
+  const options = { root: process.cwd(), base: "origin/main", baseDir: null, list: false, write: false, accepted: false };
   const names = { "--root": "root", "--base": "base", "--base-dir": "baseDir" };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--list") options.list = true;
     else if (args[i] === "--write") options.write = true;
+    else if (args[i] === "--accepted") options.accepted = true;
     else if (names[args[i]] && args[i + 1]) options[names[args[i]]] = args[++i];
-    else throw new Error("usage: design-check [--root DIR] [--base REF | --base-dir DIR] [--list | --write]");
+    else throw new Error("usage: design-check [--root DIR] [--base REF | --base-dir DIR] [--accepted] [--list | --write]");
   }
   return options;
 }
 
 const show = (item) => `${item.path}:${item.line}  ${item.rule}  ${item.value}  use ${item.use}`;
+
+/** Puts the tokens of this revision in every generated block. */
+function refresh(root, files) {
+  const block = tokenBlock();
+  for (const [path, read] of files) {
+    const before = read();
+    const after = before.replace(blocks(), () => block);
+    if (after !== before) {
+      writeFileSync(join(root, path), after);
+      console.log(`wrote ${path}`);
+    }
+  }
+}
 
 export function run(args) {
   const options = parse(args);
@@ -371,15 +411,7 @@ export function run(args) {
   const config = readConfig(readFileSync(join(root, "design-system.json"), "utf8"));
   const head = directory(root);
   if (options.write) {
-    const block = tokenBlock();
-    for (const [path, read] of claimed(head, config)) {
-      const before = read();
-      const after = before.replace(blocks(), () => block);
-      if (after !== before) {
-        writeFileSync(join(root, path), after);
-        console.log(`wrote ${path}`);
-      }
-    }
+    refresh(root, claimed(head, config));
     return 0;
   }
   if (options.list) {
@@ -388,14 +420,17 @@ export function run(args) {
   }
   const base = options.baseDir ? directory(resolve(options.baseDir)) : commit(root, options.base);
   // A change cannot leave the check by dropping a path from the configuration.
-  const before = base.has("design-system.json") ? JSON.parse(base.get("design-system.json")()).paths : [];
-  const paths = [...new Set([...config.paths, ...before])];
+  const before = base.has("design-system.json") ? JSON.parse(base.get("design-system.json")()) : { paths: [] };
+  const paths = [...new Set([...config.paths, ...before.paths])];
   const [old, now] = [claimed(base, config, paths), claimed(head, config, paths)];
-  const result = compare(findings(old, config), findings(now, config), config.exceptions, moves(old, now));
+  const moved = moves(old, now);
+  const result = compare(findings(old, config), findings(now, config), config.exceptions, moved);
+  const looser = options.accepted ? [] : loosened(before, config, base, head, moved);
   for (const item of result.fresh) console.log(`NEW  ${show(item)}`);
   for (const entry of result.unused) console.log(`UNUSED  ${entry.path}  ${entry.rule}  ${entry.value}  remove this exception from design-system.json`);
+  for (const line of looser) console.log(`LOOSENED  ${line}. Only the owner can accept this, by merging it`);
   console.log(`design-check: ${result.fresh.length} new, ${result.old.length} old, ${result.excused.length} with a reason`);
-  return result.fresh.length || result.unused.length ? 1 : 0;
+  return result.fresh.length || result.unused.length || looser.length ? 1 : 0;
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

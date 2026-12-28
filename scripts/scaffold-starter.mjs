@@ -1,18 +1,20 @@
 #!/usr/bin/env node
 // Copies one or more starters into a new product folder and fills placeholders.
 // One target lands at the root of --out. Several targets land in --out/<target>/
-// with a combined root AGENTS.md and CLAUDE.md.
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+// with a combined root AGENTS.md and CLAUDE.md. The design check always lands at the root.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 export const STARTERS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../starters");
+/** The platform commit every starter pins. check-starters.mjs compares the manifests with it. */
+export const PLATFORM = "36bb78e9afbe92182a20b5077fa4f297e9b6c76b";
 export const TARGETS = {
-  web: { pkg: "@pickforge/brand", platforms: "web" },
-  flutter: { pkg: "pickforge_brand", platforms: "android,ios" },
-  "rust-cli": { pkg: "pickforge-cli-ui", platforms: "linux,macos,windows" },
-  "rust-native": { pkg: "pickforge-ui-tokens", platforms: "linux" },
+  web: { pkg: "@pickforge/brand", platforms: "web", ui: ["src/**", "public/**"] },
+  flutter: { pkg: "pickforge_brand", platforms: "android,ios", ui: ["lib/**"] },
+  "rust-cli": { pkg: "pickforge-cli-ui", platforms: "linux,macos,windows", ui: ["src/**"] },
+  "rust-native": { pkg: "pickforge-ui-tokens", platforms: "linux", ui: ["src/**"] },
 };
 const SKIP = new Set(["node_modules", "target", ".dart_tool", "build", "dist", ".astro", ".fvm", "Cargo.lock", "pubspec.lock", "bun.lock"]);
 // Values land inside Rust, Dart, TOML, YAML and JSON strings, so quoting and interpolation characters are refused.
@@ -74,6 +76,15 @@ function combinedAgents(opts) {
   return `${opts.name.trim()} (\`${opts.slug}\`, symbol ${opts.symbol.trim()}, portrait ${opts.portrait.trim()}) is a Pickforge product.\n\n${generic}\n\n${rows.join("\n")}\n`;
 }
 
+function addDesignCheck(out, targets, multi) {
+  mkdirSync(join(out, ".github/workflows"), { recursive: true });
+  mkdirSync(join(out, "scripts"), { recursive: true });
+  copyFileSync(join(STARTERS_DIR, "design.yml"), join(out, ".github/workflows/design.yml"));
+  copyFileSync(join(STARTERS_DIR, "../design/design-check.sh"), join(out, "scripts/design-check.sh"));
+  const paths = targets.flatMap((t) => TARGETS[t].ui.map((path) => (multi ? `${t}/${path}` : path)));
+  writeFileSync(join(out, "design-system.json"), `${JSON.stringify({ platform: PLATFORM, paths }, null, 2)}\n`);
+}
+
 export function scaffold(rawOpts) {
   const opts = validate(rawOpts);
   const out = resolve(opts.out);
@@ -82,6 +93,7 @@ export function scaffold(rawOpts) {
   for (const target of opts.targets) {
     copyTree(join(STARTERS_DIR, target), multi ? join(out, target) : out, values(opts, target));
   }
+  addDesignCheck(out, opts.targets, multi);
   if (multi) {
     writeFileSync(join(out, "AGENTS.md"), combinedAgents(opts));
     writeFileSync(join(out, "CLAUDE.md"), "@AGENTS.md\n");

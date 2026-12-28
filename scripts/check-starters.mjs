@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Checks starter instructions, dependency pins and scaffold output.
 // Needs no network and no sibling checkout.
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { STARTERS_DIR, TARGETS, scaffold } from "./scaffold-starter.mjs";
+import { PLATFORM, STARTERS_DIR, TARGETS, scaffold } from "./scaffold-starter.mjs";
 
 const GUIDE = "https://github.com/pickforge/pickforge-platform/blob/main/";
 const GUIDE_FILES = [
@@ -19,9 +20,9 @@ const GIT = "https://github.com/pickforge/pickforge-platform.git";
 // Expected pins per target: the manifest and the exact strings it must contain.
 const PINS = {
   web: ["package.json", [`"@pickforge/brand": "0.16.0"`]],
-  flutter: ["pubspec.yaml", [`url: ${GIT}`, "path: packages/flutter_brand", "ref: 1aadac311f2bca67fd53258e76b426d42ef263f4"]],
-  "rust-cli": ["Cargo.toml.tmpl", [`pickforge-cli-ui = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
-  "rust-native": ["Cargo.toml.tmpl", [`pickforge-ui-tokens = { git = "${GIT}", rev = "1aadac311f2bca67fd53258e76b426d42ef263f4" }`]],
+  flutter: ["pubspec.yaml", [`url: ${GIT}`, "path: packages/flutter_brand", `ref: ${PLATFORM}`]],
+  "rust-cli": ["Cargo.toml.tmpl", [`pickforge-cli-ui = { git = "${GIT}", rev = "${PLATFORM}" }`]],
+  "rust-native": ["Cargo.toml.tmpl", [`pickforge-ui-tokens = { git = "${GIT}", rev = "${PLATFORM}" }`]],
 };
 // Local links that would break once the starter is a standalone repository.
 const LOCAL_LINK = /(^|[\s"'`(=])\.\.\/|file:|link:|workspace:|branding-visual|pickforge-platform\/packages/m;
@@ -85,6 +86,17 @@ function expectScaffoldError(opts, message, verify) {
   }
 }
 
+const CHECKER = join(STARTERS_DIR, "../packages/brand/scripts/design-check.mjs");
+
+/** A new product starts with the check in place and nothing to forgive. */
+function checkDesign(target, out) {
+  for (const file of ["scripts/design-check.sh", ".github/workflows/design.yml"]) {
+    if (!existsSync(join(out, file))) fail(`scaffold ${target}: missing ${file}`);
+  }
+  const drift = execFileSync("node", [CHECKER, "--root", out, "--list"], { encoding: "utf8" });
+  if (drift) fail(`scaffold ${target}: design drift\n${drift.trim()}`);
+}
+
 function checkScaffold() {
   const tmp = mkdtempSync(join(tmpdir(), "pf-check-starters-"));
   const base = { name: "Pickforge Probe", slug: "pickforge-probe", symbol: "Ψ", portrait: "Probe" };
@@ -97,6 +109,7 @@ function checkScaffold() {
         const left = readFileSync(path, "utf8").match(/\{\{[A-Z_]+\}\}/);
         if (left) fail(`scaffold ${target}: ${relative(out, path)} keeps ${left[0]}`);
       }
+      checkDesign(target, out);
     }
     const root = readFileSync(join(tmp, "all", "AGENTS.md"), "utf8");
     if (!root.includes("Design system reuse rule:") || !GUIDE_FILES.every((f) => root.includes(GUIDE + f))) {

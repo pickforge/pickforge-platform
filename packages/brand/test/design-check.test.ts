@@ -113,9 +113,58 @@ describe("design-check", () => {
     config({ exceptions: [entry] });
     expect(check()).toMatchObject({ code: 2, out: expect.stringContaining("reason") });
     config({ exceptions: [{ ...entry, reason: "Slack logo" }] });
-    expect(check()).toMatchObject({ code: 0, out: expect.stringContaining("1 with a reason") });
+    expect(check("--accepted")).toMatchObject({ code: 0, out: expect.stringContaining("1 with a reason") });
     write("lib/a.dart", old);
     expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("UNUSED") });
+  });
+
+  it("fails when the configuration checks less or excuses more than the base", () => {
+    config({ ignore: [{ path: "**", reason: "Later" }] });
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("LOOSENED  lib/a.dart  is no longer checked") });
+    // The merge was the owner's answer, so the main branch does not ask again.
+    expect(check("--accepted").code).toBe(0);
+    config({ paths: ["web/**"] });
+    expect(check().out).toContain("LOOSENED  lib/a.dart");
+    config({ ignore: [{ path: "lib/next/**", reason: "Later" }] });
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("LOOSENED  lib/next/**  is a new ignore") });
+    config({ paths: ["**"] });
+    expect(check().code).toBe(0);
+  });
+
+  it("follows a file that moves out of the checked paths", () => {
+    mkdirSync(join(root, "src"));
+    renameSync(join(root, "lib/a.dart"), join(root, "src/a.dart"));
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("LOOSENED  src/a.dart  is no longer checked") });
+    config({ paths: ["src/**"] });
+    expect(check().code).toBe(0);
+  });
+
+  it("asks for the exceptions of a first configuration too", () => {
+    rmSync(join(root, "design-system.json"));
+    git("commit", "-qam", "no configuration");
+    git("branch", "-qf", "main");
+    git("commit", "-qm", "next", "--allow-empty");
+    config();
+    expect(check()).toMatchObject({ code: 0, out: expect.stringContaining("0 new, 2 old") });
+    write("lib/a.dart", `${old}final e = Color(0xFF36C5F0);\n`);
+    config({ exceptions: [{ rule: "raw-color", path: "lib/a.dart", values: ["Color(0xFF36C5F0)"], reason: "Slack logo" }] });
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("is a new exception") });
+  });
+
+  it("asks once for an exception and lets it follow a moved file", () => {
+    const logo = `${old}final e = Color(0xFF36C5F0);\n`;
+    const entry = { rule: "raw-color", path: "lib/a.dart", values: ["Color(0xFF36C5F0)"], reason: "Slack logo" };
+    write("lib/a.dart", logo);
+    config({ exceptions: [entry] });
+    expect(check()).toMatchObject({ code: 1, out: expect.stringContaining("LOOSENED  lib/a.dart  raw-color") });
+    git("add", "-A");
+    git("commit", "-qm", "accepted");
+    git("branch", "-qf", "main");
+    git("commit", "-qm", "next", "--allow-empty");
+    expect(check().code).toBe(0);
+    renameSync(join(root, "lib/a.dart"), join(root, "lib/b.dart"));
+    config({ exceptions: [{ ...entry, path: "lib/b.dart" }] });
+    expect(check()).toMatchObject({ code: 0, out: expect.stringContaining("1 with a reason") });
   });
 
   it("never forgives an old pin, also when only the platform moves", () => {
@@ -160,6 +209,7 @@ describe("design-check", () => {
     git("commit", "-qam", "drift");
     git("branch", "-qf", "main");
     expect(check().out).toContain("1 new");
+    expect(check("--base", "0".repeat(40)).out).toContain("1 new");
     const base = mkdtempSync(join(tmpdir(), "design-base-"));
     execFileSync("sh", ["-c", `git archive main~1 | tar -x -C "${base}"`], { cwd: root });
     rmSync(join(root, ".git"), { recursive: true });

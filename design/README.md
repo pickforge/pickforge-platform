@@ -21,7 +21,7 @@ One checker reads Dart, CSS, Svelte, Astro, HTML, TypeScript, Rust, Kotlin and Q
 
 New drift fails. Old drift is compared with the merge base by rule, file and value, so it can only fall. A moved file keeps its old drift. Nothing has to be cleaned first, and there is no baseline file to edit.
 
-1. Copy [`design-check.sh`](design-check.sh) to `tools/` in the app and run it in the local gate and in CI.
+1. Copy [`design-check.sh`](design-check.sh) to `scripts/` in the app and run it in the local gate and in a required CI job.
 2. Add `design-system.json` to the root. `platform` pins the checker, its tokens and every package from this repository.
 
 ```json
@@ -35,7 +35,7 @@ New drift fails. Old drift is compared with the merge base by rule, file and val
 }
 ```
 
-A page that cannot load `@pickforge/brand`, such as an offline report, carries the tokens in a block. Add these two comments and run `tools/design-check.sh --write`. The check fails when the block is edited or belongs to another revision.
+A page that cannot load `@pickforge/brand`, such as an offline report, carries the tokens in a block. Add these two comments and run `scripts/design-check.sh --write`. The check fails when the block is edited or belongs to another revision.
 
 ```css
 /* pickforge tokens: start. Written by design-check --write. */
@@ -44,6 +44,19 @@ A page that cannot load `@pickforge/brand`, such as an offline report, carries t
 
 `--base REF` picks another branch to compare with. `--base-dir DIR` compares with a folder where CI has no history. `--list` prints everything found.
 An exception needs a reason, and one that matches nothing fails until it is removed.
+
+A pull request that checks fewer files, adds an ignore or adds an exception fails with `LOOSENED`, also when it adds the first `design-system.json`. Only the owner accepts that, by merging it with the check red. Runs on the main branch pass `--accepted`, so the merged choice does not fail again:
+
+```yaml
+- run: sh scripts/design-check.sh --base "$BASE" $ACCEPTED
+  env:
+    BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
+    ACCEPTED: ${{ github.event_name != 'pull_request' && '--accepted' || '' }}
+```
+
+The checkout needs the full history (`fetch-depth: 0`). `platform` has to be a commit on the main branch of this repository.
+
+Bump `@pickforge/brand` when you change the checker. The automation that updates the apps follows package versions.
 
 ## License
 

@@ -1,0 +1,23 @@
+name: Design
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  design:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # A pull request fails on new drift and on a looser design-system.json. Only the owner merges
+      # the second one, so a push accepts it. Make this job required on the main branch.
+      - run: sh scripts/design-check.sh --base "$BASE" $ACCEPTED
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD' }}
+          ACCEPTED: ${{ github.event_name != 'pull_request' && '--accepted' || '' }}

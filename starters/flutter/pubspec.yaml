@@ -11,7 +11,7 @@ dependencies:
     git:
       url: https://github.com/pickforge/pickforge-platform.git
       path: packages/flutter_brand
-      ref: 1aadac311f2bca67fd53258e76b426d42ef263f4
+      ref: 36bb78e9afbe92182a20b5077fa4f297e9b6c76b
 dev_dependencies:
   flutter_test:
     sdk: flutter

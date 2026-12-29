@@ -2,8 +2,13 @@ name: CI
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -126,6 +131,11 @@ jobs:
       - name: Fail coverage gate
         if: always() && steps.coverage.outcome != 'success'
         run: exit 1
+
+      - name: Zero-work guard (require non-empty test coverage)
+        run: |
+          test -s coverage/lcov.info
+          grep -qE '^LF:[1-9][0-9]*$' coverage/lcov.info
 
   database:
     name: Database

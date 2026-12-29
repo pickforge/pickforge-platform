@@ -79,6 +79,11 @@ async function callRpc(
   }
 }
 
+/** PostgREST reports a missing function with its own code instead of 42883. */
+function toPostgrestCode(code: string | undefined): string | undefined {
+  return code === "42883" ? "PGRST202" : code;
+}
+
 function toSupabaseError(error: unknown): SupabaseErrorLike {
   if (error !== null && typeof error === "object" && "message" in error) {
     const pgError = error as { message: unknown; code?: unknown; errno?: unknown };
@@ -89,7 +94,7 @@ function toSupabaseError(error: unknown): SupabaseErrorLike {
           ? pgError.code
           : undefined;
     return {
-      code,
+      code: toPostgrestCode(code),
       message: typeof pgError.message === "string" ? pgError.message : String(pgError.message),
     };
   }
